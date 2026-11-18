@@ -5,3 +5,6 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 .venv/
+
+# Large intermediate extracts (rebuild from data/raw)
+data/interim/osm_admin.gpkg
