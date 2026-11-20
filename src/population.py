@@ -327,7 +327,52 @@ def smod_rural_share(communes, grid, index, shape, transform) -> np.ndarray:
     return np.round(share * 100, 2)
 
 
+def cell_area_km2(transform, height: int) -> np.ndarray:
+    """Area of one cell per row, on the sphere, in km2.
+
+    A 3 arc-second cell is 0.00695 km2 at 35.8 N and 0.00722 at 34.5 N, so a
+    single constant would bias `density_inhabited` by a few percent.
+    """
+    radius = 6371.0088
+    rows = np.arange(height)
+    lat_top = transform.f + rows * transform.e
+    lat_bottom = lat_top + transform.e
+    delta_lon = abs(transform.a) * np.pi / 180
+    band = np.abs(np.sin(np.radians(lat_top)) - np.sin(np.radians(lat_bottom)))
+    return radius**2 * delta_lon * band
+
+
+def populated_area(communes, grid_array, index, transform) -> np.ndarray:
+    """Area of each commune's populated cells, in km2."""
+    populated = np.isfinite(grid_array) & (grid_array > 0)
+    per_row = cell_area_km2(transform, grid_array.shape[0])[:, None]
+    areas = np.broadcast_to(per_row, grid_array.shape).astype("float64")
+    weights = np.where(populated, areas, 0.0).ravel()
+    flat = index.ravel()
+    return np.bincount(flat, weights=weights, minlength=len(communes) + 1)[1:]
+
+
 # --- terrain --------------------------------------------------------------
+
+def download_dem() -> Path:
+    """Fetch the Copernicus GLO-30 tiles that are missing."""
+    config.DEM_DIR.mkdir(parents=True, exist_ok=True)
+    fetched = []
+    for tile in config.DEM_TILES:
+        path = config.DEM_DIR / f"{tile}.tif"
+        if path.exists():
+            continue
+        url = config.DEM_URL_TEMPLATE.format(tile=tile)
+        print(f"downloading {tile}")
+        with urllib.request.urlopen(url, timeout=600) as src, path.open("wb") as dst:
+            while chunk := src.read(1 << 20):
+                dst.write(chunk)
+        fetched.append(path)
+    if fetched:
+        size = sum(p.stat().st_size for p in fetched) / 1e6
+        print(f"  -> {len(fetched)} tiles, {size:.0f} MB")
+    return config.DEM_DIR
+
 
 def build_dem() -> Path:
     """Mosaic the Copernicus tiles, clip and reproject to 30 m UTM.
@@ -339,6 +384,7 @@ def build_dem() -> Path:
     if DEM_MOSAIC.exists():
         return DEM_MOSAIC
 
+    download_dem()
     tiles = [config.DEM_DIR / f"{t}.tif" for t in config.DEM_TILES]
     missing = [t.name for t in tiles if not t.exists()]
     if missing:
@@ -492,6 +538,7 @@ def check_features(table: pd.DataFrame, settlements, dropped_pop: float, grid) -
         ("settlements_per_1000", 0.0, np.inf),
         ("settlement_nn_km_mean", 0.0, np.inf),
         ("rural_smod_pop_pct", 0.0, 100.0),
+        ("density_inhabited", 0.0, np.inf),
     ):
         s = table[column].dropna()
         if len(s) and (s.lt(low).any() or s.gt(high).any()):
@@ -633,6 +680,13 @@ def main():
         smod, on="code_commune", how="left"
     )
     features["density_hab_km2"] = (features["pop_2024"] / features["area_km2"]).round(1)
+    inhabited = populated_area(communes, calibrated, index, transform)
+    features["density_inhabited"] = (
+        features["pop_2024"] / np.where(inhabited > 0, inhabited, np.nan)
+    ).round(1)
+    features["flag_density_inhabited"] = np.where(
+        features["density_inhabited"].isna(), "missing", "observed"
+    )
 
     errors = check_features(features, settlements, dropped_pop, calibrated)
     if errors:
@@ -643,6 +697,7 @@ def main():
         "name_fr",
         "area_km2",
         "density_hab_km2",
+        "density_inhabited",
         "n_settlements",
         "settlements_per_1000",
         "settlement_nn_km_mean",

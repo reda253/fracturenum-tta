@@ -34,3 +34,5 @@ flag_settlements_per_1000,population,"observed, or estimated when no cluster rea
 flag_settlement_nn_km_mean,population,"observed or missing","text","computed","","",""
 rural_smod_pop_pct,population,"Share of the population living in GHSL rural classes: 11 very low density rural, 12 low density rural, 13 rural cluster (class 10 water excluded)","%","GHSL GHS-SMOD E2025 R2023A, 1 km","pop_2024","+","C/D"
 flag_rural_smod_pop_pct,population,"observed or missing","text","computed","","",""
+density_inhabited,population,"Census population divided by the area of the commune's populated 100 m cells","hab/km2","computed","","-","context"
+flag_density_inhabited,population,"observed or missing","text","computed","","",""

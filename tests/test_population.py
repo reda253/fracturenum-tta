@@ -23,6 +23,12 @@ REF = config.PROCESSED / "communes_ref.gpkg"
 needs_grid = pytest.mark.skipif(
     not (GRID_CAL.exists() and QA_CSV.exists()), reason="run `make features` first"
 )
+needs_worldpop = pytest.mark.skipif(
+    not config.WORLDPOP_FILE.exists(), reason="raw WorldPop missing; run `make data`"
+)
+needs_dem_mosaic = pytest.mark.skipif(
+    not DEM_MOSAIC.exists(), reason="30 m DEM missing; run `make features` with the tiles present"
+)
 
 
 @pytest.fixture(scope="module")
@@ -75,6 +81,7 @@ def test_factors_are_positive_and_flagged(qa):
 
 
 @needs_grid
+@needs_worldpop
 def test_every_commune_resums_to_its_census(qa):
     """The check that catches a misaligned factor raster."""
     ref = gpd.read_file(REF).to_crs(config.CRS_WGS84)
@@ -158,6 +165,15 @@ def test_density_matches_census_and_area(terrain):
 
 
 @needs_terrain
+def test_density_inhabited_is_denser_than_the_commune(terrain):
+    # the populated footprint is a subset of the commune, so it cannot be sparser
+    assert terrain["density_inhabited"].gt(0).all()
+    assert (terrain["density_inhabited"] >= terrain["density_hab_km2"]).all()
+    assert (terrain["flag_density_inhabited"] == "observed").all()
+
+
+@needs_terrain
+@needs_dem_mosaic
 def test_terrain_rasters_exist():
     with rasterio.open(DEM_MOSAIC) as dem:
         assert dem.crs.to_string() == config.CRS_METRIC
