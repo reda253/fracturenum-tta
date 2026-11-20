@@ -208,3 +208,24 @@ def test_settlement_features(terrain):
         by_name.loc["Tanger", "settlements_per_1000"]
         < 0.1 * by_name.loc["Abdelghaya Souahel", "settlements_per_1000"]
     )
+
+
+# --- degree of urbanisation ------------------------------------------------
+
+@needs_terrain
+def test_rural_smod(terrain):
+    column = "rural_smod_pop_pct"
+    assert terrain[column].between(0, 100).all()
+    assert terrain[column].notna().all()
+    assert (terrain[f"flag_{column}"] == "observed").all()
+
+    by_name = terrain.set_index("name_fr")
+    assert by_name.loc["Tétouan", column] < 20
+    assert by_name.loc["Tanger", column] < 40
+    assert by_name.loc["Bni Bchir", column] > 80
+
+    # two independent rurality measures must agree
+    from scipy.stats import spearmanr
+
+    rho, _ = spearmanr(terrain[column], terrain["settlements_per_1000"])
+    assert rho > 0.5

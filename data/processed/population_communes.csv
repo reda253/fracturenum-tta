@@ -1,147 +1,147 @@
-code_commune,name_fr,area_km2,density_hab_km2,n_settlements,settlements_per_1000,settlement_nn_km_mean,elev_wmean_m,slope_wmean_deg,tri_wmean,pop_above_800m_pct,pop_above_1200m_pct,pop_2024,flag_settlements_per_1000,flag_settlement_nn_km_mean,flag_elev_wmean_m,flag_slope_wmean_deg,flag_tri_wmean,flag_pop_above_800m_pct,flag_pop_above_1200m_pct
-10510101,Al Hoceima,15.5208,3236.0,8,0.159,1.139,107.4,11.97,17.29,0.0,0.0,50225,observed,observed,observed,observed,observed,observed,observed
-10510103,Bni Bouayach,21.5451,928.9,4,0.2,0.562,127.1,5.26,7.67,0.0,0.0,20013,observed,observed,observed,observed,observed,observed,observed
-10510105,Imzouren,15.0502,2315.5,2,0.057,0.951,78.2,4.46,6.61,0.0,0.0,34848,observed,observed,observed,observed,observed,observed,observed
-10510107,Targuist,5.6882,2573.4,2,0.137,1.136,1035.0,7.39,10.56,100.0,0.0,14638,observed,observed,observed,observed,observed,observed,observed
-10510109,Ajdir,15.2575,369.0,1,0.178,1.786,102.0,8.75,12.46,0.0,0.0,5630,estimated,observed,observed,observed,observed,observed,observed
-10510301,Bni Boufrah,153.7761,54.6,22,2.619,1.297,273.4,7.88,11.01,4.08,0.02,8401,observed,observed,observed,observed,observed,observed,observed
-10510303,Bni Gmil,140.053,55.4,39,5.031,0.845,567.1,10.78,14.84,33.58,12.6,7752,observed,observed,observed,observed,observed,observed,observed
-10510305,Bni Gmil Maksouline,111.471,64.7,26,3.604,1.186,828.4,14.79,20.53,50.68,7.67,7214,observed,observed,observed,observed,observed,observed,observed
-10510307,Senada,153.4567,52.5,26,3.226,1.258,452.7,8.41,11.61,4.17,0.3,8059,observed,observed,observed,observed,observed,observed,observed
-10510703,Bni Ahmed Imoukzan,83.3011,91.0,31,4.09,0.791,1134.4,22.43,32.68,100.0,33.42,7580,observed,observed,observed,observed,observed,observed,observed
-10510705,Bni Ammart,137.5027,40.6,25,4.478,1.128,1236.4,10.17,14.35,100.0,75.77,5583,observed,observed,observed,observed,observed,observed,observed
-10510707,Bni Bchir,117.2775,46.1,28,5.184,0.91,1182.4,22.09,31.83,99.63,44.91,5401,observed,observed,observed,observed,observed,observed,observed
-10510711,Bni Bounsar,134.3388,48.4,26,4.001,0.874,1366.6,17.33,24.36,100.0,83.13,6498,observed,observed,observed,observed,observed,observed,observed
-10510719,Sidi Boutmim,122.6623,69.0,17,2.009,1.151,1054.9,8.71,12.11,99.96,7.04,8462,observed,observed,observed,observed,observed,observed,observed
-10510721,Sidi Bouzineb,96.2339,28.6,10,3.628,1.335,1296.0,10.75,15.17,100.0,86.33,2756,observed,observed,observed,observed,observed,observed,observed
-10510727,Zarkt,104.1568,53.8,20,3.571,1.289,1171.2,12.69,17.76,100.0,34.44,5601,observed,observed,observed,observed,observed,observed,observed
-10510901,Abdelghaya Souahel,226.4365,107.9,76,3.11,0.942,933.8,17.14,24.13,72.76,15.35,24435,observed,observed,observed,observed,observed,observed,observed
-10510909,Bni Bouchibet,91.3444,97.5,29,3.255,0.888,956.1,21.83,31.43,80.77,9.74,8909,observed,observed,observed,observed,observed,observed,observed
-10510913,Issaguen,135.023,132.1,57,3.196,0.837,1482.8,13.27,18.59,99.93,91.57,17834,observed,observed,observed,observed,observed,observed,observed
-10510915,Ketama,113.9305,146.5,50,2.996,0.818,1232.6,16.93,23.86,99.97,62.48,16690,observed,observed,observed,observed,observed,observed,observed
-10510917,Moulay Ahmed Cherif,91.6798,102.1,42,4.489,0.839,1421.0,14.46,20.17,99.71,89.52,9357,observed,observed,observed,observed,observed,observed,observed
-10510923,Taghzout,52.6788,78.1,5,1.215,1.506,948.0,18.65,26.66,75.43,11.5,4116,observed,observed,observed,observed,observed,observed,observed
-10510925,Tamsaout,72.5658,177.2,25,1.945,0.956,949.3,16.62,23.38,70.37,12.28,12856,observed,observed,observed,observed,observed,observed,observed
-10511101,Ait Kamra,86.1792,96.0,14,1.693,1.337,339.0,6.71,9.31,0.0,0.0,8269,observed,observed,observed,observed,observed,observed,observed
-10511107,Bni Abdellah,132.4398,37.3,17,3.442,1.22,585.9,11.21,15.58,3.29,0.0,4939,observed,observed,observed,observed,observed,observed,observed
-10511109,Bni Hadifa,75.5188,62.5,16,3.388,0.81,924.1,9.51,13.11,90.63,0.18,4723,observed,observed,observed,observed,observed,observed,observed
-10511115,Izemmouren,78.0097,81.6,7,1.1,1.48,289.5,9.21,13.12,0.0,0.0,6365,observed,observed,observed,observed,observed,observed,observed
-10511121,Rouadi,184.1288,37.2,23,3.354,1.456,338.6,8.57,12.04,0.0,0.0,6858,observed,observed,observed,observed,observed,observed,observed
-10511125,Zaouiat Sidi Abdelkader,130.0855,31.9,20,4.819,1.19,1169.2,9.8,13.84,96.59,31.59,4150,observed,observed,observed,observed,observed,observed,observed
-10511303,Ait Youssef Ou Ali,62.2271,222.3,6,0.434,1.373,57.0,3.97,5.72,0.0,0.0,13830,observed,observed,observed,observed,observed,observed,observed
-10511305,Arbaa Taourirt,118.4886,32.1,10,2.632,1.481,580.4,11.19,16.07,28.28,5.2,3799,observed,observed,observed,observed,observed,observed,observed
-10511311,Chakrane,173.0781,19.1,12,3.63,1.019,1275.5,17.3,24.16,98.15,67.7,3306,observed,observed,observed,observed,observed,observed,observed
-10511313,Imrabten,99.6187,70.1,14,2.005,1.569,405.3,10.55,15.15,4.02,0.0,6983,observed,observed,observed,observed,observed,observed,observed
-10511317,Louta,30.8526,142.9,10,2.269,0.959,227.3,8.47,12.04,0.0,0.0,4408,observed,observed,observed,observed,observed,observed,observed
-10511319,Nekkour,90.5892,85.2,14,1.813,1.201,387.9,9.15,12.89,10.67,0.0,7721,observed,observed,observed,observed,observed,observed,observed
-10511323,Tifarouine,66.6517,49.8,13,3.918,1.017,552.0,12.58,17.75,18.92,0.18,3318,observed,observed,observed,observed,observed,observed,observed
-11510101,Chefchaouen,16.3664,2820.9,1,0.022,3.325,557.2,11.19,15.56,0.11,0.0,46168,observed,observed,observed,observed,observed,observed,observed
-11510303,Bab Berred,172.5808,143.4,42,1.697,0.941,1017.1,10.79,15.01,84.14,21.25,24743,observed,observed,observed,observed,observed,observed,observed
-11510313,Iounane,146.5611,133.0,50,2.565,0.828,869.9,15.15,21.23,61.15,10.2,19494,observed,observed,observed,observed,observed,observed,observed
-11510323,Tamorot,223.1415,108.7,75,3.092,0.931,990.8,17.39,24.57,75.87,19.78,24258,observed,observed,observed,observed,observed,observed,observed
-11510501,Bab Taza,295.5114,101.2,44,1.472,1.272,782.9,9.79,13.51,59.83,1.27,29895,observed,observed,observed,observed,observed,observed,observed
-11510503,Bni Darkoul,72.1421,193.8,20,1.43,1.089,722.0,11.26,15.58,27.9,0.09,13984,observed,observed,observed,observed,observed,observed,observed
-11510505,Bni Faghloum,92.6601,99.9,22,2.376,1.095,605.2,10.22,14.36,26.11,1.29,9260,observed,observed,observed,observed,observed,observed,observed
-11510507,Bni Salah,84.0801,125.3,27,2.563,1.032,799.7,11.45,16.05,46.66,11.95,10535,observed,observed,observed,observed,observed,observed,observed
-11510509,Derdara,214.3815,52.6,45,3.991,1.078,674.2,9.76,13.47,31.17,0.0,11276,observed,observed,observed,observed,observed,observed,observed
-11510511,Fifi,104.1464,64.9,16,2.366,1.218,754.5,10.37,14.34,44.83,0.53,6762,observed,observed,observed,observed,observed,observed,observed
-11510513,Laghdir,110.8896,58.2,25,3.874,1.182,332.4,11.41,16.12,0.0,0.0,6454,observed,observed,observed,observed,observed,observed,observed
-11510515,Tanaqoub,167.1392,48.4,29,3.582,1.249,502.8,9.98,13.93,9.92,0.0,8097,observed,observed,observed,observed,observed,observed,observed
-11510605,Bni Ahmed Cherqia,71.1375,151.8,13,1.204,1.214,515.9,12.05,17.25,0.0,0.0,10800,observed,observed,observed,observed,observed,observed,observed
-11510607,Bni Ahmed Gharbia,64.017,165.9,12,1.13,1.672,350.3,11.5,16.53,0.0,0.0,10623,observed,observed,observed,observed,observed,observed,observed
-11510615,Mansoura,107.1174,126.3,39,2.883,1.017,529.9,13.49,19.37,0.67,0.0,13526,observed,observed,observed,observed,observed,observed,observed
-11510621,Oued Malha,115.5869,104.5,35,2.899,1.066,543.8,12.12,17.23,2.38,0.0,12075,observed,observed,observed,observed,observed,observed,observed
-11510701,Bni Bouzra,152.5973,104.1,38,2.392,0.895,178.7,12.9,18.89,7.64,0.0,15888,observed,observed,observed,observed,observed,observed,observed
-11510707,Steha,89.8339,127.5,17,1.484,1.228,105.0,8.92,13.04,1.6,0.0,11452,observed,observed,observed,observed,observed,observed,observed
-11510709,Talambote,162.1055,49.4,21,2.623,0.959,924.4,14.98,21.07,64.64,16.12,8007,observed,observed,observed,observed,observed,observed,observed
-11510711,Tassift,207.7475,33.3,19,2.744,1.46,191.3,10.31,14.52,5.49,1.26,6924,observed,observed,observed,observed,observed,observed,observed
-11510713,Tizgane,81.7486,150.4,18,1.464,0.941,83.5,10.47,15.11,0.18,0.0,12292,observed,observed,observed,observed,observed,observed,observed
-11510901,Amtar,102.9186,83.3,33,3.852,0.945,377.4,14.55,20.89,16.32,0.27,8568,observed,observed,observed,observed,observed,observed,observed
-11510909,Bni Rzine,152.1335,108.7,46,2.781,0.928,917.9,15.93,22.23,63.78,13.49,16539,observed,observed,observed,observed,observed,observed,observed
-11510911,Bni Smih,128.317,108.5,39,2.802,0.8,537.4,15.86,22.37,32.53,2.43,13918,observed,observed,observed,observed,observed,observed,observed
-11510917,M'tioua,168.9922,61.2,33,3.193,1.084,338.4,13.68,19.48,2.58,0.0,10336,observed,observed,observed,observed,observed,observed,observed
-11510919,Ouaouzgane,206.304,61.9,46,3.603,1.051,950.0,14.43,20.0,70.58,17.27,12766,observed,observed,observed,observed,observed,observed,observed
-11511103,Bni Mansour,159.6156,104.4,54,3.241,0.799,907.2,15.83,22.1,73.42,5.58,16660,observed,observed,observed,observed,observed,observed,observed
-11511105,Bni Selmane,205.8901,104.0,74,3.456,0.749,795.8,15.14,21.24,55.33,1.12,21413,observed,observed,observed,observed,observed,observed,observed
-12270305,Anjra,98.1961,175.7,33,1.913,1.125,206.0,9.26,12.91,0.0,0.0,17251,observed,observed,observed,observed,observed,observed,observed
-12270311,Jouamaa,104.9119,95.7,17,1.693,1.133,117.8,4.36,6.15,0.0,0.0,10039,observed,observed,observed,observed,observed,observed,observed
-12270313,Ksar El Majaz,85.7964,148.1,14,1.102,1.689,83.4,8.65,12.35,0.0,0.0,12703,observed,observed,observed,observed,observed,observed,observed
-12270321,Taghramt,130.8228,71.3,26,2.788,1.285,268.8,13.54,19.16,0.0,0.0,9326,observed,observed,observed,observed,observed,observed,observed
-12270501,Al Bahraoyine,49.8708,310.6,3,0.194,2.388,125.4,8.57,11.93,0.0,0.0,15491,observed,observed,observed,observed,observed,observed,observed
-12270505,Ksar Sghir,87.1931,196.4,11,0.642,1.764,91.8,9.98,13.88,0.0,0.0,17125,observed,observed,observed,observed,observed,observed,observed
-12270509,Malloussa,123.3543,152.8,22,1.167,1.33,172.8,8.17,11.45,0.0,0.0,18854,observed,observed,observed,observed,observed,observed,observed
-13310101,Ksar El Kebir,19.5777,6369.5,8,0.064,1.016,21.4,2.15,3.63,0.0,0.0,124701,observed,observed,observed,observed,observed,observed,observed
-13310103,Larache,72.7219,1838.9,47,0.351,0.741,34.7,3.45,5.36,0.0,0.0,133731,observed,observed,observed,observed,observed,observed,observed
-13310701,Boujedyane,191.0209,50.4,28,2.909,1.46,275.7,10.62,14.46,0.0,0.0,9624,observed,observed,observed,observed,observed,observed,observed
-13310703,Ksar Bjir,86.6714,198.2,14,0.815,1.404,46.5,3.6,5.12,0.0,0.0,17182,observed,observed,observed,observed,observed,observed,observed
-13310705,Laouamra,204.124,236.4,38,0.788,1.407,51.0,1.81,2.72,0.0,0.0,48253,observed,observed,observed,observed,observed,observed,observed
-13310711,Souk L'qolla,306.4912,44.3,45,3.311,1.302,371.6,11.08,15.62,0.0,0.0,13592,observed,observed,observed,observed,observed,observed,observed
-13310715,Tatoft,144.7625,59.8,23,2.657,1.477,193.9,10.23,14.4,0.0,0.0,8657,observed,observed,observed,observed,observed,observed,observed
-13310717,Zouada,129.067,195.9,17,0.672,1.566,42.0,3.13,4.65,0.0,0.0,25289,observed,observed,observed,observed,observed,observed,observed
-13310901,Ayacha,215.313,32.2,25,3.61,1.49,121.7,6.37,9.01,0.0,0.0,6925,observed,observed,observed,observed,observed,observed,observed
-13310903,Bni Arouss,186.4135,39.4,24,3.271,1.447,313.4,7.53,10.46,0.0,0.0,7337,observed,observed,observed,observed,observed,observed,observed
-13310905,Bni Garfett,202.0496,56.0,13,1.149,1.518,210.5,7.97,10.85,0.0,0.0,11311,observed,observed,observed,observed,observed,observed,observed
-13310913,Tazroute,157.4766,34.6,22,4.037,1.451,774.8,9.41,12.92,39.89,20.39,5449,observed,observed,observed,observed,observed,observed,observed
-13310915,Zaaroura,209.661,41.1,16,1.857,1.829,353.9,10.47,14.23,0.07,0.0,8615,observed,observed,observed,observed,observed,observed,observed
-13311103,Oulad Ouchih,60.1814,222.8,12,0.895,1.122,16.5,1.83,2.74,0.0,0.0,13409,observed,observed,observed,observed,observed,observed,observed
-13311107,Rissana Chamalia,101.0783,128.2,20,1.543,1.492,91.9,4.32,6.02,0.0,0.0,12961,observed,observed,observed,observed,observed,observed,observed
-13311109,Rissana Janoubia,103.9147,187.5,18,0.924,1.659,29.7,3.14,4.43,0.0,0.0,19480,observed,observed,observed,observed,observed,observed,observed
-13311111,Sahel,177.3159,103.0,31,1.698,1.24,118.5,5.76,8.27,0.0,0.0,18258,observed,observed,observed,observed,observed,observed,observed
-13311112,Souaken,73.4434,171.3,16,1.272,1.318,25.8,2.6,3.67,0.0,0.0,12582,observed,observed,observed,observed,observed,observed,observed
-13311113,Souk Tolba,92.0101,139.7,22,1.711,1.225,49.9,4.08,5.74,0.0,0.0,12855,observed,observed,observed,observed,observed,observed,observed
-14050109,Ouezzane,19.196,3007.8,21,0.364,0.499,300.5,7.63,10.7,0.0,0.0,57737,observed,observed,observed,observed,observed,observed,observed
-14050701,Bni Quolla,185.5469,73.0,48,3.542,1.134,257.8,7.75,11.0,0.0,0.0,13551,observed,observed,observed,observed,observed,observed,observed
-14050705,Masmouda,143.641,101.6,35,2.398,1.118,278.3,9.31,13.1,0.0,0.0,14594,observed,observed,observed,observed,observed,observed,observed
-14050707,Mzefroune,95.1361,65.4,17,2.73,1.341,265.0,10.26,14.39,0.0,0.0,6226,observed,observed,observed,observed,observed,observed,observed
-14050715,Sidi Redouane,115.8238,154.6,36,2.011,1.19,244.4,8.42,11.82,0.0,0.0,17903,observed,observed,observed,observed,observed,observed,observed
-14050901,Ain Beida,220.9381,46.9,34,3.279,1.377,261.0,10.99,15.7,0.0,0.0,10368,observed,observed,observed,observed,observed,observed,observed
-14050903,Asjen,172.5117,66.5,30,2.613,1.304,209.7,8.38,11.89,0.0,0.0,11479,observed,observed,observed,observed,observed,observed,observed
-14050905,Brikcha,142.7888,61.5,30,3.418,1.455,215.8,9.15,13.21,0.0,0.0,8777,observed,observed,observed,observed,observed,observed,observed
-14050909,Moqrissat,220.6442,42.7,36,3.824,1.269,509.1,13.7,19.57,0.07,0.0,9413,observed,observed,observed,observed,observed,observed,observed
-14051107,Kalaat Bouqorra,108.6575,128.8,28,2.0,1.12,350.5,11.78,16.78,0.0,0.0,13999,observed,observed,observed,observed,observed,observed,observed
-14051111,Zoumi,292.9813,124.8,61,1.668,1.313,434.4,11.13,15.69,0.0,0.0,36573,observed,observed,observed,observed,observed,observed,observed
-14051303,Lamjaara,94.1797,203.5,24,1.252,1.132,191.5,7.59,10.71,0.0,0.0,19162,observed,observed,observed,observed,observed,observed,observed
-14051309,Ouannana,74.2162,163.3,17,1.402,1.175,313.9,10.4,14.41,0.0,0.0,12123,observed,observed,observed,observed,observed,observed,observed
-14051311,Sidi Ahmed Cherif,68.8839,114.9,23,2.907,1.176,190.2,8.54,12.16,0.0,0.0,7913,observed,observed,observed,observed,observed,observed,observed
-14051313,Sidi Bousber,64.2854,150.4,23,2.378,1.011,286.8,10.58,15.09,0.0,0.0,9671,observed,observed,observed,observed,observed,observed,observed
-14051317,Teroual,61.4734,189.9,18,1.542,1.18,404.9,10.03,14.14,0.0,0.0,11673,observed,observed,observed,observed,observed,observed,observed
-14051319,Zghira,57.4074,233.7,10,0.745,1.419,298.6,9.26,13.16,0.0,0.0,13415,observed,observed,observed,observed,observed,observed,observed
-1511010,Tanger,149.2115,8547.8,92,0.072,0.482,54.0,5.97,8.86,0.0,0.0,1275428,observed,observed,observed,observed,observed,observed,observed
-15110101,Assilah,33.1879,1085.9,18,0.499,0.622,34.1,3.63,5.39,0.0,0.0,36039,observed,observed,observed,observed,observed,observed,observed
-15110109,Gueznaia,70.1885,1263.4,10,0.113,1.859,40.1,3.93,5.73,0.0,0.0,88676,observed,observed,observed,observed,observed,observed,observed
-15110303,Aquouass Briech,66.8285,74.5,5,1.004,2.042,40.8,3.5,5.0,0.0,0.0,4981,observed,observed,observed,observed,observed,observed,observed
-15110311,Sahel Chamali,84.5009,59.5,12,2.387,1.621,113.6,7.06,9.93,0.0,0.0,5028,observed,observed,observed,observed,observed,observed,observed
-15110313,Sidi Lyamani,76.7275,138.4,17,1.601,1.236,130.8,4.09,5.78,0.0,0.0,10616,observed,observed,observed,observed,observed,observed,observed
-15110315,Had Al Gharbia,132.2654,97.1,18,1.402,1.578,67.9,3.81,5.41,0.0,0.0,12838,observed,observed,observed,observed,observed,observed,observed
-15110501,Al Manzla,90.1872,29.7,12,4.478,1.436,67.5,8.32,11.43,0.0,0.0,2680,observed,observed,observed,observed,observed,observed,observed
-15110505,Sebt Azzinate,61.8065,117.5,11,1.514,1.24,81.1,8.16,11.27,0.0,0.0,7265,observed,observed,observed,observed,observed,observed,observed
-15110507,Dar Chaoui,95.9582,46.6,9,2.013,1.602,138.8,8.27,11.21,0.0,0.0,4471,observed,observed,observed,observed,observed,observed,observed
-15110517,Laaouama,61.1357,313.8,6,0.313,1.182,46.8,5.28,7.55,0.0,0.0,19187,observed,observed,observed,observed,observed,observed,observed
-15110519,Hjar Ennhal,103.1718,263.7,12,0.441,1.595,39.0,4.5,6.31,0.0,0.0,27204,observed,observed,observed,observed,observed,observed,observed
-15710107,Oued Laou,29.5624,395.4,2,0.171,1.243,33.9,5.03,7.28,0.0,0.0,11690,observed,observed,observed,observed,observed,observed,observed
-15710111,Tétouan,69.2635,6103.6,16,0.038,0.999,52.1,6.4,9.41,0.0,0.0,422757,observed,observed,observed,observed,observed,observed,observed
-15710301,Ain Lahsan,81.6825,91.2,12,1.611,1.648,181.7,8.33,11.51,0.0,0.0,7450,observed,observed,observed,observed,observed,observed,observed
-15710303,Al Kharroub,65.903,31.8,14,6.67,1.119,284.2,9.14,12.53,0.0,0.0,2099,observed,observed,observed,observed,observed,observed,observed
-15710305,Bghaghza,86.7385,71.9,26,4.168,0.904,549.0,13.42,18.53,5.11,0.0,6238,observed,observed,observed,observed,observed,observed,observed
-15710307,Bni Harchen,181.6027,35.4,25,3.892,1.277,269.0,9.97,13.66,0.09,0.0,6423,observed,observed,observed,observed,observed,observed,observed
-15710309,Jbel Lahbib,62.6335,65.9,9,2.181,1.298,133.1,8.14,11.21,0.02,0.0,4126,observed,observed,observed,observed,observed,observed,observed
-15710311,Bni Idder,70.3911,66.2,22,4.722,0.966,403.8,12.46,17.12,0.0,0.0,4659,observed,observed,observed,observed,observed,observed,observed
-15710315,Mallalienne,64.6159,168.3,16,1.471,0.992,50.7,6.16,9.05,0.0,0.0,10874,observed,observed,observed,observed,observed,observed,observed
-15710317,Saddina,81.4267,93.6,15,1.969,1.112,184.4,9.44,13.12,0.0,0.0,7619,observed,observed,observed,observed,observed,observed,observed
-15710319,Souk Kdim,72.3042,120.3,14,1.609,1.055,107.0,6.2,8.76,0.0,0.0,8699,observed,observed,observed,observed,observed,observed,observed
-15710321,Sahtryine,105.8088,82.5,28,3.206,1.023,267.9,10.76,14.8,0.0,0.0,8733,observed,observed,observed,observed,observed,observed,observed
-15710501,Al Hamra,137.0727,86.6,40,3.368,0.807,610.9,9.14,12.63,4.75,0.0,11877,observed,observed,observed,observed,observed,observed,observed
-15710505,Al Oued,148.5133,73.2,28,2.575,1.013,426.5,10.65,14.84,1.97,0.0,10875,observed,observed,observed,observed,observed,observed,observed
-15710507,Azla,65.5502,350.6,6,0.261,1.633,41.2,6.06,8.72,0.0,0.0,22985,observed,observed,observed,observed,observed,observed,observed
-15710513,Bni Leit,96.0757,52.1,16,3.197,1.038,717.3,10.74,14.8,25.29,0.0,5004,observed,observed,observed,observed,observed,observed,observed
-15710515,Bni Said,70.9353,147.5,15,1.433,1.136,115.2,7.7,10.93,0.0,0.0,10465,observed,observed,observed,observed,observed,observed,observed
-15710517,Dar Bni Karrich,28.5117,354.8,6,0.593,1.347,159.3,8.11,11.15,0.0,0.0,10115,observed,observed,observed,observed,observed,observed,observed
-15710519,Oulad Ali Mansour,86.6999,54.0,18,3.844,1.051,580.8,17.48,24.85,30.91,0.0,4683,observed,observed,observed,observed,observed,observed,observed
-15710523,Zaitoune,63.4793,212.5,26,1.927,0.719,259.6,14.73,21.1,10.27,0.72,13492,observed,observed,observed,observed,observed,observed,observed
-15710525,Zaouiat Sidi Kacem,138.5757,92.7,36,2.801,1.218,184.4,13.65,19.57,0.22,0.0,12851,observed,observed,observed,observed,observed,observed,observed
-15710527,Zinat,114.3638,71.8,26,3.165,0.945,333.4,10.77,14.75,0.76,0.0,8214,observed,observed,observed,observed,observed,observed,observed
-15730101,Fnideq,31.4354,2457.4,8,0.104,1.148,39.0,7.28,10.84,0.0,0.0,77250,observed,observed,observed,observed,observed,observed,observed
-15730103,Martil,21.9249,4373.8,1,0.01,1.622,4.6,1.56,2.85,0.0,0.0,95896,observed,observed,observed,observed,observed,observed,observed
-15730105,M'diq,65.933,1025.3,25,0.37,0.77,27.6,4.87,7.27,0.0,0.0,67599,observed,observed,observed,observed,observed,observed,observed
-15730107,Allyene,93.889,86.4,17,2.096,1.345,117.3,8.19,11.69,0.0,0.0,8111,observed,observed,observed,observed,observed,observed,observed
-15730109,Belyounech,30.8514,168.8,9,1.728,1.024,161.9,15.84,23.28,0.0,0.0,5208,observed,observed,observed,observed,observed,observed,observed
+code_commune,name_fr,area_km2,density_hab_km2,n_settlements,settlements_per_1000,settlement_nn_km_mean,elev_wmean_m,slope_wmean_deg,tri_wmean,pop_above_800m_pct,pop_above_1200m_pct,rural_smod_pop_pct,pop_2024,flag_settlements_per_1000,flag_settlement_nn_km_mean,flag_elev_wmean_m,flag_slope_wmean_deg,flag_tri_wmean,flag_pop_above_800m_pct,flag_pop_above_1200m_pct,flag_rural_smod_pop_pct
+10510101,Al Hoceima,15.5208,3236.0,8,0.159,1.139,107.4,11.97,17.29,0.0,0.0,9.84,50225,observed,observed,observed,observed,observed,observed,observed,observed
+10510103,Bni Bouayach,21.5451,928.9,4,0.2,0.562,127.1,5.26,7.67,0.0,0.0,27.49,20013,observed,observed,observed,observed,observed,observed,observed,observed
+10510105,Imzouren,15.0502,2315.5,2,0.057,0.951,78.2,4.46,6.61,0.0,0.0,9.8,34848,observed,observed,observed,observed,observed,observed,observed,observed
+10510107,Targuist,5.6882,2573.4,2,0.137,1.136,1035.0,7.39,10.56,100.0,0.0,4.21,14638,observed,observed,observed,observed,observed,observed,observed,observed
+10510109,Ajdir,15.2575,369.0,1,0.178,1.786,102.0,8.75,12.46,0.0,0.0,24.81,5630,estimated,observed,observed,observed,observed,observed,observed,observed
+10510301,Bni Boufrah,153.7761,54.6,22,2.619,1.297,273.4,7.88,11.01,4.08,0.02,78.17,8401,observed,observed,observed,observed,observed,observed,observed,observed
+10510303,Bni Gmil,140.053,55.4,39,5.031,0.845,567.1,10.78,14.84,33.58,12.6,95.98,7752,observed,observed,observed,observed,observed,observed,observed,observed
+10510305,Bni Gmil Maksouline,111.471,64.7,26,3.604,1.186,828.4,14.79,20.53,50.68,7.67,97.48,7214,observed,observed,observed,observed,observed,observed,observed,observed
+10510307,Senada,153.4567,52.5,26,3.226,1.258,452.7,8.41,11.61,4.17,0.3,84.71,8059,observed,observed,observed,observed,observed,observed,observed,observed
+10510703,Bni Ahmed Imoukzan,83.3011,91.0,31,4.09,0.791,1134.4,22.43,32.68,100.0,33.42,100.0,7580,observed,observed,observed,observed,observed,observed,observed,observed
+10510705,Bni Ammart,137.5027,40.6,25,4.478,1.128,1236.4,10.17,14.35,100.0,75.77,89.38,5583,observed,observed,observed,observed,observed,observed,observed,observed
+10510707,Bni Bchir,117.2775,46.1,28,5.184,0.91,1182.4,22.09,31.83,99.63,44.91,100.0,5401,observed,observed,observed,observed,observed,observed,observed,observed
+10510711,Bni Bounsar,134.3388,48.4,26,4.001,0.874,1366.6,17.33,24.36,100.0,83.13,91.9,6498,observed,observed,observed,observed,observed,observed,observed,observed
+10510719,Sidi Boutmim,122.6623,69.0,17,2.009,1.151,1054.9,8.71,12.11,99.96,7.04,69.93,8462,observed,observed,observed,observed,observed,observed,observed,observed
+10510721,Sidi Bouzineb,96.2339,28.6,10,3.628,1.335,1296.0,10.75,15.17,100.0,86.33,100.0,2756,observed,observed,observed,observed,observed,observed,observed,observed
+10510727,Zarkt,104.1568,53.8,20,3.571,1.289,1171.2,12.69,17.76,100.0,34.44,95.28,5601,observed,observed,observed,observed,observed,observed,observed,observed
+10510901,Abdelghaya Souahel,226.4365,107.9,76,3.11,0.942,933.8,17.14,24.13,72.76,15.35,88.14,24435,observed,observed,observed,observed,observed,observed,observed,observed
+10510909,Bni Bouchibet,91.3444,97.5,29,3.255,0.888,956.1,21.83,31.43,80.77,9.74,100.0,8909,observed,observed,observed,observed,observed,observed,observed,observed
+10510913,Issaguen,135.023,132.1,57,3.196,0.837,1482.8,13.27,18.59,99.93,91.57,76.68,17834,observed,observed,observed,observed,observed,observed,observed,observed
+10510915,Ketama,113.9305,146.5,50,2.996,0.818,1232.6,16.93,23.86,99.97,62.48,85.44,16690,observed,observed,observed,observed,observed,observed,observed,observed
+10510917,Moulay Ahmed Cherif,91.6798,102.1,42,4.489,0.839,1421.0,14.46,20.17,99.71,89.52,95.56,9357,observed,observed,observed,observed,observed,observed,observed,observed
+10510923,Taghzout,52.6788,78.1,5,1.215,1.506,948.0,18.65,26.66,75.43,11.5,67.0,4116,observed,observed,observed,observed,observed,observed,observed,observed
+10510925,Tamsaout,72.5658,177.2,25,1.945,0.956,949.3,16.62,23.38,70.37,12.28,78.06,12856,observed,observed,observed,observed,observed,observed,observed,observed
+10511101,Ait Kamra,86.1792,96.0,14,1.693,1.337,339.0,6.71,9.31,0.0,0.0,100.0,8269,observed,observed,observed,observed,observed,observed,observed,observed
+10511107,Bni Abdellah,132.4398,37.3,17,3.442,1.22,585.9,11.21,15.58,3.29,0.0,100.0,4939,observed,observed,observed,observed,observed,observed,observed,observed
+10511109,Bni Hadifa,75.5188,62.5,16,3.388,0.81,924.1,9.51,13.11,90.63,0.18,75.66,4723,observed,observed,observed,observed,observed,observed,observed,observed
+10511115,Izemmouren,78.0097,81.6,7,1.1,1.48,289.5,9.21,13.12,0.0,0.0,96.51,6365,observed,observed,observed,observed,observed,observed,observed,observed
+10511121,Rouadi,184.1288,37.2,23,3.354,1.456,338.6,8.57,12.04,0.0,0.0,100.0,6858,observed,observed,observed,observed,observed,observed,observed,observed
+10511125,Zaouiat Sidi Abdelkader,130.0855,31.9,20,4.819,1.19,1169.2,9.8,13.84,96.59,31.59,92.02,4150,observed,observed,observed,observed,observed,observed,observed,observed
+10511303,Ait Youssef Ou Ali,62.2271,222.3,6,0.434,1.373,57.0,3.97,5.72,0.0,0.0,64.28,13830,observed,observed,observed,observed,observed,observed,observed,observed
+10511305,Arbaa Taourirt,118.4886,32.1,10,2.632,1.481,580.4,11.19,16.07,28.28,5.2,100.0,3799,observed,observed,observed,observed,observed,observed,observed,observed
+10511311,Chakrane,173.0781,19.1,12,3.63,1.019,1275.5,17.3,24.16,98.15,67.7,99.67,3306,observed,observed,observed,observed,observed,observed,observed,observed
+10511313,Imrabten,99.6187,70.1,14,2.005,1.569,405.3,10.55,15.15,4.02,0.0,65.11,6983,observed,observed,observed,observed,observed,observed,observed,observed
+10511317,Louta,30.8526,142.9,10,2.269,0.959,227.3,8.47,12.04,0.0,0.0,51.24,4408,observed,observed,observed,observed,observed,observed,observed,observed
+10511319,Nekkour,90.5892,85.2,14,1.813,1.201,387.9,9.15,12.89,10.67,0.0,56.59,7721,observed,observed,observed,observed,observed,observed,observed,observed
+10511323,Tifarouine,66.6517,49.8,13,3.918,1.017,552.0,12.58,17.75,18.92,0.18,99.92,3318,observed,observed,observed,observed,observed,observed,observed,observed
+11510101,Chefchaouen,16.3664,2820.9,1,0.022,3.325,557.2,11.19,15.56,0.11,0.0,18.25,46168,observed,observed,observed,observed,observed,observed,observed,observed
+11510303,Bab Berred,172.5808,143.4,42,1.697,0.941,1017.1,10.79,15.01,84.14,21.25,66.3,24743,observed,observed,observed,observed,observed,observed,observed,observed
+11510313,Iounane,146.5611,133.0,50,2.565,0.828,869.9,15.15,21.23,61.15,10.2,97.65,19494,observed,observed,observed,observed,observed,observed,observed,observed
+11510323,Tamorot,223.1415,108.7,75,3.092,0.931,990.8,17.39,24.57,75.87,19.78,94.12,24258,observed,observed,observed,observed,observed,observed,observed,observed
+11510501,Bab Taza,295.5114,101.2,44,1.472,1.272,782.9,9.79,13.51,59.83,1.27,85.2,29895,observed,observed,observed,observed,observed,observed,observed,observed
+11510503,Bni Darkoul,72.1421,193.8,20,1.43,1.089,722.0,11.26,15.58,27.9,0.09,57.01,13984,observed,observed,observed,observed,observed,observed,observed,observed
+11510505,Bni Faghloum,92.6601,99.9,22,2.376,1.095,605.2,10.22,14.36,26.11,1.29,76.6,9260,observed,observed,observed,observed,observed,observed,observed,observed
+11510507,Bni Salah,84.0801,125.3,27,2.563,1.032,799.7,11.45,16.05,46.66,11.95,76.27,10535,observed,observed,observed,observed,observed,observed,observed,observed
+11510509,Derdara,214.3815,52.6,45,3.991,1.078,674.2,9.76,13.47,31.17,0.0,100.0,11276,observed,observed,observed,observed,observed,observed,observed,observed
+11510511,Fifi,104.1464,64.9,16,2.366,1.218,754.5,10.37,14.34,44.83,0.53,100.0,6762,observed,observed,observed,observed,observed,observed,observed,observed
+11510513,Laghdir,110.8896,58.2,25,3.874,1.182,332.4,11.41,16.12,0.0,0.0,100.0,6454,observed,observed,observed,observed,observed,observed,observed,observed
+11510515,Tanaqoub,167.1392,48.4,29,3.582,1.249,502.8,9.98,13.93,9.92,0.0,100.0,8097,observed,observed,observed,observed,observed,observed,observed,observed
+11510605,Bni Ahmed Cherqia,71.1375,151.8,13,1.204,1.214,515.9,12.05,17.25,0.0,0.0,49.76,10800,observed,observed,observed,observed,observed,observed,observed,observed
+11510607,Bni Ahmed Gharbia,64.017,165.9,12,1.13,1.672,350.3,11.5,16.53,0.0,0.0,67.1,10623,observed,observed,observed,observed,observed,observed,observed,observed
+11510615,Mansoura,107.1174,126.3,39,2.883,1.017,529.9,13.49,19.37,0.67,0.0,89.99,13526,observed,observed,observed,observed,observed,observed,observed,observed
+11510621,Oued Malha,115.5869,104.5,35,2.899,1.066,543.8,12.12,17.23,2.38,0.0,92.0,12075,observed,observed,observed,observed,observed,observed,observed,observed
+11510701,Bni Bouzra,152.5973,104.1,38,2.392,0.895,178.7,12.9,18.89,7.64,0.0,59.38,15888,observed,observed,observed,observed,observed,observed,observed,observed
+11510707,Steha,89.8339,127.5,17,1.484,1.228,105.0,8.92,13.04,1.6,0.0,48.58,11452,observed,observed,observed,observed,observed,observed,observed,observed
+11510709,Talambote,162.1055,49.4,21,2.623,0.959,924.4,14.98,21.07,64.64,16.12,79.68,8007,observed,observed,observed,observed,observed,observed,observed,observed
+11510711,Tassift,207.7475,33.3,19,2.744,1.46,191.3,10.31,14.52,5.49,1.26,83.92,6924,observed,observed,observed,observed,observed,observed,observed,observed
+11510713,Tizgane,81.7486,150.4,18,1.464,0.941,83.5,10.47,15.11,0.18,0.0,45.71,12292,observed,observed,observed,observed,observed,observed,observed,observed
+11510901,Amtar,102.9186,83.3,33,3.852,0.945,377.4,14.55,20.89,16.32,0.27,74.72,8568,observed,observed,observed,observed,observed,observed,observed,observed
+11510909,Bni Rzine,152.1335,108.7,46,2.781,0.928,917.9,15.93,22.23,63.78,13.49,94.63,16539,observed,observed,observed,observed,observed,observed,observed,observed
+11510911,Bni Smih,128.317,108.5,39,2.802,0.8,537.4,15.86,22.37,32.53,2.43,76.35,13918,observed,observed,observed,observed,observed,observed,observed,observed
+11510917,M'tioua,168.9922,61.2,33,3.193,1.084,338.4,13.68,19.48,2.58,0.0,70.69,10336,observed,observed,observed,observed,observed,observed,observed,observed
+11510919,Ouaouzgane,206.304,61.9,46,3.603,1.051,950.0,14.43,20.0,70.58,17.27,100.0,12766,observed,observed,observed,observed,observed,observed,observed,observed
+11511103,Bni Mansour,159.6156,104.4,54,3.241,0.799,907.2,15.83,22.1,73.42,5.58,80.79,16660,observed,observed,observed,observed,observed,observed,observed,observed
+11511105,Bni Selmane,205.8901,104.0,74,3.456,0.749,795.8,15.14,21.24,55.33,1.12,89.64,21413,observed,observed,observed,observed,observed,observed,observed,observed
+12270305,Anjra,98.1961,175.7,33,1.913,1.125,206.0,9.26,12.91,0.0,0.0,70.82,17251,observed,observed,observed,observed,observed,observed,observed,observed
+12270311,Jouamaa,104.9119,95.7,17,1.693,1.133,117.8,4.36,6.15,0.0,0.0,69.63,10039,observed,observed,observed,observed,observed,observed,observed,observed
+12270313,Ksar El Majaz,85.7964,148.1,14,1.102,1.689,83.4,8.65,12.35,0.0,0.0,69.04,12703,observed,observed,observed,observed,observed,observed,observed,observed
+12270321,Taghramt,130.8228,71.3,26,2.788,1.285,268.8,13.54,19.16,0.0,0.0,100.0,9326,observed,observed,observed,observed,observed,observed,observed,observed
+12270501,Al Bahraoyine,49.8708,310.6,3,0.194,2.388,125.4,8.57,11.93,0.0,0.0,66.75,15491,observed,observed,observed,observed,observed,observed,observed,observed
+12270505,Ksar Sghir,87.1931,196.4,11,0.642,1.764,91.8,9.98,13.88,0.0,0.0,61.28,17125,observed,observed,observed,observed,observed,observed,observed,observed
+12270509,Malloussa,123.3543,152.8,22,1.167,1.33,172.8,8.17,11.45,0.0,0.0,82.48,18854,observed,observed,observed,observed,observed,observed,observed,observed
+13310101,Ksar El Kebir,19.5777,6369.5,8,0.064,1.016,21.4,2.15,3.63,0.0,0.0,4.91,124701,observed,observed,observed,observed,observed,observed,observed,observed
+13310103,Larache,72.7219,1838.9,47,0.351,0.741,34.7,3.45,5.36,0.0,0.0,30.3,133731,observed,observed,observed,observed,observed,observed,observed,observed
+13310701,Boujedyane,191.0209,50.4,28,2.909,1.46,275.7,10.62,14.46,0.0,0.0,90.24,9624,observed,observed,observed,observed,observed,observed,observed,observed
+13310703,Ksar Bjir,86.6714,198.2,14,0.815,1.404,46.5,3.6,5.12,0.0,0.0,74.64,17182,observed,observed,observed,observed,observed,observed,observed,observed
+13310705,Laouamra,204.124,236.4,38,0.788,1.407,51.0,1.81,2.72,0.0,0.0,85.45,48253,observed,observed,observed,observed,observed,observed,observed,observed
+13310711,Souk L'qolla,306.4912,44.3,45,3.311,1.302,371.6,11.08,15.62,0.0,0.0,100.0,13592,observed,observed,observed,observed,observed,observed,observed,observed
+13310715,Tatoft,144.7625,59.8,23,2.657,1.477,193.9,10.23,14.4,0.0,0.0,81.14,8657,observed,observed,observed,observed,observed,observed,observed,observed
+13310717,Zouada,129.067,195.9,17,0.672,1.566,42.0,3.13,4.65,0.0,0.0,52.57,25289,observed,observed,observed,observed,observed,observed,observed,observed
+13310901,Ayacha,215.313,32.2,25,3.61,1.49,121.7,6.37,9.01,0.0,0.0,100.0,6925,observed,observed,observed,observed,observed,observed,observed,observed
+13310903,Bni Arouss,186.4135,39.4,24,3.271,1.447,313.4,7.53,10.46,0.0,0.0,100.0,7337,observed,observed,observed,observed,observed,observed,observed,observed
+13310905,Bni Garfett,202.0496,56.0,13,1.149,1.518,210.5,7.97,10.85,0.0,0.0,100.0,11311,observed,observed,observed,observed,observed,observed,observed,observed
+13310913,Tazroute,157.4766,34.6,22,4.037,1.451,774.8,9.41,12.92,39.89,20.39,100.0,5449,observed,observed,observed,observed,observed,observed,observed,observed
+13310915,Zaaroura,209.661,41.1,16,1.857,1.829,353.9,10.47,14.23,0.07,0.0,100.0,8615,observed,observed,observed,observed,observed,observed,observed,observed
+13311103,Oulad Ouchih,60.1814,222.8,12,0.895,1.122,16.5,1.83,2.74,0.0,0.0,77.46,13409,observed,observed,observed,observed,observed,observed,observed,observed
+13311107,Rissana Chamalia,101.0783,128.2,20,1.543,1.492,91.9,4.32,6.02,0.0,0.0,65.74,12961,observed,observed,observed,observed,observed,observed,observed,observed
+13311109,Rissana Janoubia,103.9147,187.5,18,0.924,1.659,29.7,3.14,4.43,0.0,0.0,74.77,19480,observed,observed,observed,observed,observed,observed,observed,observed
+13311111,Sahel,177.3159,103.0,31,1.698,1.24,118.5,5.76,8.27,0.0,0.0,90.73,18258,observed,observed,observed,observed,observed,observed,observed,observed
+13311112,Souaken,73.4434,171.3,16,1.272,1.318,25.8,2.6,3.67,0.0,0.0,61.68,12582,observed,observed,observed,observed,observed,observed,observed,observed
+13311113,Souk Tolba,92.0101,139.7,22,1.711,1.225,49.9,4.08,5.74,0.0,0.0,98.58,12855,observed,observed,observed,observed,observed,observed,observed,observed
+14050109,Ouezzane,19.196,3007.8,21,0.364,0.499,300.5,7.63,10.7,0.0,0.0,14.56,57737,observed,observed,observed,observed,observed,observed,observed,observed
+14050701,Bni Quolla,185.5469,73.0,48,3.542,1.134,257.8,7.75,11.0,0.0,0.0,100.0,13551,observed,observed,observed,observed,observed,observed,observed,observed
+14050705,Masmouda,143.641,101.6,35,2.398,1.118,278.3,9.31,13.1,0.0,0.0,100.0,14594,observed,observed,observed,observed,observed,observed,observed,observed
+14050707,Mzefroune,95.1361,65.4,17,2.73,1.341,265.0,10.26,14.39,0.0,0.0,99.99,6226,observed,observed,observed,observed,observed,observed,observed,observed
+14050715,Sidi Redouane,115.8238,154.6,36,2.011,1.19,244.4,8.42,11.82,0.0,0.0,74.08,17903,observed,observed,observed,observed,observed,observed,observed,observed
+14050901,Ain Beida,220.9381,46.9,34,3.279,1.377,261.0,10.99,15.7,0.0,0.0,89.22,10368,observed,observed,observed,observed,observed,observed,observed,observed
+14050903,Asjen,172.5117,66.5,30,2.613,1.304,209.7,8.38,11.89,0.0,0.0,98.61,11479,observed,observed,observed,observed,observed,observed,observed,observed
+14050905,Brikcha,142.7888,61.5,30,3.418,1.455,215.8,9.15,13.21,0.0,0.0,100.0,8777,observed,observed,observed,observed,observed,observed,observed,observed
+14050909,Moqrissat,220.6442,42.7,36,3.824,1.269,509.1,13.7,19.57,0.07,0.0,93.21,9413,observed,observed,observed,observed,observed,observed,observed,observed
+14051107,Kalaat Bouqorra,108.6575,128.8,28,2.0,1.12,350.5,11.78,16.78,0.0,0.0,64.21,13999,observed,observed,observed,observed,observed,observed,observed,observed
+14051111,Zoumi,292.9813,124.8,61,1.668,1.313,434.4,11.13,15.69,0.0,0.0,77.24,36573,observed,observed,observed,observed,observed,observed,observed,observed
+14051303,Lamjaara,94.1797,203.5,24,1.252,1.132,191.5,7.59,10.71,0.0,0.0,61.16,19162,observed,observed,observed,observed,observed,observed,observed,observed
+14051309,Ouannana,74.2162,163.3,17,1.402,1.175,313.9,10.4,14.41,0.0,0.0,83.17,12123,observed,observed,observed,observed,observed,observed,observed,observed
+14051311,Sidi Ahmed Cherif,68.8839,114.9,23,2.907,1.176,190.2,8.54,12.16,0.0,0.0,98.0,7913,observed,observed,observed,observed,observed,observed,observed,observed
+14051313,Sidi Bousber,64.2854,150.4,23,2.378,1.011,286.8,10.58,15.09,0.0,0.0,72.12,9671,observed,observed,observed,observed,observed,observed,observed,observed
+14051317,Teroual,61.4734,189.9,18,1.542,1.18,404.9,10.03,14.14,0.0,0.0,59.96,11673,observed,observed,observed,observed,observed,observed,observed,observed
+14051319,Zghira,57.4074,233.7,10,0.745,1.419,298.6,9.26,13.16,0.0,0.0,46.87,13415,observed,observed,observed,observed,observed,observed,observed,observed
+1511010,Tanger,149.2115,8547.8,92,0.072,0.482,54.0,5.97,8.86,0.0,0.0,13.11,1275428,observed,observed,observed,observed,observed,observed,observed,observed
+15110101,Assilah,33.1879,1085.9,18,0.499,0.622,34.1,3.63,5.39,0.0,0.0,31.04,36039,observed,observed,observed,observed,observed,observed,observed,observed
+15110109,Gueznaia,70.1885,1263.4,10,0.113,1.859,40.1,3.93,5.73,0.0,0.0,37.01,88676,observed,observed,observed,observed,observed,observed,observed,observed
+15110303,Aquouass Briech,66.8285,74.5,5,1.004,2.042,40.8,3.5,5.0,0.0,0.0,99.99,4981,observed,observed,observed,observed,observed,observed,observed,observed
+15110311,Sahel Chamali,84.5009,59.5,12,2.387,1.621,113.6,7.06,9.93,0.0,0.0,99.46,5028,observed,observed,observed,observed,observed,observed,observed,observed
+15110313,Sidi Lyamani,76.7275,138.4,17,1.601,1.236,130.8,4.09,5.78,0.0,0.0,67.68,10616,observed,observed,observed,observed,observed,observed,observed,observed
+15110315,Had Al Gharbia,132.2654,97.1,18,1.402,1.578,67.9,3.81,5.41,0.0,0.0,74.65,12838,observed,observed,observed,observed,observed,observed,observed,observed
+15110501,Al Manzla,90.1872,29.7,12,4.478,1.436,67.5,8.32,11.43,0.0,0.0,100.0,2680,observed,observed,observed,observed,observed,observed,observed,observed
+15110505,Sebt Azzinate,61.8065,117.5,11,1.514,1.24,81.1,8.16,11.27,0.0,0.0,99.81,7265,observed,observed,observed,observed,observed,observed,observed,observed
+15110507,Dar Chaoui,95.9582,46.6,9,2.013,1.602,138.8,8.27,11.21,0.0,0.0,100.0,4471,observed,observed,observed,observed,observed,observed,observed,observed
+15110517,Laaouama,61.1357,313.8,6,0.313,1.182,46.8,5.28,7.55,0.0,0.0,56.34,19187,observed,observed,observed,observed,observed,observed,observed,observed
+15110519,Hjar Ennhal,103.1718,263.7,12,0.441,1.595,39.0,4.5,6.31,0.0,0.0,72.44,27204,observed,observed,observed,observed,observed,observed,observed,observed
+15710107,Oued Laou,29.5624,395.4,2,0.171,1.243,33.9,5.03,7.28,0.0,0.0,42.11,11690,observed,observed,observed,observed,observed,observed,observed,observed
+15710111,Tétouan,69.2635,6103.6,16,0.038,0.999,52.1,6.4,9.41,0.0,0.0,6.63,422757,observed,observed,observed,observed,observed,observed,observed,observed
+15710301,Ain Lahsan,81.6825,91.2,12,1.611,1.648,181.7,8.33,11.51,0.0,0.0,100.0,7450,observed,observed,observed,observed,observed,observed,observed,observed
+15710303,Al Kharroub,65.903,31.8,14,6.67,1.119,284.2,9.14,12.53,0.0,0.0,100.0,2099,observed,observed,observed,observed,observed,observed,observed,observed
+15710305,Bghaghza,86.7385,71.9,26,4.168,0.904,549.0,13.42,18.53,5.11,0.0,100.0,6238,observed,observed,observed,observed,observed,observed,observed,observed
+15710307,Bni Harchen,181.6027,35.4,25,3.892,1.277,269.0,9.97,13.66,0.09,0.0,100.0,6423,observed,observed,observed,observed,observed,observed,observed,observed
+15710309,Jbel Lahbib,62.6335,65.9,9,2.181,1.298,133.1,8.14,11.21,0.02,0.0,100.0,4126,observed,observed,observed,observed,observed,observed,observed,observed
+15710311,Bni Idder,70.3911,66.2,22,4.722,0.966,403.8,12.46,17.12,0.0,0.0,100.0,4659,observed,observed,observed,observed,observed,observed,observed,observed
+15710315,Mallalienne,64.6159,168.3,16,1.471,0.992,50.7,6.16,9.05,0.0,0.0,94.65,10874,observed,observed,observed,observed,observed,observed,observed,observed
+15710317,Saddina,81.4267,93.6,15,1.969,1.112,184.4,9.44,13.12,0.0,0.0,86.59,7619,observed,observed,observed,observed,observed,observed,observed,observed
+15710319,Souk Kdim,72.3042,120.3,14,1.609,1.055,107.0,6.2,8.76,0.0,0.0,71.14,8699,observed,observed,observed,observed,observed,observed,observed,observed
+15710321,Sahtryine,105.8088,82.5,28,3.206,1.023,267.9,10.76,14.8,0.0,0.0,99.59,8733,observed,observed,observed,observed,observed,observed,observed,observed
+15710501,Al Hamra,137.0727,86.6,40,3.368,0.807,610.9,9.14,12.63,4.75,0.0,75.83,11877,observed,observed,observed,observed,observed,observed,observed,observed
+15710505,Al Oued,148.5133,73.2,28,2.575,1.013,426.5,10.65,14.84,1.97,0.0,100.0,10875,observed,observed,observed,observed,observed,observed,observed,observed
+15710507,Azla,65.5502,350.6,6,0.261,1.633,41.2,6.06,8.72,0.0,0.0,28.25,22985,observed,observed,observed,observed,observed,observed,observed,observed
+15710513,Bni Leit,96.0757,52.1,16,3.197,1.038,717.3,10.74,14.8,25.29,0.0,100.0,5004,observed,observed,observed,observed,observed,observed,observed,observed
+15710515,Bni Said,70.9353,147.5,15,1.433,1.136,115.2,7.7,10.93,0.0,0.0,72.92,10465,observed,observed,observed,observed,observed,observed,observed,observed
+15710517,Dar Bni Karrich,28.5117,354.8,6,0.593,1.347,159.3,8.11,11.15,0.0,0.0,46.51,10115,observed,observed,observed,observed,observed,observed,observed,observed
+15710519,Oulad Ali Mansour,86.6999,54.0,18,3.844,1.051,580.8,17.48,24.85,30.91,0.0,97.02,4683,observed,observed,observed,observed,observed,observed,observed,observed
+15710523,Zaitoune,63.4793,212.5,26,1.927,0.719,259.6,14.73,21.1,10.27,0.72,79.24,13492,observed,observed,observed,observed,observed,observed,observed,observed
+15710525,Zaouiat Sidi Kacem,138.5757,92.7,36,2.801,1.218,184.4,13.65,19.57,0.22,0.0,74.88,12851,observed,observed,observed,observed,observed,observed,observed,observed
+15710527,Zinat,114.3638,71.8,26,3.165,0.945,333.4,10.77,14.75,0.76,0.0,67.52,8214,observed,observed,observed,observed,observed,observed,observed,observed
+15730101,Fnideq,31.4354,2457.4,8,0.104,1.148,39.0,7.28,10.84,0.0,0.0,10.72,77250,observed,observed,observed,observed,observed,observed,observed,observed
+15730103,Martil,21.9249,4373.8,1,0.01,1.622,4.6,1.56,2.85,0.0,0.0,18.3,95896,observed,observed,observed,observed,observed,observed,observed,observed
+15730105,M'diq,65.933,1025.3,25,0.37,0.77,27.6,4.87,7.27,0.0,0.0,27.73,67599,observed,observed,observed,observed,observed,observed,observed,observed
+15730107,Allyene,93.889,86.4,17,2.096,1.345,117.3,8.19,11.69,0.0,0.0,100.0,8111,observed,observed,observed,observed,observed,observed,observed,observed
+15730109,Belyounech,30.8514,168.8,9,1.728,1.024,161.9,15.84,23.28,0.0,0.0,69.46,5208,observed,observed,observed,observed,observed,observed,observed,observed

@@ -32,3 +32,5 @@ settlements_per_1000,population,"Settlement clusters per 1000 inhabitants","per 
 settlement_nn_km_mean,population,"Mean distance from each of the commune's clusters to its nearest other cluster","km","computed","","+","D"
 flag_settlements_per_1000,population,"observed, or estimated when no cluster reached 50 inhabitants and the largest one was kept","text","computed","","",""
 flag_settlement_nn_km_mean,population,"observed or missing","text","computed","","",""
+rural_smod_pop_pct,population,"Share of the population living in GHSL rural classes: 11 very low density rural, 12 low density rural, 13 rural cluster (class 10 water excluded)","%","GHSL GHS-SMOD E2025 R2023A, 1 km","pop_2024","+","C/D"
+flag_rural_smod_pop_pct,population,"observed or missing","text","computed","","",""

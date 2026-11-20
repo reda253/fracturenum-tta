@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import subprocess
 import urllib.request
+import zipfile
 from pathlib import Path
 
 import geopandas as gpd
@@ -50,6 +51,7 @@ ELEV_MIN, ELEV_MAX = -20.0, 3000.0
 SLOPE_MAX = 60.0
 MIN_SETTLEMENT_POP = 50.0
 EIGHT_CONNECTED = np.ones((3, 3), dtype=int)
+SMOD_RURAL_CLASSES = (11, 12, 13)  # GHSL: very low density, low density, rural cluster
 
 FACTOR_MIN, FACTOR_MAX = 0.5, 2.0
 TOLERANCE = 0.5  # inhabitants; float32 rounding
@@ -272,6 +274,59 @@ def settlement_features(communes, settlements) -> pd.DataFrame:
     return table
 
 
+# --- degree of urbanisation (GHSL SMOD) ------------------------------------
+
+def download_smod() -> Path:
+    """Fetch and unpack the GHSL degree-of-urbanisation grid if absent."""
+    if config.SMOD_TIF.exists():
+        return config.SMOD_TIF
+    config.SMOD_DIR.mkdir(parents=True, exist_ok=True)
+    if not config.SMOD_ZIP.exists():
+        print(f"downloading {config.SMOD_URL}")
+        with urllib.request.urlopen(config.SMOD_URL, timeout=600) as src, config.SMOD_ZIP.open("wb") as dst:
+            dst.write(src.read())
+    with zipfile.ZipFile(config.SMOD_ZIP) as archive:
+        for member in archive.namelist():
+            if member.endswith(".tif"):
+                archive.extract(member, config.SMOD_DIR)
+                extracted = config.SMOD_DIR / member
+                if extracted != config.SMOD_TIF:
+                    extracted.rename(config.SMOD_TIF)
+    print(f"  -> {config.SMOD_TIF} ({config.SMOD_TIF.stat().st_size / 1e6:.1f} MB)")
+    return config.SMOD_TIF
+
+
+def smod_rural_share(communes, grid, index, shape, transform) -> np.ndarray:
+    """Share of population living in GHSL rural classes (11, 12, 13).
+
+    Class codes are categorical: they are resampled with nearest, never
+    averaged. Class 10 is water and is excluded on purpose, so the sea is not
+    reported as rural.
+    """
+    download_smod()
+    with rasterio.open(config.SMOD_TIF) as src:
+        window = _window(src)
+        classes = src.read(1, window=window)
+        src_transform = src.window_transform(window)
+        nodata = src.nodata
+
+    on_grid = np.zeros(shape, dtype="int16")
+    reproject(
+        source=classes,
+        destination=on_grid,
+        src_transform=src_transform,
+        src_crs=config.CRS_WGS84,
+        src_nodata=nodata,
+        dst_transform=transform,
+        dst_crs=config.CRS_WGS84,
+        dst_nodata=0,
+        resampling=Resampling.nearest,
+    )
+    rural = np.isin(on_grid, SMOD_RURAL_CLASSES).astype("float64")
+    share, _ = _weighted(grid, rural, index, len(communes))
+    return np.round(share * 100, 2)
+
+
 # --- terrain --------------------------------------------------------------
 
 def build_dem() -> Path:
@@ -436,6 +491,7 @@ def check_features(table: pd.DataFrame, settlements, dropped_pop: float, grid) -
         ("pop_above_1200m_pct", 0.0, 100.0),
         ("settlements_per_1000", 0.0, np.inf),
         ("settlement_nn_km_mean", 0.0, np.inf),
+        ("rural_smod_pop_pct", 0.0, 100.0),
     ):
         s = table[column].dropna()
         if len(s) and (s.lt(low).any() or s.gt(high).any()):
@@ -559,9 +615,23 @@ def main():
             settlement_table["code_commune"].isin(fallback), "flag_settlements_per_1000"
         ] = "estimated"
 
+    smod = pd.DataFrame(
+        {
+            "code_commune": communes["code_commune"],
+            "rural_smod_pop_pct": smod_rural_share(
+                communes, calibrated, index, grid.shape, transform
+            ),
+        }
+    )
+    smod["flag_rural_smod_pop_pct"] = np.where(
+        smod["rural_smod_pop_pct"].isna(), "missing", "observed"
+    )
+
     features = communes[["code_commune", "name_fr", "pop_2024", "area_km2"]].merge(
         settlement_table, on="code_commune", how="left"
-    ).merge(terrain, on=["code_commune", "name_fr"], how="left")
+    ).merge(terrain, on=["code_commune", "name_fr"], how="left").merge(
+        smod, on="code_commune", how="left"
+    )
     features["density_hab_km2"] = (features["pop_2024"] / features["area_km2"]).round(1)
 
     errors = check_features(features, settlements, dropped_pop, calibrated)
@@ -581,6 +651,7 @@ def main():
         "tri_wmean",
         "pop_above_800m_pct",
         "pop_above_1200m_pct",
+        "rural_smod_pop_pct",
     ]
     features = features[front + [c for c in features.columns if c not in front]]
     out = save_processed(features, "population_communes")
