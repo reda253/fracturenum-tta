@@ -8,3 +8,10 @@ __pycache__/
 
 # Large intermediate extracts (rebuild from data/raw)
 data/interim/osm_admin.gpkg
+
+# Rebuilt from data/raw by `make features` (too large to version)
+data/interim/dem_30m_tta.tif
+data/interim/slope_30m_tta.tif
+data/interim/dem_mosaic.vrt
+*.aux.xml
+.pytest_cache/

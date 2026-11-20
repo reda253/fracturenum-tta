@@ -47,5 +47,21 @@ DEM_TILES = [
 # --- census ----------------------------------------------------------------
 POP_XLSX_URL = "https://www.hcp.ma/file/242671/"
 
+# --- referential (HCP RGPH 2024 workbook + OSM boundaries) ------------------
+HCP_XLSX = RAW / "hcp" / "hcp_2024.xlsx"
+OSM_COMMUNES = INTERIM / "osm_communes_tta.gpkg"
+CROSSWALK_COMMUNES = CROSSWALKS / "osm_hcp_communes.csv"
+
+# --- degree of urbanisation (GHSL SMOD, 30 arc-second, EPSG:4326) ----------
+SMOD_DIR = RAW / "ghsl"
+_SMOD_STEM = "GHS_SMOD_E2025_GLOBE_R2023A_4326_30ss_V2_0"
+SMOD_ZIP = SMOD_DIR / f"{_SMOD_STEM}.zip"
+SMOD_TIF = SMOD_DIR / f"{_SMOD_STEM}.tif"
+SMOD_URL = (
+    "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_SMOD_GLOBE_R2023A/"
+    "GHS_SMOD_E2025_GLOBE_R2023A_4326_30ss/V2-0/"
+    f"{_SMOD_STEM}.zip"
+)
+
 # --- misc ------------------------------------------------------------------
 RANDOM_SEED = 42
