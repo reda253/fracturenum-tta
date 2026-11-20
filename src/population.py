@@ -1,1 +1,460 @@
-"""population step of the FractureNum TTA pipeline."""
+"""Population grid: clip WorldPop to TTA and calibrate it to the census.
+
+WorldPop models *where* people live inside a commune; the census says *how
+many* live there. Calibration multiplies every cell of a commune by one factor
+(census / grid sum) so each commune totals its census population while the
+internal pattern is preserved.
+
+Outputs
+-------
+data/interim/worldpop_tta.tif           clipped, uncalibrated, inhabitants/cell
+data/interim/worldpop_commune_sums.csv  raw grid sum per commune
+data/interim/pop_grid_tta.tif           calibrated, total = POP_TOTAL_TTA
+data/processed/pop_grid_qa.csv          factor and flag per commune
+data/interim/dem_30m_tta.tif            DEM mosaic, 30 m, EPSG:32630
+data/interim/slope_30m_tta.tif          slope in degrees, 30 m, EPSG:32630
+data/processed/population_communes.csv  the layer output: density + terrain
+"""
+from __future__ import annotations
+
+import subprocess
+import urllib.request
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+import rasterio
+from rasterio.features import rasterize
+from rasterio.warp import Resampling, reproject
+from rasterio.windows import from_bounds
+
+from src import config
+from src.utils import save_processed
+
+GRID_RAW = config.INTERIM / "worldpop_tta.tif"
+GRID_CAL = config.INTERIM / "pop_grid_tta.tif"
+SUMS_CSV = config.INTERIM / "worldpop_commune_sums.csv"
+QA_CSV = config.PROCESSED / "pop_grid_qa.csv"
+
+DEM_VRT = config.INTERIM / "dem_mosaic.vrt"
+DEM_MOSAIC = config.INTERIM / "dem_30m_tta.tif"
+SLOPE_30M = config.INTERIM / "slope_30m_tta.tif"
+TERRAIN_CSV = config.PROCESSED / "population_communes.csv"
+
+ELEV_MIN, ELEV_MAX = -20.0, 3000.0
+SLOPE_MAX = 60.0
+
+FACTOR_MIN, FACTOR_MAX = 0.5, 2.0
+TOLERANCE = 0.5  # inhabitants; float32 rounding
+
+
+# --- source ---------------------------------------------------------------
+
+def download(force: bool = False):
+    """Fetch the WorldPop raster if it is not on disk yet."""
+    path = config.WORLDPOP_FILE
+    if path.exists() and not force:
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    print(f"downloading {config.WORLDPOP_URL}")
+    with urllib.request.urlopen(config.WORLDPOP_URL, timeout=300) as src, path.open("wb") as dst:
+        dst.write(src.read())
+    print(f"  -> {path} ({path.stat().st_size / 1e6:.1f} MB)")
+    return path
+
+
+# --- clip -----------------------------------------------------------------
+
+def _window(src) -> rasterio.windows.Window:
+    """Bounding box clipped to the raster extent.
+
+    ``TTA_BBOX`` carries a 10 km buffer, so it reaches past the raster on every
+    side; without clamping GDAL would pad the window with a nodata strip. No
+    commune itself lies outside the raster (its northern edge coincides with
+    the region's).
+    """
+    lon_min, lat_min, lon_max, lat_max = config.TTA_BBOX
+    bounds = src.bounds
+    lon_min, lon_max = max(lon_min, bounds.left), min(lon_max, bounds.right)
+    lat_min, lat_max = max(lat_min, bounds.bottom), min(lat_max, bounds.top)
+    window = from_bounds(lon_min, lat_min, lon_max, lat_max, src.transform)
+    return window.round_offsets().round_lengths()
+
+
+def read_grid():
+    """Clipped grid as (array, transform); nodata becomes NaN."""
+    with rasterio.open(config.WORLDPOP_FILE) as src:
+        window = _window(src)
+        grid = src.read(1, window=window).astype("float32")
+        transform = src.window_transform(window)
+        nodata = src.nodata
+    grid[grid == nodata] = np.nan
+    return grid, transform
+
+
+def commune_index(communes: gpd.GeoDataFrame, shape, transform) -> np.ndarray:
+    """Cell -> commune position (1-based), 0 outside every commune.
+
+    Cell-centre assignment, matching the zonal sum, so the totals of the
+    clipped raster and of the per-commune sums agree exactly.
+    """
+    shapes = [(geom, i + 1) for i, geom in enumerate(communes.geometry)]
+    return rasterize(
+        shapes, out_shape=shape, transform=transform, fill=0, dtype="int32"
+    )
+
+
+def commune_sums(communes, grid, index) -> tuple[np.ndarray, np.ndarray]:
+    """Zonal sum and cell count per commune, in commune order."""
+    flat = index.ravel()
+    values = np.where(np.isfinite(grid), grid, 0.0).astype("float64").ravel()
+    sums = np.bincount(flat, weights=values, minlength=len(communes) + 1)[1:]
+    counts = np.bincount(flat, minlength=len(communes) + 1)[1:]
+    return sums, counts
+
+
+# --- calibration ----------------------------------------------------------
+
+def calibrate(grid, index, factors) -> np.ndarray:
+    """Scale each commune's cells by its factor; outside communes is nodata."""
+    lut = np.concatenate([[np.nan], np.asarray(factors, dtype="float64")])
+    calibrated = grid.astype("float64") * lut[index]
+    calibrated[index == 0] = np.nan
+    return calibrated.astype("float32")
+
+
+def factor_table(communes, sums, counts) -> pd.DataFrame:
+    table = communes[["code_commune", "name_fr", "pop_2024"]].copy()
+    table["pop_grid_raw"] = sums.round(4)
+    table["n_cells"] = counts.astype(int)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        table["calib_factor"] = np.where(sums > 0, table["pop_2024"] / sums, np.nan)
+
+    # flag vocabulary from the layer-1 plan (observed / estimated / low_sample /
+    # missing): the calibrated grid is a model everywhere, so "estimated"; the
+    # size of the correction is carried by its own column, not by the flag
+    table["factor_out_of_range"] = (
+        (table["pop_grid_raw"] > 0)
+        & ~table["calib_factor"].between(FACTOR_MIN, FACTOR_MAX)
+    )
+    table["flag_pop_grid"] = np.where(table["pop_grid_raw"] > 0, "estimated", "missing")
+    return table
+
+
+def check(factors: pd.DataFrame, calibrated: np.ndarray, index: np.ndarray) -> dict:
+    errors = {}
+    if len(factors) != config.N_COMMUNES:
+        errors["n_rows"] = len(factors)
+
+    total = float(np.nansum(calibrated))
+    if abs(total - config.POP_TOTAL_TTA) > TOLERANCE:
+        errors["grid_total"] = round(total, 2)
+
+    # per-commune re-sum: the check that catches a misaligned factor raster
+    flat = index.ravel()
+    values = np.where(np.isfinite(calibrated), calibrated, 0.0).astype("float64").ravel()
+    recheck = np.bincount(flat, weights=values, minlength=len(factors) + 1)[1:]
+    drift = np.abs(recheck - factors["pop_2024"].to_numpy(dtype="float64"))
+
+    no_cells = factors["pop_grid_raw"].to_numpy() <= 0
+    if no_cells.any():
+        # a commune with no populated cell cannot be calibrated: its census
+        # population is missing from the grid and shows up as a drift of exactly
+        # its own population, which is expected and flagged
+        drift = np.where(no_cells, 0.0, drift)
+
+    worst = float(drift.max()) if len(drift) else 0.0
+    if worst > TOLERANCE:
+        bad = factors.loc[drift > TOLERANCE, "name_fr"].head(5).tolist()
+        errors["commune_drift"] = {"max": round(worst, 2), "examples": bad}
+
+    if factors[factors.pop_grid_raw > 0]["calib_factor"].isna().any():
+        errors["factor_nan"] = int(factors["calib_factor"].isna().sum())
+    return errors
+
+
+# --- terrain --------------------------------------------------------------
+
+def build_dem() -> Path:
+    """Mosaic the Copernicus tiles, clip and reproject to 30 m UTM.
+
+    Mosaic first: slope computed per tile would leave a seam at every degree
+    boundary. Project before computing slope: 1 arc-second cells are 30.9 x 24.7
+    m here, so degrees-of-arc derivatives are anisotropic and wrong.
+    """
+    if DEM_MOSAIC.exists():
+        return DEM_MOSAIC
+
+    tiles = [config.DEM_DIR / f"{t}.tif" for t in config.DEM_TILES]
+    missing = [t.name for t in tiles if not t.exists()]
+    if missing:
+        raise FileNotFoundError(f"missing DEM tiles in {config.DEM_DIR}: {missing}")
+
+    subprocess.run(
+        ["gdalbuildvrt", "-overwrite", str(DEM_VRT), *[str(t) for t in tiles]],
+        check=True,
+        capture_output=True,
+    )
+    with rasterio.open(GRID_RAW) as src:
+        bounds = src.bounds
+    subprocess.run(
+        [
+            "gdalwarp", "-overwrite",
+            "-t_srs", config.CRS_METRIC,
+            "-tr", str(config.DEM_RES_M), str(config.DEM_RES_M),
+            "-r", "bilinear",
+            "-te_srs", config.CRS_WGS84,
+            "-te", str(bounds.left), str(bounds.bottom), str(bounds.right), str(bounds.top),
+            "-of", "GTiff",
+            "-co", "COMPRESS=LZW", "-co", "TILED=YES", "-co", "BIGTIFF=IF_SAFER",
+            str(DEM_VRT), str(DEM_MOSAIC),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    return DEM_MOSAIC
+
+
+def terrain_indices(dem: np.ndarray, res: float) -> tuple[np.ndarray, np.ndarray]:
+    """Slope in degrees (Horn 3x3) and TRI (Riley 3x3) on the projected DEM."""
+    z = np.where(dem < config.DEM_NODATA_THRESHOLD, np.nan, dem).astype("float32")
+    p = np.pad(z, 1, mode="constant", constant_values=np.nan)
+
+    a, b, c = p[:-2, :-2], p[:-2, 1:-1], p[:-2, 2:]
+    d, f = p[1:-1, :-2], p[1:-1, 2:]
+    g, h, i = p[2:, :-2], p[2:, 1:-1], p[2:, 2:]
+
+    dzdx = ((c + 2 * f + i) - (a + 2 * d + g)) / (8 * res)
+    dzdy = ((g + 2 * h + i) - (a + 2 * b + c)) / (8 * res)
+    slope = np.degrees(np.arctan(np.hypot(dzdx, dzdy)))
+
+    tri = np.zeros_like(z)
+    for neighbour in (a, b, c, d, f, g, h, i):
+        tri += (neighbour - z) ** 2
+    tri = np.sqrt(tri)
+    return slope.astype("float32"), tri.astype("float32")
+
+
+def warp_to_grid(array, src_transform, shape, dst_transform, resampling=Resampling.average):
+    """Project a 30 m UTM array onto the 100 m population grid."""
+    dst = np.full(shape, np.nan, dtype="float32")
+    reproject(
+        source=array,
+        destination=dst,
+        src_transform=src_transform,
+        src_crs=config.CRS_METRIC,
+        src_nodata=np.nan,
+        dst_transform=dst_transform,
+        dst_crs=config.CRS_WGS84,
+        dst_nodata=np.nan,
+        resampling=resampling,
+    )
+    return dst
+
+
+def _weighted(weights, values, index, n):
+    """Per-commune weighted mean and weight sum; NaN in either input is dropped."""
+    good = np.isfinite(values) & np.isfinite(weights)
+    w = np.where(good, weights, 0.0).astype("float64").ravel()
+    v = np.where(good, values, 0.0).astype("float64").ravel()
+    flat = index.ravel()
+    sum_w = np.bincount(flat, weights=w, minlength=n + 1)[1:]
+    sum_wv = np.bincount(flat, weights=w * v, minlength=n + 1)[1:]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        mean = np.where(sum_w > 0, sum_wv / sum_w, np.nan)
+    return mean, sum_w
+
+
+def _share_above(weights, values, index, n, threshold):
+    good = np.isfinite(values) & np.isfinite(weights)
+    w = np.where(good, weights, 0.0).astype("float64").ravel()
+    above = np.where(good & (values > threshold), weights, 0.0).astype("float64").ravel()
+    flat = index.ravel()
+    sum_w = np.bincount(flat, weights=w, minlength=n + 1)[1:]
+    sum_a = np.bincount(flat, weights=above, minlength=n + 1)[1:]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(sum_w > 0, 100 * sum_a / sum_w, np.nan)
+
+
+def terrain_features(communes, grid, index, shape, transform) -> pd.DataFrame:
+    """The five axis-D terrain columns, weighted by the calibrated population."""
+    build_dem()
+    with rasterio.open(DEM_MOSAIC) as src:
+        dem = src.read(1)
+        res = float(src.res[0])
+        dem_transform = src.transform
+
+    slope, tri = terrain_indices(dem, res)
+    elevation = np.where(dem < config.DEM_NODATA_THRESHOLD, np.nan, dem).astype("float32")
+    del dem
+
+    write_raster(SLOPE_30M, slope, dem_transform, crs=config.CRS_METRIC)
+    print(f"wrote {SLOPE_30M}")
+
+    elev = warp_to_grid(elevation, dem_transform, shape, transform)
+    del elevation
+    slp = warp_to_grid(slope, dem_transform, shape, transform)
+    del slope
+    rug = warp_to_grid(tri, dem_transform, shape, transform)
+    del tri
+
+    weights = np.where(np.isfinite(grid), grid, 0.0).astype("float64")
+    n = len(communes)
+
+    table = communes[["code_commune", "name_fr"]].copy()
+    elev_mean, sum_w = _weighted(weights, elev, index, n)
+    table["elev_wmean_m"] = elev_mean.round(1)
+    table["slope_wmean_deg"] = _weighted(weights, slp, index, n)[0].round(2)
+    table["tri_wmean"] = _weighted(weights, rug, index, n)[0].round(2)
+    table["pop_above_800m_pct"] = _share_above(weights, elev, index, n, 800).round(2)
+    table["pop_above_1200m_pct"] = _share_above(weights, elev, index, n, 1200).round(2)
+
+    for column in (
+        "elev_wmean_m",
+        "slope_wmean_deg",
+        "tri_wmean",
+        "pop_above_800m_pct",
+        "pop_above_1200m_pct",
+    ):
+        table[f"flag_{column}"] = np.where(table[column].isna(), "missing", "observed")
+
+    if (sum_w <= 0).any():
+        table.loc[sum_w <= 0, "flag_elev_wmean_m"] = "missing"
+    return table
+
+
+def check_terrain(table: pd.DataFrame) -> dict:
+    errors = {}
+    if len(table) != config.N_COMMUNES:
+        errors["n_rows"] = len(table)
+
+    for column, low, high in (
+        ("elev_wmean_m", ELEV_MIN, ELEV_MAX),
+        ("slope_wmean_deg", 0.0, SLOPE_MAX),
+        ("tri_wmean", 0.0, np.inf),
+        ("pop_above_800m_pct", 0.0, 100.0),
+        ("pop_above_1200m_pct", 0.0, 100.0),
+    ):
+        s = table[column].dropna()
+        if len(s) and (s.lt(low).any() or s.gt(high).any()):
+            errors[f"{column}_range"] = (round(float(s.min()), 2), round(float(s.max()), 2))
+
+    heavy = table.isna().mean()
+    heavy = heavy[heavy > 0.10]
+    if len(heavy):
+        errors["nan_over_10pct"] = heavy.round(3).to_dict()
+    return errors
+
+
+# --- outputs --------------------------------------------------------------
+
+def write_raster(path, array, transform, crs=config.CRS_WGS84):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with rasterio.open(
+        path,
+        "w",
+        driver="GTiff",
+        height=array.shape[0],
+        width=array.shape[1],
+        count=1,
+        dtype="float32",
+        crs=crs,
+        transform=transform,
+        nodata=np.nan,
+        compress="lzw",
+    ) as dst:
+        dst.write(array, 1)
+    return path
+
+
+def report(table: pd.DataFrame):
+    factors = table.loc[table["pop_grid_raw"] > 0, "calib_factor"]
+    print("\nfactor distribution")
+    print(f"  n          {len(factors)}")
+    print(f"  min        {factors.min():.2f}   ({table.loc[factors.idxmin(), 'name_fr']})")
+    print(f"  p25        {factors.quantile(0.25):.2f}")
+    print(f"  median     {factors.median():.2f}")
+    print(f"  p75        {factors.quantile(0.75):.2f}")
+    print(f"  max        {factors.max():.2f}   ({table.loc[factors.idxmax(), 'name_fr']})")
+    counts = table["flag_pop_grid"].value_counts()
+    print("  flags      " + ", ".join(f"{k} {v}" for k, v in counts.items()))
+    print(f"  outside    {int(table['factor_out_of_range'].sum())} communes")
+    severe = table[table["factor_out_of_range"]].nlargest(8, "calib_factor")
+    if len(severe):
+        print("\n  largest deviations")
+        for row in severe.itertuples():
+            print(
+                f"    {row.name_fr:24s} grid {row.pop_grid_raw:>10,.0f}"
+                f"  census {row.pop_2024:>9,}  factor {row.calib_factor:6.2f}"
+            )
+
+
+def main():
+    download()
+    communes = gpd.read_file(config.PROCESSED / "communes_ref.gpkg")
+    communes = communes.to_crs(config.CRS_WGS84)
+
+    grid, transform = read_grid()
+    index = commune_index(communes, grid.shape, transform)
+
+    sums, counts = commune_sums(communes, grid, index)
+    masked = np.where(index == 0, np.nan, grid)
+    write_raster(GRID_RAW, masked, transform)
+    print(f"wrote {GRID_RAW} ({grid.shape[1]}x{grid.shape[0]}, raw total {np.nansum(masked):,.0f})")
+
+    sums_df = communes[["code_commune", "name_fr", "pop_2024"]].copy()
+    sums_df["grid_pop"] = sums.round(4)
+    sums_df["n_cells"] = counts.astype(int)
+    sums_df.to_csv(SUMS_CSV, index=False)
+    print(f"wrote {SUMS_CSV}")
+
+    table = factor_table(communes, sums, counts)
+    factors = table["calib_factor"].fillna(1.0).to_numpy()  # no_grid_pop: leave counts untouched
+    calibrated = calibrate(grid, index, factors)
+
+    errors = check(table, calibrated, index)
+    if errors:
+        raise SystemExit(f"population grid failed its checks: {errors}")
+
+    write_raster(GRID_CAL, calibrated, transform)
+    print(f"wrote {GRID_CAL} (calibrated total {np.nansum(calibrated):,.0f})")
+
+    config.PROCESSED.mkdir(parents=True, exist_ok=True)
+    table.to_csv(QA_CSV, index=False)
+    print(f"wrote {QA_CSV}")
+    report(table)
+
+    terrain = terrain_features(communes, calibrated, index, grid.shape, transform)
+    terrain = terrain.merge(
+        communes[["code_commune", "pop_2024", "area_km2"]], on="code_commune", how="left"
+    )
+    terrain["density_hab_km2"] = (terrain["pop_2024"] / terrain["area_km2"]).round(1)
+
+    errors = check_terrain(terrain)
+    if errors:
+        raise SystemExit(f"terrain features failed their checks: {errors}")
+
+    front = [
+        "code_commune",
+        "name_fr",
+        "area_km2",
+        "density_hab_km2",
+        "elev_wmean_m",
+        "slope_wmean_deg",
+        "tri_wmean",
+        "pop_above_800m_pct",
+        "pop_above_1200m_pct",
+    ]
+    terrain = terrain[front + [c for c in terrain.columns if c not in front]]
+    out = save_processed(terrain, "population_communes")
+    print(f"wrote {out} ({len(terrain)} rows)")
+    print(
+        "  elevation  "
+        f"{terrain.elev_wmean_m.min():.0f}-{terrain.elev_wmean_m.max():.0f} m, "
+        f"slope {terrain.slope_wmean_deg.min():.1f}-{terrain.slope_wmean_deg.max():.1f} deg"
+    )
+
+
+if __name__ == "__main__":
+    main()
