@@ -1,0 +1,147 @@
+code_commune,name_hcp,province,province_code,pop_2024,name_fr,pop_urban_pct,is_urban
+1511010,Tanger,Tanger-Assilah,1511,1275428,Tanger,100.0,True
+15110101,Assilah,Tanger-Assilah,1511,36039,Assilah,100.0,True
+15110109,Gueznaia,Tanger-Assilah,1511,88676,Gueznaia,100.0,True
+15110519,Hjar Ennhal,Tanger-Assilah,1511,27204,Hjar Ennhal,0.0,False
+15110507,Dar Chaoui,Tanger-Assilah,1511,4471,Dar Chaoui,33.42,False
+15110501,Al Manzla,Tanger-Assilah,1511,2680,Al Manzla,0.0,False
+15110517,Laaouama,Tanger-Assilah,1511,19187,Laaouama,0.0,False
+15110505,Sebt Azzinate,Tanger-Assilah,1511,7265,Sebt Azzinate,0.0,False
+15110303,Aquouass Briech,Tanger-Assilah,1511,4981,Aquouass Briech,0.0,False
+15110315,Had Al Gharbia,Tanger-Assilah,1511,12838,Had Al Gharbia,0.0,False
+15110311,Sahel Chamali,Tanger-Assilah,1511,5028,Sahel Chamali,0.0,False
+15110313,Sidi Lyamani,Tanger-Assilah,1511,10616,Sidi Lyamani,9.71,False
+15730105,M'diq,M'diq-Fnideq,1573,67599,M'diq,100.0,True
+15730101,Fnideq,M'diq-Fnideq,1573,77250,Fnideq,100.0,True
+15730103,Martil,M'diq-Fnideq,1573,95896,Martil,100.0,True
+15730107,Allyene,M'diq-Fnideq,1573,8111,Allyene,0.0,False
+15730109,Belyounech,M'diq-Fnideq,1573,5208,Belyounech,0.0,False
+15710111,Tétouan,Tétouan,1571,422757,Tétouan,100.0,True
+15710107,Oued Laou,Tétouan,1571,11690,Oued Laou,100.0,True
+15710301,Ain Lahsan,Tétouan,1571,7450,Ain Lahsan,0.0,False
+15710319,Souk Kdim,Tétouan,1571,8699,Souk Kdim,0.0,False
+15710309,Jbel Lahbib,Tétouan,1571,4126,Jbel Lahbib,36.21,False
+15710307,Bni Harchen,Tétouan,1571,6423,Bni Harchen,0.0,False
+15710303,Al Kharroub,Tétouan,1571,2099,Al Kharroub,0.0,False
+15710315,Mallalienne,Tétouan,1571,10874,Mallalienne,0.0,False
+15710317,Saddina,Tétouan,1571,7619,Saddina,0.0,False
+15710321,Sahtryine,Tétouan,1571,8733,Sahtryine,0.0,False
+15710311,Bni Idder,Tétouan,1571,4659,Bni Idder,0.0,False
+15710305,Bghaghza,Tétouan,1571,6238,Bghaghza,0.0,False
+15710513,Bni Leit,Tétouan,1571,5004,Bni Leit,0.0,False
+15710501,Al Hamra,Tétouan,1571,11877,Al Hamra,0.0,False
+15710505,Al Oued,Tétouan,1571,10875,Al Oued,0.0,False
+15710519,Oulad Ali Mansour,Tétouan,1571,4683,Oulad Ali Mansour,0.0,False
+15710517,Dar Bni Karrich,Tétouan,1571,10115,Dar Bni Karrich,40.66,False
+15710527,Zinat,Tétouan,1571,8214,Zinat,0.0,False
+15710507,Azla,Tétouan,1571,22985,Azla,0.0,False
+15710523,Zaitoune,Tétouan,1571,13492,Zaitoune,0.0,False
+15710515,Bni Said,Tétouan,1571,10465,Bni Said,0.0,False
+15710525,Zaouiat Sidi Kacem,Tétouan,1571,12851,Zaouiat Sidi Kacem,0.0,False
+12270509,Malloussa,Fahs-Anjra,1227,18854,Malloussa,0.0,False
+12270501,Al Bahraoyine,Fahs-Anjra,1227,15491,Al Bahraoyine,0.0,False
+12270505,Ksar Sghir,Fahs-Anjra,1227,17125,Ksar Sghir,0.0,False
+12270311,Jouamaa,Fahs-Anjra,1227,10039,Jouamaa,0.0,False
+12270305,Anjra,Fahs-Anjra,1227,17251,Anjra,21.81,False
+12270321,Taghramt,Fahs-Anjra,1227,9326,Taghramt,0.0,False
+12270313,Ksar El Majaz,Fahs-Anjra,1227,12703,Ksar El Majaz,0.0,False
+13310101,Ksar El Kebir,Larache,1331,124701,Ksar El Kebir,100.0,True
+13310103,Larache,Larache,1331,133731,Larache,100.0,True
+13310705,Laouamra,Larache,1331,48253,Laouamra,20.6,False
+13310717,Zouada,Larache,1331,25289,Zouada,0.0,False
+13310703,Ksar Bjir,Larache,1331,17182,Ksar Bjir,0.0,False
+13310701,Boujedyane,Larache,1331,9624,Boujedyane,0.0,False
+13310715,Tatoft,Larache,1331,8657,Tatoft,0.0,False
+13310711,Souk L'qolla,Larache,1331,13592,Souk L'qolla,0.0,False
+13310903,Bni Arouss,Larache,1331,7337,Bni Arouss,0.0,False
+13310913,Tazroute,Larache,1331,5449,Tazroute,0.0,False
+13310901,Ayacha,Larache,1331,6925,Ayacha,0.0,False
+13310905,Bni Garfett,Larache,1331,11311,Bni Garfett,0.0,False
+13310915,Zaaroura,Larache,1331,8615,Zaaroura,0.0,False
+13311111,Sahel,Larache,1331,18258,Sahel,38.76,False
+13311107,Rissana Chamalia,Larache,1331,12961,Rissana Chamalia,0.0,False
+13311109,Rissana Janoubia,Larache,1331,19480,Rissana Janoubia,0.0,False
+13311103,Oulad Ouchih,Larache,1331,13409,Oulad Ouchih,0.0,False
+13311112,Souaken,Larache,1331,12582,Souaken,0.0,False
+13311113,Souk Tolba,Larache,1331,12855,Souk Tolba,0.0,False
+10510101,Al Hoceima,Al Hoceima,1051,50225,Al Hoceima,100.0,True
+10510103,Bni Bouayach,Al Hoceima,1051,20013,Bni Bouayach,100.0,True
+10510105,Imzouren,Al Hoceima,1051,34848,Imzouren,100.0,True
+10510107,Targuist,Al Hoceima,1051,14638,Targuist,100.0,True
+10510109,Ajdir,Al Hoceima,1051,5630,Ajdir,100.0,True
+10510301,Bni Boufrah,Al Hoceima,1051,8401,Bni Boufrah,0.0,False
+10510307,Senada,Al Hoceima,1051,8059,Senada,0.0,False
+10510305,Bni Gmil Maksouline,Al Hoceima,1051,7214,Bni Gmil Maksouline,0.0,False
+10510303,Bni Gmil,Al Hoceima,1051,7752,Bni Gmil,0.0,False
+10511311,Chakrane,Al Hoceima,1051,3306,Chakrane,0.0,False
+10511305,Arbaa Taourirt,Al Hoceima,1051,3799,Arbaa Taourirt,0.0,False
+10511323,Tifarouine,Al Hoceima,1051,3318,Tifarouine,0.0,False
+10511319,Nekkour,Al Hoceima,1051,7721,Nekkour,0.0,False
+10511303,Ait Youssef Ou Ali,Al Hoceima,1051,13830,Ait Youssef Ou Ali,28.08,False
+10511317,Louta,Al Hoceima,1051,4408,Louta,0.0,False
+10511313,Imrabten,Al Hoceima,1051,6983,Imrabten,25.72,False
+10511125,Zaouiat Sidi Abdelkader,Al Hoceima,1051,4150,Zaouiat Sidi Abdelkader,0.0,False
+10511109,Bni Hadifa,Al Hoceima,1051,4723,Bni Hadifa,44.78,False
+10511107,Bni Abdellah,Al Hoceima,1051,4939,Bni Abdellah,0.0,False
+10511115,Izemmouren,Al Hoceima,1051,6365,Izemmouren,0.0,False
+10511101,Ait Kamra,Al Hoceima,1051,8269,Ait Kamra,37.97,False
+10511121,Rouadi,Al Hoceima,1051,6858,Rouadi,0.0,False
+10510721,Sidi Bouzineb,Al Hoceima,1051,2756,Sidi Bouzineb,0.0,False
+10510705,Bni Ammart,Al Hoceima,1051,5583,Bni Ammart,0.0,False
+10510719,Sidi Boutmim,Al Hoceima,1051,8462,Sidi Boutmim,0.0,False
+10510727,Zarkt,Al Hoceima,1051,5601,Zarkt,0.0,False
+10510707,Bni Bchir,Al Hoceima,1051,5401,Bni Bchir,0.0,False
+10510711,Bni Bounsar,Al Hoceima,1051,6498,Bni Bounsar,0.0,False
+10510703,Bni Ahmed Imoukzan,Al Hoceima,1051,7580,Bni Ahmed Imoukzan,0.0,False
+10510925,Tamsaout,Al Hoceima,1051,12856,Tamsaout,0.0,False
+10510915,Ketama,Al Hoceima,1051,16690,Ketama,0.0,False
+10510917,Moulay Ahmed Cherif,Al Hoceima,1051,9357,Moulay Ahmed Cherif,0.0,False
+10510913,Issaguen,Al Hoceima,1051,17834,Issaguen,15.07,False
+10510909,Bni Bouchibet,Al Hoceima,1051,8909,Bni Bouchibet,0.0,False
+10510923,Taghzout,Al Hoceima,1051,4116,Taghzout,0.0,False
+10510901,Abdelghaya Souahel,Al Hoceima,1051,24435,Abdelghaya Souahel,0.0,False
+11510101,Chefchaouen,Chefchaouen,1151,46168,Chefchaouen,100.0,True
+11510303,Bab Berred,Chefchaouen,1151,24743,Bab Berred,24.04,False
+11510313,Iounane,Chefchaouen,1151,19494,Iounane,0.0,False
+11510323,Tamorot,Chefchaouen,1151,24258,Tamorot,0.0,False
+11510901,Amtar,Chefchaouen,1151,8568,Amtar,0.0,False
+11510917,M'tioua,Chefchaouen,1151,10336,M'tioua,43.26,False
+11510919,Ouaouzgane,Chefchaouen,1151,12766,Ouaouzgane,0.0,False
+11510909,Bni Rzine,Chefchaouen,1151,16539,Bni Rzine,0.0,False
+11510911,Bni Smih,Chefchaouen,1151,13918,Bni Smih,0.0,False
+11510605,Bni Ahmed Cherqia,Chefchaouen,1151,10800,Bni Ahmed Cherqia,0.0,False
+11510607,Bni Ahmed Gharbia,Chefchaouen,1151,10623,Bni Ahmed Gharbia,0.0,False
+11510621,Oued Malha,Chefchaouen,1151,12075,Oued Malha,0.0,False
+11510615,Mansoura,Chefchaouen,1151,13526,Mansoura,0.0,False
+11510501,Bab Taza,Chefchaouen,1151,29895,Bab Taza,20.22,False
+11510507,Bni Salah,Chefchaouen,1151,10535,Bni Salah,0.0,False
+11510503,Bni Darkoul,Chefchaouen,1151,13984,Bni Darkoul,0.0,False
+11510505,Bni Faghloum,Chefchaouen,1151,9260,Bni Faghloum,0.0,False
+11510511,Fifi,Chefchaouen,1151,6762,Fifi,0.0,False
+11510509,Derdara,Chefchaouen,1151,11276,Derdara,0.0,False
+11510515,Tanaqoub,Chefchaouen,1151,8097,Tanaqoub,0.0,False
+11510513,Laghdir,Chefchaouen,1151,6454,Laghdir,0.0,False
+11511105,Bni Selmane,Chefchaouen,1151,21413,Bni Selmane,0.0,False
+11511103,Bni Mansour,Chefchaouen,1151,16660,Bni Mansour,0.0,False
+11510701,Bni Bouzra,Chefchaouen,1151,15888,Bni Bouzra,0.0,False
+11510707,Steha,Chefchaouen,1151,11452,Steha,0.0,False
+11510713,Tizgane,Chefchaouen,1151,12292,Tizgane,0.0,False
+11510711,Tassift,Chefchaouen,1151,6924,Tassift,0.0,False
+11510709,Talambote,Chefchaouen,1151,8007,Talambote,0.0,False
+14050109,Ouezzane,Ouezzane,1405,57737,Ouezzane,100.0,True
+14050707,Mzefroune,Ouezzane,1405,6226,Mzefroune,0.0,False
+14050705,Masmouda,Ouezzane,1405,14594,Masmouda,0.0,False
+14050715,Sidi Redouane,Ouezzane,1405,17903,Sidi Redouane,22.97,False
+14050701,Bni Quolla,Ouezzane,1405,13551,Bni Quolla,0.0,False
+14051317,Teroual,Ouezzane,1405,11673,Teroual,0.0,False
+14051319,Zghira,Ouezzane,1405,13415,Zghira,0.0,False
+14051309,Ouannana,Ouezzane,1405,12123,Ouannana,0.0,False
+14051303,Lamjaara,Ouezzane,1405,19162,Lamjaara,25.32,False
+14051311,Sidi Ahmed Cherif,Ouezzane,1405,7913,Sidi Ahmed Cherif,0.0,False
+14051313,Sidi Bousber,Ouezzane,1405,9671,Sidi Bousber,0.0,False
+14050905,Brikcha,Ouezzane,1405,8777,Brikcha,13.17,False
+14050903,Asjen,Ouezzane,1405,11479,Asjen,0.0,False
+14050909,Moqrissat,Ouezzane,1405,9413,Moqrissat,21.32,False
+14050901,Ain Beida,Ouezzane,1405,10368,Ain Beida,0.0,False
+14051107,Kalaat Bouqorra,Ouezzane,1405,13999,Kalaat Bouqorra,0.0,False
+14051111,Zoumi,Ouezzane,1405,36573,Zoumi,12.75,False

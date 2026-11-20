@@ -1,9 +1,12 @@
-.PHONY: data features analysis app test
+.PHONY: data referential features analysis app test
 
 data:
 	python -m src.collect
 
-features:
+referential:
+	python -m src.referential
+
+features: referential
 	python -m src.population
 	python -m src.census
 	python -m src.connectivity

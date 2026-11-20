@@ -1,1 +1,13 @@
 column,layer,description,unit,source,denominator,direction,axis
+code_commune,referential,"HCP geographic code of the commune, stored as text","code","HCP RGPH 2024 (hcp.ma/file/242671)","","",""
+name_fr,referential,"Commune name as published by HCP, prefixes removed","text","HCP RGPH 2024","","",""
+name_hcp,referential,"Raw HCP label before prefix removal","text","HCP RGPH 2024","","",""
+name_ar,referential,"Arabic name, taken from OpenStreetMap because the HCP workbook has no Arabic column","text","OSM admin_level=8","","",""
+name_osm,referential,"Matched OSM polygon name, kept for traceability","text","OSM admin_level=8","","",""
+province,referential,"Province or prefecture the commune belongs to","text","HCP RGPH 2024","","",""
+province_code,referential,"HCP code of the province","code","HCP RGPH 2024","","",""
+is_urban,referential,"True when at least 50% of the commune population lives in the urban milieu","boolean","HCP Population_Urbaine / Population","","",""
+pop_urban_pct,referential,"Share of the commune population living in the urban milieu","%","HCP Population_Urbaine / Population","pop_2024","",""
+area_km2,referential,"Polygon area in the metric CRS","km2","OSM admin_level=8","","-",""
+match_score,referential,"rapidfuzz WRatio between normalised HCP and OSM names","score 0-100","computed","","",""
+match_method,referential,"auto (score >= 85) or manual (crosswalk file)","text","computed","","",""

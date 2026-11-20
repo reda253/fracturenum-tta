@@ -47,5 +47,10 @@ DEM_TILES = [
 # --- census ----------------------------------------------------------------
 POP_XLSX_URL = "https://www.hcp.ma/file/242671/"
 
+# --- referential (HCP RGPH 2024 workbook + OSM boundaries) ------------------
+HCP_XLSX = RAW / "hcp" / "hcp_2024.xlsx"
+OSM_COMMUNES = INTERIM / "osm_communes_tta.gpkg"
+CROSSWALK_COMMUNES = CROSSWALKS / "osm_hcp_communes.csv"
+
 # --- misc ------------------------------------------------------------------
 RANDOM_SEED = 42
