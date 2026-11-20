@@ -13,7 +13,8 @@ data/interim/pop_grid_tta.tif           calibrated, total = POP_TOTAL_TTA
 data/processed/pop_grid_qa.csv          factor and flag per commune
 data/interim/dem_30m_tta.tif            DEM mosaic, 30 m, EPSG:32630
 data/interim/slope_30m_tta.tif          slope in degrees, 30 m, EPSG:32630
-data/processed/population_communes.csv  the layer output: density + terrain
+data/processed/settlements_tta.gpkg     settlement clusters (trip origins, demand points)
+data/processed/population_communes.csv  the layer output: density + settlements + terrain
 """
 from __future__ import annotations
 
@@ -28,6 +29,8 @@ import rasterio
 from rasterio.features import rasterize
 from rasterio.warp import Resampling, reproject
 from rasterio.windows import from_bounds
+from scipy.ndimage import label
+from scipy.spatial import cKDTree
 
 from src import config
 from src.utils import save_processed
@@ -40,10 +43,13 @@ QA_CSV = config.PROCESSED / "pop_grid_qa.csv"
 DEM_VRT = config.INTERIM / "dem_mosaic.vrt"
 DEM_MOSAIC = config.INTERIM / "dem_30m_tta.tif"
 SLOPE_30M = config.INTERIM / "slope_30m_tta.tif"
+SETTLEMENTS = config.PROCESSED / "settlements_tta.gpkg"
 TERRAIN_CSV = config.PROCESSED / "population_communes.csv"
 
 ELEV_MIN, ELEV_MAX = -20.0, 3000.0
 SLOPE_MAX = 60.0
+MIN_SETTLEMENT_POP = 50.0
+EIGHT_CONNECTED = np.ones((3, 3), dtype=int)
 
 FACTOR_MIN, FACTOR_MAX = 0.5, 2.0
 TOLERANCE = 0.5  # inhabitants; float32 rounding
@@ -172,6 +178,98 @@ def check(factors: pd.DataFrame, calibrated: np.ndarray, index: np.ndarray) -> d
     if factors[factors.pop_grid_raw > 0]["calib_factor"].isna().any():
         errors["factor_nan"] = int(factors["calib_factor"].isna().sum())
     return errors
+
+
+# --- settlement dispersion -------------------------------------------------
+
+def settlement_clusters(communes, grid, index, transform, min_pop=MIN_SETTLEMENT_POP):
+    """Connected populated cells -> one point per settlement.
+
+    Cells of the calibrated grid with population > 0 are grouped with
+    8-connectivity (4-connectivity shreds diagonal settlements into chains).
+    Clusters below ``min_pop`` are dropped and their population reported.
+    """
+    populated = np.isfinite(grid) & (grid > 0)
+    labels, n = label(populated, structure=EIGHT_CONNECTED)
+    if n == 0:
+        raise ValueError("the population grid has no populated cell")
+
+    w = np.where(populated, grid, 0.0).astype("float64")
+    flat = labels.ravel()
+    pop = np.bincount(flat, weights=w.ravel(), minlength=n + 1)
+    cells = np.bincount(flat, minlength=n + 1)
+
+    rows = np.broadcast_to(np.arange(grid.shape[0])[:, None], grid.shape)
+    cols = np.broadcast_to(np.arange(grid.shape[1])[None, :], grid.shape)
+    s_row = np.bincount(flat, weights=(w * rows).ravel(), minlength=n + 1)
+    s_col = np.bincount(flat, weights=(w * cols).ravel(), minlength=n + 1)
+
+    # a cluster may straddle a boundary: assign it to the commune holding most
+    # of its population, not to whoever owns its centroid
+    m = len(communes)
+    joint = np.bincount(
+        flat * (m + 1) + index.ravel(), weights=w.ravel(), minlength=(n + 1) * (m + 1)
+    ).reshape(n + 1, m + 1)
+
+    # column 0 is "outside every commune", columns 1..m are the communes
+    best = joint.argmax(axis=1) - 1
+    if (best[pop > 0] < 0).any():
+        raise ValueError("a settlement cluster lies outside every commune")
+
+    keep = pop >= min_pop
+    keep[0] = False
+
+    # a commune whose settlements are all under the threshold keeps its largest
+    # one instead of reporting "no settlement"; the flag says it was forced
+    fallback = []
+    covered = set(best[keep].tolist())
+    for position, code in enumerate(communes["code_commune"]):
+        if position in covered:
+            continue
+        candidates = np.nonzero((best == position) & (pop > 0))[0]
+        if len(candidates):
+            keep[candidates[np.argmax(pop[candidates])]] = True
+            fallback.append(code)
+
+    kept = np.nonzero(keep)[0]
+    dropped_pop = float(pop[~keep].sum())
+    dropped_n = int((~keep).sum()) - 1  # label 0 is "no cluster"
+
+    point = gpd.GeoDataFrame(
+        {
+            "site_id": kept.astype(int),
+            "code_commune": communes["code_commune"].to_numpy()[best[kept]],
+            "pop": pop[kept].round(1),
+            "n_cells": cells[kept].astype(int),
+        },
+        geometry=gpd.points_from_xy(
+            transform.c + (s_col[kept] / pop[kept] + 0.5) * transform.a,
+            transform.f + (s_row[kept] / pop[kept] + 0.5) * transform.e,
+        ),
+        crs=config.CRS_WGS84,
+    ).to_crs(config.CRS_METRIC)
+    return point, dropped_pop, dropped_n, fallback
+
+
+def settlement_features(communes, settlements) -> pd.DataFrame:
+    """Two axis-D columns, plus the nearest-neighbour distance of each cluster."""
+    coords = np.column_stack([settlements.geometry.x, settlements.geometry.y])
+    distances, _ = cKDTree(coords).query(coords, k=2)
+    settlements["nn_km"] = distances[:, 1] / 1000.0
+
+    codes = communes["code_commune"].to_numpy()
+    counts = settlements.groupby("code_commune").size().reindex(codes, fill_value=0)
+    nearest = settlements.groupby("code_commune")["nn_km"].mean().reindex(codes)
+
+    table = pd.DataFrame({"code_commune": codes})
+    table["settlements_per_1000"] = (
+        counts.to_numpy() / communes["pop_2024"].to_numpy() * 1000
+    ).round(3)
+    table["settlement_nn_km_mean"] = nearest.to_numpy().round(3)
+    table["n_settlements"] = counts.to_numpy()
+    for column in ("settlements_per_1000", "settlement_nn_km_mean"):
+        table[f"flag_{column}"] = np.where(table[column].isna(), "missing", "observed")
+    return table
 
 
 # --- terrain --------------------------------------------------------------
@@ -324,7 +422,8 @@ def terrain_features(communes, grid, index, shape, transform) -> pd.DataFrame:
     return table
 
 
-def check_terrain(table: pd.DataFrame) -> dict:
+def check_features(table: pd.DataFrame, settlements, dropped_pop: float, grid) -> dict:
+    """Acceptance checks for the layer output."""
     errors = {}
     if len(table) != config.N_COMMUNES:
         errors["n_rows"] = len(table)
@@ -335,6 +434,8 @@ def check_terrain(table: pd.DataFrame) -> dict:
         ("tri_wmean", 0.0, np.inf),
         ("pop_above_800m_pct", 0.0, 100.0),
         ("pop_above_1200m_pct", 0.0, 100.0),
+        ("settlements_per_1000", 0.0, np.inf),
+        ("settlement_nn_km_mean", 0.0, np.inf),
     ):
         s = table[column].dropna()
         if len(s) and (s.lt(low).any() or s.gt(high).any()):
@@ -344,6 +445,20 @@ def check_terrain(table: pd.DataFrame) -> dict:
     heavy = heavy[heavy > 0.10]
     if len(heavy):
         errors["nan_over_10pct"] = heavy.round(3).to_dict()
+
+    if not table["n_settlements"].gt(0).all():
+        errors["communes_without_settlement"] = table.loc[
+            table["n_settlements"] <= 0, "name_fr"
+        ].tolist()
+
+    if set(settlements["code_commune"]) - set(table["code_commune"]):
+        errors["settlement_code_unknown"] = sorted(
+            set(settlements["code_commune"]) - set(table["code_commune"])
+        )[:5]
+
+    kept = float(settlements["pop"].sum()) + dropped_pop
+    if abs(kept - config.POP_TOTAL_TTA) > 5:
+        errors["settlement_pop_total"] = round(kept, 1)
     return errors
 
 
@@ -426,33 +541,57 @@ def main():
     report(table)
 
     terrain = terrain_features(communes, calibrated, index, grid.shape, transform)
-    terrain = terrain.merge(
-        communes[["code_commune", "pop_2024", "area_km2"]], on="code_commune", how="left"
-    )
-    terrain["density_hab_km2"] = (terrain["pop_2024"] / terrain["area_km2"]).round(1)
 
-    errors = check_terrain(terrain)
+    settlements, dropped_pop, dropped_n, fallback = settlement_clusters(
+        communes, calibrated, index, transform
+    )
+    settlements.drop(columns=["nn_km"], errors="ignore").to_file(SETTLEMENTS, driver="GPKG")
+    print(
+        f"wrote {SETTLEMENTS} ({len(settlements)} clusters, "
+        f"{dropped_n} clusters < {MIN_SETTLEMENT_POP:.0f} dropped, "
+        f"{dropped_pop:,.0f} inhabitants)"
+    )
+    if fallback:
+        print(f"  forced largest cluster for: {', '.join(fallback)}")
+    settlement_table = settlement_features(communes, settlements)
+    if fallback:
+        settlement_table.loc[
+            settlement_table["code_commune"].isin(fallback), "flag_settlements_per_1000"
+        ] = "estimated"
+
+    features = communes[["code_commune", "name_fr", "pop_2024", "area_km2"]].merge(
+        settlement_table, on="code_commune", how="left"
+    ).merge(terrain, on=["code_commune", "name_fr"], how="left")
+    features["density_hab_km2"] = (features["pop_2024"] / features["area_km2"]).round(1)
+
+    errors = check_features(features, settlements, dropped_pop, calibrated)
     if errors:
-        raise SystemExit(f"terrain features failed their checks: {errors}")
+        raise SystemExit(f"feature table failed its checks: {errors}")
 
     front = [
         "code_commune",
         "name_fr",
         "area_km2",
         "density_hab_km2",
+        "n_settlements",
+        "settlements_per_1000",
+        "settlement_nn_km_mean",
         "elev_wmean_m",
         "slope_wmean_deg",
         "tri_wmean",
         "pop_above_800m_pct",
         "pop_above_1200m_pct",
     ]
-    terrain = terrain[front + [c for c in terrain.columns if c not in front]]
-    out = save_processed(terrain, "population_communes")
-    print(f"wrote {out} ({len(terrain)} rows)")
+    features = features[front + [c for c in features.columns if c not in front]]
+    out = save_processed(features, "population_communes")
+    print(f"wrote {out} ({len(features)} rows)")
     print(
-        "  elevation  "
-        f"{terrain.elev_wmean_m.min():.0f}-{terrain.elev_wmean_m.max():.0f} m, "
-        f"slope {terrain.slope_wmean_deg.min():.1f}-{terrain.slope_wmean_deg.max():.1f} deg"
+        f"  elevation  {features.elev_wmean_m.min():.0f}-{features.elev_wmean_m.max():.0f} m, "
+        f"slope {features.slope_wmean_deg.min():.1f}-{features.slope_wmean_deg.max():.1f} deg"
+    )
+    print(
+        f"  settlements {int(features.n_settlements.sum())} clusters, "
+        f"{features.settlements_per_1000.min():.1f}-{features.settlements_per_1000.max():.1f} per 1000"
     )
 
 

@@ -7,6 +7,7 @@ import rasterio
 from src import config
 from src.population import (
     DEM_MOSAIC,
+    SETTLEMENTS,
     FACTOR_MAX,
     FACTOR_MIN,
     GRID_CAL,
@@ -139,8 +140,13 @@ def test_terrain_anchors(terrain):
 
 @needs_terrain
 def test_terrain_flags_are_observed(terrain):
-    flags = [c for c in terrain.columns if c.startswith("flag_")]
-    assert len(flags) == 5
+    flags = [f"flag_{c}" for c in (
+        "elev_wmean_m",
+        "slope_wmean_deg",
+        "tri_wmean",
+        "pop_above_800m_pct",
+        "pop_above_1200m_pct",
+    )]
     assert (terrain[flags] == "observed").all().all()
 
 
@@ -159,3 +165,46 @@ def test_terrain_rasters_exist():
     with rasterio.open(SLOPE_30M) as slope:
         assert slope.crs.to_string() == config.CRS_METRIC
         assert slope.res[0] == pytest.approx(config.DEM_RES_M, abs=1)
+
+
+# --- settlement dispersion -------------------------------------------------
+
+needs_settlements = pytest.mark.skipif(
+    not SETTLEMENTS.exists(), reason="run `make features` first"
+)
+
+
+@needs_settlements
+def test_settlements_file():
+    points = gpd.read_file(SETTLEMENTS)
+    assert points.crs.to_string() == config.CRS_METRIC
+    assert len(points) > 500
+    assert points["site_id"].is_unique
+    assert points["pop"].gt(0).all()
+    ref = gpd.read_file(REF)
+    assert set(points["code_commune"]) <= set(ref["code_commune"])
+
+
+@needs_settlements
+def test_settlement_population_is_accounted_for():
+    points = gpd.read_file(SETTLEMENTS)
+    # clusters under 50 inhabitants hold the remainder; the kept share must be
+    # the bulk of the region and never exceed the census total
+    kept = float(points["pop"].sum())
+    assert 0.90 * config.POP_TOTAL_TTA < kept <= config.POP_TOTAL_TTA + 1
+
+
+@needs_terrain
+def test_settlement_features(terrain):
+    assert terrain["n_settlements"].gt(0).all()
+    assert terrain["settlements_per_1000"].ge(0).all()
+    assert terrain["settlement_nn_km_mean"].ge(0).all()
+    by_name = terrain.set_index("name_fr")
+    # urban communes: a handful of clusters per 1000 inhabitants
+    assert by_name.loc["Tanger", "settlements_per_1000"] < 0.5
+    # dispersed rural communes: an order of magnitude more per inhabitant
+    assert by_name.loc["Abdelghaya Souahel", "settlements_per_1000"] > 1.5
+    assert (
+        by_name.loc["Tanger", "settlements_per_1000"]
+        < 0.1 * by_name.loc["Abdelghaya Souahel", "settlements_per_1000"]
+    )
