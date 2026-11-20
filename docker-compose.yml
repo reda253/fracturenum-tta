@@ -2,6 +2,8 @@ services:
   # Streamlit dashboard -> http://localhost:8501
   app:
     build: .
+    security_opt: ["label=disable"]
+    user: "1000:1000"
     image: fracturenum-tta:latest
     container_name: fracturenum-app
     ports:
@@ -14,6 +16,8 @@ services:
 
   # JupyterLab for exploration and the pipeline -> http://localhost:8888
   jupyter:
+    security_opt: ["label=disable"]
+    user: "1000:1000"
     image: fracturenum-tta:latest
     container_name: fracturenum-jupyter
     depends_on:
@@ -28,6 +32,8 @@ services:
 
   # One-off pipeline runner: docker compose run --rm pipeline make features
   pipeline:
+    security_opt: ["label=disable"]
+    user: "1000:1000"
     image: fracturenum-tta:latest
     profiles: ["pipeline"]
     volumes:
