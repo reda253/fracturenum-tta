@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import urllib.request
 
@@ -31,21 +32,29 @@ import pandas as pd
 import rasterio
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra
+from rapidfuzz import fuzz
 from scipy.spatial import cKDTree
 
 from src import config
 from src.population import DEM_MOSAIC, GRID_CAL, SETTLEMENTS, SLOPE_30M, commune_index
-from src.utils import save_processed
+from src.utils import norm, save_processed
 
 NODES_CACHE = config.INTERIM / "osm_nodes_tta.parquet"
 ROADS_CACHE = config.INTERIM / "osm_roads_tta.parquet"
 POIS_CACHE = config.INTERIM / "osm_pois_tta.parquet"
+PLACES_CACHE = config.INTERIM / "osm_places_tta.parquet"
+
+# higher rank wins when several places match a commune name equally well
+PLACE_RANK = {"city": 5, "town": 4, "village": 3, "suburb": 2, "hamlet": 1, "locality": 0}
+SEAT_MATCH_MIN = 85  # rapidfuzz score for a place name to count as the commune seat
+SEAT_LIMIT_MIN = 720  # search radius (minutes) when routing to the own-commune seat
 
 SERVICES = config.PROCESSED / "services_tta.gpkg"
 OUT_CSV = config.PROCESSED / "accessibility_communes.csv"
 CANDIDATES = config.PROCESSED / "candidate_sites.gpkg"
 DEMAND = config.PROCESSED / "demand_points.gpkg"
 MATRIX = config.PROCESSED / "travel_matrix.parquet"
+SEATS_CSV = config.PROCESSED / "commune_seats.csv"
 
 CHUNK = 64  # sources per Dijkstra call when building the travel matrix
 
@@ -161,6 +170,42 @@ def load_osm(force: bool = False):
     return nodes, edges, keep
 
 
+def load_places(force: bool = False) -> gpd.GeoDataFrame:
+    """OSM ``place=*`` nodes (towns, villages, hamlets...) inside ``TTA_BBOX``, cached."""
+    if PLACES_CACHE.exists() and not force:
+        return gpd.read_parquet(PLACES_CACHE)
+
+    import pyrosm
+
+    download()
+    osm = pyrosm.OSM(str(config.OSM_PBF), bounding_box=list(config.TTA_BBOX))
+    raw = osm.get_data_by_custom_criteria(
+        custom_filter={"place": list(PLACE_RANK)},
+        keep_nodes=True,
+        keep_ways=False,
+        keep_relations=False,
+    )
+    tags = _tags(raw["tags"]) if "tags" in raw else [{}] * len(raw)
+    places = gpd.GeoDataFrame(
+        {
+            "osm_id": raw["id"].astype("int64").to_numpy(),
+            "place": raw["place"].astype(str).to_numpy(),
+            "name": [
+                n if isinstance(n, str) and n else t.get("name")
+                for n, t in zip(raw.get("name", pd.Series(None, index=raw.index)), tags)
+            ],
+            "name_fr": [t.get("name:fr") for t in tags],
+            "name_ar": [t.get("name:ar") for t in tags],
+        },
+        geometry=raw.geometry.to_numpy(),
+        crs=config.CRS_WGS84,
+    )
+    places = places[places.geom_type.eq("Point")].reset_index(drop=True)
+    places.to_parquet(PLACES_CACHE)
+    print(f"cached {len(places):,} OSM places")
+    return places
+
+
 # --- services -------------------------------------------------------------
 
 def classify_pois(pois: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -234,31 +279,115 @@ def assign_communes(points: gpd.GeoDataFrame, communes: gpd.GeoDataFrame):
     return joined.drop(columns="index_right").reset_index(drop=True)
 
 
-def admin_fallback(services, communes, settlements):
-    """Communes without any OSM administration get their largest settlement."""
+_AR_STRIP = re.compile(r"جماعة|بلدية|الجماعة|[ً-ْ\s\-'’]")
+
+
+def _ar_key(s) -> str:
+    """Arabic comparison key: drop 'commune', diacritics, spaces and a leading ال."""
+    if not isinstance(s, str):
+        return ""
+    s = _AR_STRIP.sub("", s)
+    return s[2:] if s.startswith("ال") else s
+
+
+def _name_score(a: str, b: str) -> float:
+    """Fuzzy score of two keys; partial matches only when the shorter key is not trivial.
+
+    "sebtazzinate" vs "azzinate" scores 100 (weekday-market prefix dropped),
+    while a 3-letter hamlet name cannot partially match every long name.
+    """
+    if not a or not b:
+        return 0.0
+    score = fuzz.ratio(a, b)
+    short, long_ = sorted((a, b), key=len)
+    if len(short) >= 5 and len(short) >= 0.5 * len(long_):
+        score = max(score, fuzz.partial_ratio(a, b))
+    return float(score)
+
+
+def match_seats(communes, places, threshold: float = SEAT_MATCH_MIN) -> pd.DataFrame:
+    """Best OSM place whose name matches the commune's, inside its polygon (+1 km).
+
+    Rural communes are mostly named after their centre ("Tlata Rissana",
+    "Bab Taza"), so the matching place is the best available seat.
+    """
+    places = places.to_crs(config.CRS_METRIC)
+    places = places.assign(
+        key=[norm(n) for n in places["name"]],
+        key_fr=[norm(n) for n in places["name_fr"]],
+        key_ar=[_ar_key(n) or _ar_key(m) for n, m in zip(places["name_ar"], places["name"])],
+        rank=places["place"].map(PLACE_RANK).fillna(0),
+    )
+    rows = []
+    for c in communes.itertuples():
+        inside = places[places.within(c.geometry.buffer(1000))]
+        if inside.empty:
+            continue
+        keys = {norm(c.name_fr), norm(getattr(c, "name_osm", "")), norm(getattr(c, "name_hcp", ""))} - {""}
+        ar = _ar_key(getattr(c, "name_ar", None))
+        best = None
+        for p in inside.itertuples():
+            score = max(
+                [_name_score(k, p.key) for k in keys]
+                + [_name_score(k, p.key_fr) for k in keys]
+                + [_name_score(ar, p.key_ar)]
+            )
+            candidate = (score, p.rank)
+            if score >= threshold and (best is None or candidate > best[0]):
+                best = (candidate, p)
+        if best is not None:
+            (score, _), p = best
+            rows.append(
+                {
+                    "code_commune": c.code_commune,
+                    "name": p.name if isinstance(p.name, str) else p.name_ar,
+                    "place": p.place,
+                    "score": score,
+                    "geometry": p.geometry,
+                }
+            )
+    return gpd.GeoDataFrame(rows, geometry="geometry", crs=config.CRS_METRIC) if rows else gpd.GeoDataFrame(
+        columns=["code_commune", "name", "place", "score", "geometry"], geometry="geometry", crs=config.CRS_METRIC
+    )
+
+
+def locate_seats(services, communes, settlements, places):
+    """One or more seat points per commune, each with how it was located.
+
+    ``observed``          an administration mapped in OSM inside the commune
+    ``estimated_place``   OSM place whose name matches the commune's
+    ``estimated_cluster`` largest settlement cluster (last resort)
+    """
     services = services.copy()
     services["flag"] = "observed"
     have = set(services.loc[services["class"].eq("admin"), "code_commune"])
-    missing = [c for c in communes["code_commune"] if c not in have]
-    if not missing:
-        return services, missing
 
+    todo = communes[~communes["code_commune"].isin(have)]
+    matched = match_seats(todo, places)
+    matched["flag"] = "estimated_place"
+
+    left = set(todo["code_commune"]) - set(matched["code_commune"])
     largest = (
-        settlements[settlements["code_commune"].isin(missing)]
+        settlements[settlements["code_commune"].isin(left)]
         .sort_values("pop", ascending=False)
         .drop_duplicates("code_commune")
     )
-    added = gpd.GeoDataFrame(
-        {
-            "code_commune": largest["code_commune"].to_numpy(),
-            "class": "admin",
-            "name": None,
-            "flag": "estimated",
-        },
+    clusters = gpd.GeoDataFrame(
+        {"code_commune": largest["code_commune"].to_numpy(), "name": None, "flag": "estimated_cluster"},
         geometry=largest.geometry.to_numpy(),
         crs=config.CRS_METRIC,
     )
-    return gpd.GeoDataFrame(pd.concat([services, added], ignore_index=True), crs=config.CRS_METRIC), missing
+
+    added = pd.concat([matched.drop(columns=["place", "score"]), clusters], ignore_index=True)
+    added["class"] = "admin"
+    seats = gpd.GeoDataFrame(pd.concat([services, added], ignore_index=True), crs=config.CRS_METRIC)
+
+    method = (
+        seats[seats["class"].eq("admin")]
+        .groupby("code_commune")["flag"].first()
+        .reindex(communes["code_commune"])
+    )
+    return seats, method, matched
 
 
 # --- road graph -----------------------------------------------------------
@@ -386,6 +515,26 @@ def nearest_times(graph, targets) -> np.ndarray:
     return dijkstra(graph, directed=False, indices=targets, min_only=True)
 
 
+def own_seat_times(graph, seat_nodes: dict, cell_node, cell_commune, n_communes) -> np.ndarray:
+    """Minutes (network only) from each cell's node to its *own* commune's seat.
+
+    Civil status, certificates and permits are handled by your own commune, so
+    the nearest seat of a neighbouring commune does not count. One Dijkstra per
+    commune, bounded by SEAT_LIMIT_MIN; beyond it the cell is unreachable (inf).
+    """
+    out = np.full(len(cell_node), np.inf)
+    for k in range(n_communes):
+        mine = np.nonzero(cell_commune == k)[0]
+        nodes = seat_nodes.get(k)
+        if len(mine) == 0 or nodes is None or len(nodes) == 0:
+            continue
+        d = dijkstra(
+            graph, directed=False, indices=np.unique(nodes), min_only=True, limit=SEAT_LIMIT_MIN
+        )
+        out[mine] = d[cell_node[mine]]
+    return out
+
+
 # --- features -------------------------------------------------------------
 
 def _by_commune(values, weights, commune, n) -> np.ndarray:
@@ -429,7 +578,7 @@ def road_features(edge_table, communes) -> pd.DataFrame:
     )
 
 
-def commune_features(communes, cells, times, winter_admin, services, roads) -> pd.DataFrame:
+def commune_features(communes, cells, times, winter_admin, services, roads, method) -> pd.DataFrame:
     n = len(communes)
     w, c = cells["pop"].to_numpy(), cells["commune"].to_numpy()
     table = pd.DataFrame({"code_commune": communes["code_commune"].to_numpy()})
@@ -463,8 +612,7 @@ def commune_features(communes, cells, times, winter_admin, services, roads) -> p
     table = pd.concat([table, roads.reset_index(drop=True)], axis=1)
     table["tt_admin_min_wmean_winter"] = _by_commune(winter_admin, w, c, n).round(2)
 
-    estimated = set(services.loc[services["flag"].eq("estimated"), "code_commune"])
-    table["flag_tt_admin"] = np.where(table["code_commune"].isin(estimated), "estimated", "observed")
+    table["flag_tt_admin"] = method.reindex(table["code_commune"]).to_numpy()
     table["flag_services"] = np.where(n_public == 0, "low_sample", "observed")
     return table
 
@@ -535,10 +683,10 @@ def optimisation_files(services, settlements, graph, snap, slope_at):
 
 # --- run ------------------------------------------------------------------
 
-def report(table, communes, missing_admin):
-    print("\nadmin points estimated from the largest settlement, by province")
-    flagged = communes.assign(est=communes["code_commune"].isin(missing_admin))
-    print(flagged.groupby("province")["est"].agg(["sum", "count"]).to_string())
+def report(table, communes, method):
+    print("\nhow each commune seat was located, by province")
+    flagged = communes.assign(method=method.to_numpy())
+    print(pd.crosstab(flagged["province"], flagged["method"], margins=True).to_string())
     print("\nfeature ranges")
     for column in table.columns:
         if column == "code_commune" or column.startswith("flag_"):
@@ -555,7 +703,7 @@ def main(province: str | None = None):
 
     nodes, edges, pois = load_osm()
     services = assign_communes(dedupe_pois(classify_pois(pois)), communes)
-    services, missing_admin = admin_fallback(services, communes, settlements)
+    services, method, matched = locate_seats(services, communes, settlements, load_places())
     print("services per class:", services["class"].value_counts().to_dict())
 
     xy, graph, winter, edge_table, in_main = build_graph(nodes, edges)
@@ -591,13 +739,28 @@ def main(province: str | None = None):
     )
     targets["city"] = snap(centres.geometry.x, centres.geometry.y)[0]
 
-    times = {cls: nearest_times(graph, nodes_)[cell_node] + cell_walk for cls, nodes_ in targets.items()}
+    times = {
+        cls: nearest_times(graph, nodes_)[cell_node] + cell_walk
+        for cls, nodes_ in targets.items()
+        if cls != "admin"
+    }
     for cls in config.PUBLIC_CLASSES:
         times.setdefault(cls, np.full(len(cells), np.inf))
-    winter_admin = nearest_times(winter, targets["admin"])[cell_node] + cell_walk
+
+    # administration: your own commune's seat, not the nearest one
+    admin = services[services["class"].eq("admin")]
+    position = pd.Series(np.arange(len(communes)), index=communes["code_commune"])
+    seat_nodes = {
+        int(position[code]): snap(group.geometry.x, group.geometry.y)[0]
+        for code, group in admin.groupby("code_commune")
+    }
+    cell_commune = cells["commune"].to_numpy()
+    n = len(communes)
+    times["admin"] = own_seat_times(graph, seat_nodes, cell_node, cell_commune, n) + cell_walk
+    winter_admin = own_seat_times(winter, seat_nodes, cell_node, cell_commune, n) + cell_walk
 
     roads = road_features(edge_table, communes)
-    table = commune_features(communes, cells, times, winter_admin, services, roads)
+    table = commune_features(communes, cells, times, winter_admin, services, roads, method)
 
     if province:
         subset = communes["province"].eq(province).to_numpy()
@@ -612,6 +775,13 @@ def main(province: str | None = None):
         raise SystemExit(f"accessibility features failed their checks: {errors}")
 
     services.to_file(SERVICES, driver="GPKG")
+    seats = communes[["code_commune", "name_fr", "province"]].assign(method=method.to_numpy())
+    seats = seats.merge(
+        pd.DataFrame(matched.drop(columns="geometry")).rename(columns={"name": "osm_place"}),
+        on="code_commune",
+        how="left",
+    )
+    seats.to_csv(SEATS_CSV, index=False)
     out = save_processed(table, "accessibility_communes")
     print(f"wrote {SERVICES} and {out}")
 
@@ -623,7 +793,7 @@ def main(province: str | None = None):
         f"wrote {CANDIDATES} ({len(candidates)} sites), {DEMAND} ({len(demand)} points), "
         f"{MATRIX} ({len(matrix):,} pairs <= {config.TT_LIMIT_MIN} min)"
     )
-    report(table, communes, missing_admin)
+    report(table, communes, method)
     return table
 
 

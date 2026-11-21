@@ -1,0 +1,147 @@
+code_commune,name_fr,province,method,osm_place,place,score,flag
+10510101,Al Hoceima,Al Hoceima,estimated_place,Al Hoceïma ⵍⵃⵓⵙⵉⵎⴰ الحسيمة,city,100.0,estimated_place
+10510103,Bni Bouayach,Al Hoceima,estimated_place,Beni Bouayach ⴰⵉⵜ ⴱⵓⵄⵢⴰⵛ بني بوعياش,town,95.65217391304348,estimated_place
+10510105,Imzouren,Al Hoceima,observed,,,,
+10510107,Targuist,Al Hoceima,estimated_place,Targuist ⵜⴰⵔⴳⵉⵙⵜ تارجيست,town,100.0,estimated_place
+10510109,Ajdir,Al Hoceima,observed,,,,
+10510301,Bni Boufrah,Al Hoceima,estimated_place,Beni Boufrah ⴱⵏⵉ ⴱⵓⴼⵔⴰⵃ بني بوفراح,village,100.0,estimated_place
+10510303,Bni Gmil,Al Hoceima,estimated_place,Bni Gmil بني جميل,village,100.0,estimated_place
+10510305,Bni Gmil Maksouline,Al Hoceima,estimated_place,Bni Gmil Maksouline بني جميل مكسولين,village,100.0,estimated_place
+10510307,Senada,Al Hoceima,estimated_place,Senada زنادة,village,100.0,estimated_place
+10510703,Bni Ahmed Imoukzan,Al Hoceima,estimated_place,Bni Ahmed Imoukzan بني أحمد اموكزان,village,100.0,estimated_place
+10510705,Bni Ammart,Al Hoceima,estimated_place,Bni Ammart بني عمارت,village,100.0,estimated_place
+10510707,Bni Bchir,Al Hoceima,estimated_place,Beni Bechir بني بشير,village,100.0,estimated_place
+10510711,Bni Bounsar,Al Hoceima,estimated_place,Bni Bounsar بني بونصر,village,100.0,estimated_place
+10510719,Sidi Boutmim,Al Hoceima,estimated_place,Sidi Boutmim سيدي بوتميم,village,100.0,estimated_place
+10510721,Sidi Bouzineb,Al Hoceima,estimated_place,Sidi Bouzineb سيدي بوزينب,village,100.0,estimated_place
+10510727,Zarkt,Al Hoceima,estimated_place,Zarkat زرقت,village,100.0,estimated_place
+10510901,Abdelghaya Souahel,Al Hoceima,estimated_place,Abdelghaya Souahel ⵄⴱⴷⵍⵖⴰⵢⴰ ⵙⵡⴰⵃⵍ عبد الغاية سواحل,village,100.0,estimated_place
+10510909,Bni Bouchibet,Al Hoceima,estimated_place,Bni Bouchibet بني بوشبت,village,100.0,estimated_place
+10510913,Issaguen,Al Hoceima,estimated_place,Issaguen ⵉⵙⴰⴳⵏ اساكن,town,100.0,estimated_place
+10510915,Ketama,Al Hoceima,estimated_place,Ketama ⴽⵜⴰⵎⴰ كتامة,village,100.0,estimated_place
+10510917,Moulay Ahmed Cherif,Al Hoceima,estimated_place,Moulay Ahmed Cherif مولاي أحمد الشريف,village,100.0,estimated_place
+10510923,Taghzout,Al Hoceima,estimated_place,Taghzout تغزوت,village,100.0,estimated_place
+10510925,Tamsaout,Al Hoceima,estimated_place,Tamsaout تمساوت,village,100.0,estimated_place
+10511101,Ait Kamra,Al Hoceima,estimated_place,Aït Kamra أيت قمرة,village,100.0,estimated_place
+10511107,Bni Abdellah,Al Hoceima,estimated_place,Bni Abdellah ⴱⵏⵉ ⵄⴰⴱⴷⵍⴰⵀ بني عبدالله,village,100.0,estimated_place
+10511109,Bni Hadifa,Al Hoceima,estimated_place,Bni Hadifa ⴰⵢⵜ•ⵃⴷⵉⴼⴰⵀ,village,100.0,estimated_place
+10511115,Izemmouren,Al Hoceima,estimated_place,Izemmouren ⵉⵣⴻⵎⵎⵓⵔⴻⵏ ازمورن,village,100.0,estimated_place
+10511121,Rouadi,Al Hoceima,estimated_place,Rouadi رواضي,village,100.0,estimated_place
+10511125,Zaouiat Sidi Abdelkader,Al Hoceima,estimated_place,Zouaïat Sidi Abdelkader زاوية سيدي عبد القادر,village,100.0,estimated_place
+10511303,Ait Youssef Ou Ali,Al Hoceima,estimated_cluster,,,,
+10511305,Arbaa Taourirt,Al Hoceima,estimated_place,Arbaa Taourirt أربعاء تاوريرت,village,100.0,estimated_place
+10511311,Chakrane,Al Hoceima,estimated_place,Chakrane ⵛⴽⵔⴰⵏ تكران,village,100.0,estimated_place
+10511313,Imrabten,Al Hoceima,estimated_cluster,,,,
+10511317,Louta,Al Hoceima,estimated_place,Louta الوطا,village,100.0,estimated_place
+10511319,Nekkour,Al Hoceima,estimated_cluster,,,,
+10511323,Tifarouine,Al Hoceima,estimated_place,Tifarouine تفاروين,village,100.0,estimated_place
+11510101,Chefchaouen,Chefchaouen,observed,,,,
+11510303,Bab Berred,Chefchaouen,estimated_place,Bab Berred ⴱⴰⴱ ⴱⵔⵔⴷ باب برد,town,100.0,estimated_place
+11510313,Iounane,Chefchaouen,estimated_place,Younane إيونّان,village,100.0,estimated_place
+11510323,Tamorot,Chefchaouen,estimated_place,Tamorot تمروت,village,100.0,estimated_place
+11510501,Bab Taza,Chefchaouen,estimated_place,Bab Taza ⴱⴰⴱ ⵜⴰⵣⴰ باب تازة,village,100.0,estimated_place
+11510503,Bni Darkoul,Chefchaouen,estimated_place,Bni Darkoul بني دركول,village,100.0,estimated_place
+11510505,Bni Faghloum,Chefchaouen,estimated_cluster,,,,
+11510507,Bni Salah,Chefchaouen,estimated_place,Beni Salah بني صالح,village,100.0,estimated_place
+11510509,Derdara,Chefchaouen,estimated_place,Derdara الدردارة,village,100.0,estimated_place
+11510511,Fifi,Chefchaouen,estimated_place,Fifi فيفي,village,100.0,estimated_place
+11510513,Laghdir,Chefchaouen,estimated_cluster,,,,
+11510515,Tanaqoub,Chefchaouen,estimated_place,Tanaqoub تانقوب,village,100.0,estimated_place
+11510605,Bni Ahmed Cherqia,Chefchaouen,estimated_place,Bni Ahmed Charqia بني أحمد الشرقية,village,100.0,estimated_place
+11510607,Bni Ahmed Gharbia,Chefchaouen,estimated_place,Bni Ahmed Gharbia بني أحمد الغربية,village,100.0,estimated_place
+11510615,Mansoura,Chefchaouen,estimated_place,Mançoura المنصورة,village,100.0,estimated_place
+11510621,Oued Malha,Chefchaouen,estimated_place,Oued Malha واد ملحة,village,100.0,estimated_place
+11510701,Bni Bouzra,Chefchaouen,estimated_place,Bni Bouzra بني بوزرة,village,100.0,estimated_place
+11510707,Steha,Chefchaouen,estimated_place,Stehat اسطيحة,village,100.0,estimated_place
+11510709,Talambote,Chefchaouen,estimated_place,Talambote تلمبوط,village,100.0,estimated_place
+11510711,Tassift,Chefchaouen,estimated_place,Tassift ⵜⴰⵙⵉⴼⵜ تاسيفت,village,100.0,estimated_place
+11510713,Tizgane,Chefchaouen,estimated_cluster,,,,
+11510901,Amtar,Chefchaouen,estimated_place,Amtar امتار,village,100.0,estimated_place
+11510909,Bni Rzine,Chefchaouen,estimated_place,Bni Rzine بني رزين,village,100.0,estimated_place
+11510911,Bni Smih,Chefchaouen,estimated_place,Bni Smih بني سميح,village,100.0,estimated_place
+11510917,M'tioua,Chefchaouen,estimated_cluster,,,,
+11510919,Ouaouzgane,Chefchaouen,estimated_place,Ouaouzgane ووزڭان,village,100.0,estimated_place
+11511103,Bni Mansour,Chefchaouen,estimated_place,Bni Mansour بني منصور,village,100.0,estimated_place
+11511105,Bni Selmane,Chefchaouen,estimated_place,Bni Selmane بني سلمان,village,100.0,estimated_place
+12270305,Anjra,Fahs-Anjra,estimated_place,Anjra ⴰⵏⵊⴰⵔⴰ أنجرة,town,100.0,estimated_place
+12270311,Jouamaa,Fahs-Anjra,estimated_place,Jouamaa جوامعة,village,100.0,estimated_place
+12270313,Ksar El Majaz,Fahs-Anjra,observed,,,,
+12270321,Taghramt,Fahs-Anjra,estimated_place,Taghramt ⵜⴰⵖⵕⴰⵎⵜ تغرامت,village,100.0,estimated_place
+12270501,Al Bahraoyine,Fahs-Anjra,estimated_place,Al Bahraoyine ⴱⵃⵔⴰⵡⵢⵢⵉⵏ البحراويين,village,100.0,estimated_place
+12270505,Ksar Sghir,Fahs-Anjra,estimated_place,Ksar Sghir ⵇⵚⵕ ⵚⵖⵉⵕ القصر الصغير,village,100.0,estimated_place
+12270509,Malloussa,Fahs-Anjra,estimated_place,Malloussa ⵎⵍⵍⵓⵙⴰ ملوسة,village,100.0,estimated_place
+13310101,Ksar El Kebir,Larache,observed,,,,
+13310103,Larache,Larache,estimated_place,Larache ⵍⵄⵔⴰⵢⵛ العرائش,city,100.0,estimated_place
+13310701,Boujedyane,Larache,estimated_place,Boujediane ⴱⵓⵊⴷⵢⴰⵏ بو جديان,village,100.0,estimated_place
+13310703,Ksar Bjir,Larache,estimated_place,Ksar Bjir قصر بجير,village,100.0,estimated_place
+13310705,Laouamra,Larache,estimated_place,Aouamra ⵍⵄⵡⴰⵎⵔⴰ العوامرة,town,100.0,estimated_place
+13310711,Souk L'qolla,Larache,estimated_place,Souk el Kolla ⵙⵓⵇ ⵍⵇⵯⵍⵍⴰ سوق القلة,village,100.0,estimated_place
+13310715,Tatoft,Larache,estimated_place,Tatoufet ⵜⴰⵟⵓⴼⵜ تطفت,village,100.0,estimated_place
+13310717,Zouada,Larache,estimated_place,Zouada ⵣⵡⴰⴷⴰ زوادة,village,100.0,estimated_place
+13310901,Ayacha,Larache,estimated_place,Ayacha ⵄⵢⵢⴰⵛⴰ عياشة,village,100.0,estimated_place
+13310903,Bni Arouss,Larache,estimated_place,Bni Arouss ⴱⵏⵉ ⵄⵕⵓⵙ بني عروس,village,100.0,estimated_place
+13310905,Bni Garfett,Larache,estimated_place,Bni Garfett ⴱⵏⵉ ⴳⵕⴼⵟ بني ڭرفط,village,100.0,estimated_place
+13310913,Tazroute,Larache,estimated_place,Tazroute تازروت,village,100.0,estimated_place
+13310915,Zaaroura,Larache,estimated_place,Zaaroura ⵣⵄⵔⵓⵔⴰ زعرورة,village,100.0,estimated_place
+13311103,Oulad Ouchih,Larache,estimated_place,Oulad Ouchih ⵡⵍⴰⴷ ⵓⵛⵉⵃ أولاد أوشيح,village,100.0,estimated_place
+13311107,Rissana Chamalia,Larache,estimated_place,Rissana Nord ريصانة الشمالية,village,100.0,estimated_place
+13311109,Rissana Janoubia,Larache,estimated_place,Rissana Sud ⵕⵉⵚⴰⵏⴰ ⵏ ⴰⵏⵥⵓⵍ ريصانة الجنوبية,village,100.0,estimated_place
+13311111,Sahel,Larache,estimated_place,Khemis Sahel ⵙⴰⵃⵍ خميس الساحل,village,100.0,estimated_place
+13311112,Souaken,Larache,estimated_place,Souaken ⵙⵡⴰⴽⵏ السواكن,village,100.0,estimated_place
+13311113,Souk Tolba,Larache,estimated_place,Souk Tolba ⵙⵓⵇ ⵟⵯⵍⴱⴰ سوق الطلبة,village,100.0,estimated_place
+14050109,Ouezzane,Ouezzane,estimated_place,Ouezzane ⵡⴰⵣⴰⵏ وزان,city,100.0,estimated_place
+14050701,Bni Quolla,Ouezzane,estimated_place,Bni Quolla بني قلة,village,100.0,estimated_place
+14050705,Masmouda,Ouezzane,estimated_place,Masmouda مصمودة,village,100.0,estimated_place
+14050707,Mzefroune,Ouezzane,estimated_place,Mzefroune امزفرون,village,100.0,estimated_place
+14050715,Sidi Redouane,Ouezzane,estimated_place,Sidi Redouane سيدي رضوان,village,100.0,estimated_place
+14050901,Ain Beida,Ouezzane,estimated_place,Aïn Béida عين بيضاء,village,100.0,estimated_place
+14050903,Asjen,Ouezzane,estimated_place,Asjen أسجن,village,100.0,estimated_place
+14050905,Brikcha,Ouezzane,estimated_place,Brikcha أبريكشة,village,100.0,estimated_place
+14050909,Moqrissat,Ouezzane,estimated_place,Moqrisset مقريصات,village,100.0,estimated_place
+14051107,Kalaat Bouqorra,Ouezzane,estimated_place,Kalaat Bouqorra قلعة بوقرة,village,100.0,estimated_place
+14051111,Zoumi,Ouezzane,estimated_place,Zoumi زومي,village,100.0,estimated_place
+14051303,Lamjaara,Ouezzane,estimated_place,El Jorf Lamjaara,village,100.0,estimated_place
+14051309,Ouannana,Ouezzane,estimated_place,Ounnana أونانة,village,100.0,estimated_place
+14051311,Sidi Ahmed Cherif,Ouezzane,estimated_place,Sidi Ahmed Cherif سيدي أحمد الشريف,village,100.0,estimated_place
+14051313,Sidi Bousber,Ouezzane,estimated_place,Sidi Bousber سيدي بوصبر,village,100.0,estimated_place
+14051317,Teroual,Ouezzane,estimated_place,Teroual تروال,village,100.0,estimated_place
+14051319,Zghira,Ouezzane,estimated_place,Zghira ازغيرة,village,100.0,estimated_place
+1511010,Tanger,Tanger-Assilah,estimated_place,Tanger ⵟⴰⵏⵊⴰ طنجة,city,100.0,estimated_place
+15110101,Assilah,Tanger-Assilah,observed,,,,
+15110109,Gueznaia,Tanger-Assilah,estimated_place,Gueznaïa ⴳⵣⵏⴰⵢⴰ كزناية,village,100.0,estimated_place
+15110303,Aquouass Briech,Tanger-Assilah,estimated_place,Aquouass Briech ⴰⵇⵡⴰⵙ ⴱⵔⵢⵢⵛ أقواس برييش,village,100.0,estimated_place
+15110311,Sahel Chamali,Tanger-Assilah,estimated_cluster,,,,
+15110313,Sidi Lyamani,Tanger-Assilah,estimated_place,Sidi Lyamani ⵙⵉⴷⵉ ⵍⵢⴰⵎⴰⵏⵉ سيدي اليماني,village,100.0,estimated_place
+15110315,Had Al Gharbia,Tanger-Assilah,estimated_place,Had Gharbia ⵃⴷⴷ ⵖⵔⴱⵢⵢⴰ سوق أحد الغربية,village,100.0,estimated_place
+15110501,Al Manzla,Tanger-Assilah,estimated_place,Al Manzla ⵍⵎⵏⵣⵍⴰ المنزلة,village,100.0,estimated_place
+15110505,Sebt Azzinate,Tanger-Assilah,estimated_place,Azzinate ⵣⵉⵏⴰⵜ الزينات,village,100.0,estimated_place
+15110507,Dar Chaoui,Tanger-Assilah,estimated_place,Dar Chaoui ⴷⴰⵕ ⵛⴰⵡⵉ دار شاوي,village,100.0,estimated_place
+15110517,Laaouama,Tanger-Assilah,estimated_place,Laaouama ⵍⵄⵡⴰⵎⴰ العوامة,village,100.0,estimated_place
+15110519,Hjar Ennhal,Tanger-Assilah,estimated_place,Hjar Ennhal ⵃⵊⴰⵔ ⵏⵃⴰⵍ حجر النحل,village,100.0,estimated_place
+15710107,Oued Laou,Tétouan,estimated_place,Oued Laou ⵡⴰⴷ ⵍⴰⵡ وادي لو,village,100.0,estimated_place
+15710111,Tétouan,Tétouan,observed,,,,
+15710301,Ain Lahsan,Tétouan,observed,,,,
+15710303,Al Kharroub,Tétouan,estimated_place,Al Kharroub ⵍⵅⵕⵕⵓⴱ الخروب,village,100.0,estimated_place
+15710305,Bghaghza,Tétouan,estimated_place,Bghaghza اابغغزة,village,100.0,estimated_place
+15710307,Bni Harchen,Tétouan,estimated_place,Bni Harchen سوق بني حرشان,village,100.0,estimated_place
+15710309,Jbel Lahbib,Tétouan,estimated_place,Jbel Lahbib ⵊⴱⵍ ⵍⵃⴱⵉⴱ جبل لحبيب,village,100.0,estimated_place
+15710311,Bni Idder,Tétouan,estimated_place,Bni Idder بني يدر,village,100.0,estimated_place
+15710315,Mallalienne,Tétouan,estimated_place,Mallalienne ⵎⴰⵍⵍⴰⵍⵢⵢⵏ ملأليين,village,100.0,estimated_place
+15710317,Saddina,Tétouan,estimated_place,Saddina ⵚⴰⴷⴷⵉⵏⴰ صدينة,village,100.0,estimated_place
+15710319,Souk Kdim,Tétouan,estimated_place,Souk Kdim ⵙⵓⵇ ⵇⴷⵉⵎ سوق اقديم,village,100.0,estimated_place
+15710321,Sahtryine,Tétouan,estimated_place,Sahtryine ⵙⴰⵃⵜⵔⵢⵢⵉⵏ السحتريين,village,100.0,estimated_place
+15710501,Al Hamra,Tétouan,estimated_cluster,,,,
+15710505,Al Oued,Tétouan,estimated_place,Rueda ⵕⵡⵉⴹⴰ الوادي,village,100.0,estimated_place
+15710507,Azla,Tétouan,estimated_place,Azla ⴰⵥⵍⴰ ازلا,village,100.0,estimated_place
+15710513,Bni Leit,Tétouan,estimated_place,Bni Léit ⴱⵏⵉ ⵍⵉⵜ بني ليت,village,100.0,estimated_place
+15710515,Bni Said,Tétouan,estimated_place,Bni Saïd ⴱⵏⵉ ⵙⵄⵉⴷ بني سعيد,village,100.0,estimated_place
+15710517,Dar Bni Karrich,Tétouan,estimated_place,Bni Karrich ⴱⵏⵉ ⵇⵕⵕⵉⵛ بن قريش,village,100.0,estimated_place
+15710519,Oulad Ali Mansour,Tétouan,estimated_cluster,,,,
+15710523,Zaitoune,Tétouan,estimated_place,Zaïtoune ⵣⵉⵜⵓⵏ زيتون,village,100.0,estimated_place
+15710525,Zaouiat Sidi Kacem,Tétouan,estimated_place,Zouia Sidi Kacem الزاوية,hamlet,93.33333333333333,estimated_place
+15710527,Zinat,Tétouan,estimated_place,Zinat ⵣⵉⵏⴰⵜ زينة,village,100.0,estimated_place
+15730101,Fnideq,M'diq-Fnideq,estimated_place,Fnideq ⴼⵏⵉⴷⴰⵇ الفنيدق,town,100.0,estimated_place
+15730103,Martil,M'diq-Fnideq,estimated_place,Martil ⵎⴰⵔⵜⵉⵍ مرتيل,town,100.0,estimated_place
+15730105,M'diq,M'diq-Fnideq,estimated_place,M'Diq ⵎⴹⵢⴰⵇ المضيق,town,100.0,estimated_place
+15730107,Allyene,M'diq-Fnideq,estimated_place,Allyène ⵄⴰⵍⵢⵉⵏ عليين,village,100.0,estimated_place
+15730109,Belyounech,M'diq-Fnideq,observed,,,,
