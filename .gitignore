@@ -15,3 +15,6 @@ data/interim/slope_30m_tta.tif
 data/interim/dem_mosaic.vrt
 *.aux.xml
 .pytest_cache/
+
+# OSM parse cache (rebuilt by src.accessibility)
+data/interim/osm_*_tta.parquet
