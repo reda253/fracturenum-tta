@@ -96,5 +96,36 @@ INTERNET_REGION_PCT = 54.6
 INTERNET_REGION_FEMALE_PCT = 52.0
 INTERNET_REGION_MALE_PCT = 57.1
 
+# --- accessibility (OSM roads and services) ---------------------------------
+OSM_PBF_URL = "https://download.geofabrik.de/africa/morocco-latest.osm.pbf"
+OSM_PBF = RAW / "osm" / "morocco-latest.osm.pbf"
+
+# km/h on a dry day; a *_link takes its parent's speed
+ROAD_SPEEDS = {
+    "motorway": 100, "motorway_link": 100,
+    "trunk": 80, "trunk_link": 80,
+    "primary": 60, "primary_link": 60,
+    "secondary": 50, "secondary_link": 50,
+    "tertiary": 40, "tertiary_link": 40,
+    "unclassified": 30, "residential": 30,
+    "living_street": 10, "service": 15,
+    "track": 15,
+}
+# winter scenario: snow and mud on unpaved and mountain roads
+WINTER_TRACK_KMH = 5
+WINTER_MOUNTAIN_UNCLASSIFIED_KMH = 20
+MOUNTAIN_ELEV_M = 800
+
+WALK_KMH = 4.0          # walking speed on flat ground, before Tobler's slope penalty
+WALK_MIN_KMH = 1.0      # floor so a noisy 30 m slope cannot give an absurd walk
+TT_LIMIT_MIN = 90       # pairs kept in the optimisation travel matrix
+CITY_MIN_POP = 50_000   # "city" = municipality of at least this population
+POI_MERGE_M = 50        # points of the same class closer than this are one site
+
+# classes that count as "a public service" for pop_over_30min_any_public_pct
+PUBLIC_CLASSES = ("admin", "post", "health", "school_any", "youth_community", "library")
+# existing public buildings that could host a centre (optimisation candidates)
+CANDIDATE_CLASSES = ("admin", "post", "youth_community", "library", "school_any")
+
 # --- misc ------------------------------------------------------------------
 RANDOM_SEED = 42
