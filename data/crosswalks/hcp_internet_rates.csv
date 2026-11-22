@@ -1,0 +1,45 @@
+dimension,category,scope,rate_pct
+milieu_sexe,urbain_masculin,region,66.7
+milieu_sexe,urbain_feminin,region,63.8
+milieu_sexe,urbain_ensemble,region,65.3
+milieu_sexe,rural_masculin,region,39.4
+milieu_sexe,rural_feminin,region,28.6
+milieu_sexe,rural_ensemble,region,34.2
+milieu_sexe,ensemble_masculin,region,57.1
+milieu_sexe,ensemble_feminin,region,52.0
+milieu_sexe,ensemble_ensemble,region,54.6
+age,5-14,region,25.4
+age,15-24,region,80.3
+age,25-34,region,78.9
+age,35-49,region,62.2
+age,50+,region,36.1
+niveau_etudes,aucun,region,26.2
+niveau_etudes,prescolaire,region,25.1
+niveau_etudes,primaire,region,43.7
+niveau_etudes,secondaire_collegial,region,72.8
+niveau_etudes,secondaire_qualifiant,region,88.4
+niveau_etudes,superieur,region,95.9
+province,Tanger-Assilah,province,68.3
+province,M'diq-Fnideq,province,59.8
+province,Tétouan,province,55.5
+province,Fahs-Anjra,province,50.4
+province,Larache,province,44.7
+province,Al Hoceima,province,42.4
+province,Chefchaouen,province,39.6
+province,Ouezzane,province,32.7
+mobile_province,Tanger-Assilah,province,76.8
+mobile_province,M'diq-Fnideq,province,73.0
+mobile_province,Tétouan,province,70.7
+mobile_province,Fahs-Anjra,province,67.4
+mobile_province,Larache,province,64.1
+mobile_province,Al Hoceima,province,65.5
+mobile_province,Chefchaouen,province,60.8
+mobile_province,Ouezzane,province,63.4
+ordinateur_province,Tanger-Assilah,province,9.6
+ordinateur_province,M'diq-Fnideq,province,6.5
+ordinateur_province,Tétouan,province,7.6
+ordinateur_province,Fahs-Anjra,province,2.1
+ordinateur_province,Larache,province,4.6
+ordinateur_province,Al Hoceima,province,4.1
+ordinateur_province,Chefchaouen,province,2.2
+ordinateur_province,Ouezzane,province,3.0
