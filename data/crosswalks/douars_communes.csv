@@ -1,0 +1,130 @@
+province,douar_commune,hcp_code,name_fr,score,method
+Al Hoceima,عبد الغاية السواحل,10510901,Abdelghaya Souahel,93.3,auto
+Al Hoceima,آيت قمرة,10511101,Ait Kamra,100.0,auto
+Al Hoceima,أيت يوسف وعلي,10511303,Ait Youssef Ou Ali,95.7,auto
+Al Hoceima,اربعاء تاوريرت,10511305,Arbaa Taourirt,100.0,auto
+Al Hoceima,بني عبد الله,10511107,Bni Abdellah,100.0,auto
+Al Hoceima,بني احمد اموكزان,10510703,Bni Ahmed Imoukzan,100.0,auto
+Al Hoceima,بني عمارت,10510705,Bni Ammart,100.0,auto
+Al Hoceima,بني ابشير,10510707,Bni Bchir,93.3,auto
+Al Hoceima,بني بوشيبت,10510909,Bni Bouchibet,94.1,auto
+Al Hoceima,بني بوفراح,10510301,Bni Boufrah,100.0,auto
+Al Hoceima,بني بونصار,10510711,Bni Bounsar,94.1,auto
+Al Hoceima,بني اكميل,10510303,Bni Gmil,80.0,auto
+Al Hoceima,بني جميل مكصولين,10510305,Bni Gmil Maksouline,92.9,auto
+Al Hoceima,بني حذيفة,10511109,Bni Hadifa,100.0,auto
+Al Hoceima,شقران,10511311,Chakrane,80.0,auto
+Al Hoceima,امرابطن,10511313,Imrabten,80.0,auto
+Al Hoceima,اساكن,10510913,Issaguen,100.0,auto
+Al Hoceima,ازمورن,10511115,Izemmouren,100.0,auto
+Al Hoceima,كتامة,10510915,Ketama,100.0,auto
+Al Hoceima,لوطا,10511317,Louta,85.7,auto
+Al Hoceima,مولاي احمد الشريف,10510917,Moulay Ahmed Cherif,100.0,auto
+Al Hoceima,النكور,10511319,Nekkour,100.0,auto
+Al Hoceima,ارواضي,10511121,Rouadi,90.9,auto
+Al Hoceima,سنادة,10510307,Senada,80.0,auto
+Al Hoceima,سيدي بوتميم,10510719,Sidi Boutmim,100.0,auto
+Al Hoceima,سيدي بوزينب,10510721,Sidi Bouzineb,100.0,auto
+Al Hoceima,تاغزوت,10510923,Taghzout,90.9,auto
+Al Hoceima,تامساوت,10510925,Tamsaout,92.3,auto
+Al Hoceima,تيفروين,10511323,Tifarouine,100.0,auto
+Al Hoceima,زاوية سيدي عبد القادر,10511125,Zaouiat Sidi Abdelkader,100.0,auto
+Al Hoceima,زرقت,10510727,Zarkt,100.0,auto
+Chefchaouen,امتار,11510901,Amtar,100.0,auto
+Chefchaouen,باب برد,11510303,Bab Berred,100.0,auto
+Chefchaouen,باب تازة,11510501,Bab Taza,100.0,auto
+Chefchaouen,بني احمد الشرقية,11510605,Bni Ahmed Cherqia,100.0,auto
+Chefchaouen,بني احمد الغربية,11510607,Bni Ahmed Gharbia,100.0,auto
+Chefchaouen,بني بوزرة,11510701,Bni Bouzra,100.0,auto
+Chefchaouen,بني دركول,11510503,Bni Darkoul,100.0,auto
+Chefchaouen,بني فغلوم,11510505,Bni Faghloum,100.0,auto
+Chefchaouen,بني منصور,11511103,Bni Mansour,100.0,auto
+Chefchaouen,بني رزين,11510909,Bni Rzine,100.0,auto
+Chefchaouen,بني صالح,11510507,Bni Salah,100.0,auto
+Chefchaouen,بني سلمان,11511105,Bni Selmane,100.0,auto
+Chefchaouen,بني سميح,11510911,Bni Smih,100.0,auto
+Chefchaouen,الدردارة,11510509,Derdara,100.0,auto
+Chefchaouen,فيفي,11510511,Fifi,100.0,auto
+Chefchaouen,اونان,11510313,Iounane,90.9,auto
+Chefchaouen,لغدير,11510513,Laghdir,100.0,auto
+Chefchaouen,متيوة,11510917,M'tioua,100.0,auto
+Chefchaouen,المنصورة,11510615,Mansoura,100.0,auto
+Chefchaouen,ووزكان,11510919,Ouaouzgane,100.0,auto
+Chefchaouen,واد ملحة,11510621,Oued Malha,100.0,auto
+Chefchaouen,اسطيحة,11510707,Steha,100.0,auto
+Chefchaouen,تلمبوط,11510709,Talambote,100.0,auto
+Chefchaouen,تمروت,11510323,Tamorot,100.0,auto
+Chefchaouen,تنقوب,11510515,Tanaqoub,90.9,auto
+Chefchaouen,تاسيفت,11510711,Tassift,100.0,auto
+Chefchaouen,تزكان,11510713,Tizgane,100.0,auto
+Fahs-Anjra,البحراويين,12270501,Al Bahraoyine,100.0,auto
+Fahs-Anjra,أنجرة,12270305,Anjra,100.0,auto
+Fahs-Anjra,جوامعة,12270311,Jouamaa,63.2,manual
+Fahs-Anjra,القصر المجاز,12270313,Ksar El Majaz,100.0,auto
+Fahs-Anjra,القصر الصغير,12270505,Ksar Sghir,100.0,auto
+Fahs-Anjra,ملوسة,12270509,Malloussa,100.0,auto
+Fahs-Anjra,تغرامت,12270321,Taghramt,100.0,auto
+Larache,عياشة,13310901,Ayacha,100.0,auto
+Larache,بني عروس,13310903,Bni Arouss,100.0,auto
+Larache,بني كرفط,13310905,Bni Garfett,100.0,auto
+Larache,بوجديان,13310701,Boujedyane,100.0,auto
+Larache,قصر بجير,13310703,Ksar Bjir,100.0,auto
+Larache,العوامرة,13310705,Laouamra,100.0,auto
+Larache,أولاد اوشيح,13311103,Oulad Ouchih,100.0,auto
+Larache,ريصانة الشمالية,13311107,Rissana Chamalia,100.0,auto
+Larache,ريصانة الجنوبية,13311109,Rissana Janoubia,100.0,auto
+Larache,الساحل,13311111,Sahel,57.1,manual
+Larache,السواكن,13311112,Souaken,100.0,auto
+Larache,سوق القلة,13310711,Souk L'qolla,100.0,auto
+Larache,سوق الطلبة,13311113,Souk Tolba,100.0,auto
+Larache,تطفت,13310715,Tatoft,100.0,auto
+Larache,تازروت,13310913,Tazroute,100.0,auto
+Larache,زعرورة,13310915,Zaaroura,100.0,auto
+Larache,زوادة,13310717,Zouada,100.0,auto
+M'diq-Fnideq,عليين,15730107,Allyene,100.0,auto
+M'diq-Fnideq,بليونش,15730109,Belyounech,100.0,auto
+Ouezzane,عين بيضاء,14050901,Ain Beida,100.0,auto
+Ouezzane,اسجن,14050903,Asjen,100.0,auto
+Ouezzane,بني كلة,14050701,Bni Quolla,83.3,auto
+Ouezzane,ابريكشة,14050905,Brikcha,100.0,auto
+Ouezzane,قلعة بوقرة,14051107,Kalaat Bouqorra,100.0,auto
+Ouezzane,لمجاعرة,14051303,Lamjaara,42.9,manual
+Ouezzane,مصمودة,14050705,Masmouda,100.0,auto
+Ouezzane,مقريصات,14050909,Moqrissat,100.0,auto
+Ouezzane,امزفرون,14050707,Mzefroune,100.0,auto
+Ouezzane,ونانة,14051309,Ouannana,90.9,auto
+Ouezzane,سيدي أحمد الشريف,14051311,Sidi Ahmed Cherif,100.0,auto
+Ouezzane,سيدي بوصبر,14051313,Sidi Bousber,100.0,auto
+Ouezzane,سيدي رضوان,14050715,Sidi Redouane,100.0,auto
+Ouezzane,تروال,14051317,Teroual,100.0,auto
+Ouezzane,ازغيرة,14051319,Zghira,100.0,auto
+Ouezzane,زومي,14051111,Zoumi,100.0,auto
+Tanger-Assilah,المنزلة,15110501,Al Manzla,100.0,auto
+Tanger-Assilah,اقواس برييش,15110303,Aquouass Briech,100.0,auto
+Tanger-Assilah,دار الشاوي,15110507,Dar Chaoui,87.5,auto
+Tanger-Assilah,حد الغربية,15110315,Had Al Gharbia,100.0,auto
+Tanger-Assilah,حجر النحل,15110519,Hjar Ennhal,100.0,auto
+Tanger-Assilah,العوامة,15110517,Laaouama,100.0,auto
+Tanger-Assilah,الساحل الشمالي,15110311,Sahel Chamali,100.0,auto
+Tanger-Assilah,سبت الزينات,15110505,Sebt Azzinate,66.7,auto
+Tanger-Assilah,سيدي اليمني,15110313,Sidi Lyamani,95.2,auto
+Tétouan,عين لحصن,15710301,Ain Lahsan,85.7,auto
+Tétouan,الحمراء,15710501,Al Hamra,100.0,auto
+Tétouan,الخروب,15710303,Al Kharroub,80.0,auto
+Tétouan,الواد,15710505,Al Oued,85.7,auto
+Tétouan,أزلا,15710507,Azla,100.0,auto
+Tétouan,بغاغزة,15710305,Bghaghza,76.9,manual
+Tétouan,بني حرشن,15710307,Bni Harchen,100.0,auto
+Tétouan,بني يدر,15710311,Bni Idder,100.0,auto
+Tétouan,بني ليت,15710513,Bni Leit,100.0,auto
+Tétouan,بني سعيد,15710515,Bni Said,100.0,auto
+Tétouan,دار بني قريش,15710517,Dar Bni Karrich,75.0,manual
+Tétouan,جبل لحبيب,15710309,Jbel Lahbib,100.0,auto
+Tétouan,الملاليين,15710315,Mallalienne,100.0,auto
+Tétouan,أولاد علي منصور,15710519,Oulad Ali Mansour,100.0,auto
+Tétouan,صدينة,15710317,Saddina,100.0,auto
+Tétouan,السحتريين,15710321,Sahtryine,100.0,auto
+Tétouan,سوق القديم,15710319,Souk Kdim,94.1,auto
+Tétouan,الزيتون,15710523,Zaitoune,100.0,auto
+Tétouan,زاوية سيدي قاسم,15710525,Zaouiat Sidi Kacem,100.0,auto
+Tétouan,الزينات,15710527,Zinat,66.7,manual
