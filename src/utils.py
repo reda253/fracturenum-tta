@@ -3,6 +3,7 @@ import re
 import unicodedata
 
 import numpy as np
+import pandas as pd
 
 from src import config
 
@@ -84,7 +85,9 @@ def check_commune_table(df, *, n: int = config.N_COMMUNES, codes=None) -> dict:
             errs["pop_total"] = total
 
     for col in df.columns:
-        if col.endswith("_pct") and np.issubdtype(df[col].dtype, np.number):
+        if col.startswith("flag_") or not col.endswith("_pct"):
+            continue
+        if pd.api.types.is_numeric_dtype(df[col]):
             s = df[col].dropna()
             if len(s) and (s.lt(0).any() or s.gt(100).any()):
                 errs[f"{col}_range"] = (float(s.min()), float(s.max()))
