@@ -36,6 +36,76 @@ rural_smod_pop_pct,population,"Share of the population living in GHSL rural clas
 flag_rural_smod_pop_pct,population,"observed or missing","text","computed","","",""
 density_inhabited,population,"Census population divided by the area of the commune's populated 100 m cells","hab/km2","computed","","-","context"
 flag_density_inhabited,population,"observed or missing","text","computed","","",""
+households_2024,census,"Households, RGPH 2024",households,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
+hh_size,census,"Mean household size (published by the HCP, not recomputed as households / population)",persons/household,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
+pop_15_29_pct,census,Share of the population aged 15-29 (target group of the digital centres),%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",pop_2024,,context
+illiteracy_10p_pct,census,Illiteracy rate of the population aged 10 and over,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",population aged 10+,+,B
+illiteracy_10p_f_pct,census,Female illiteracy rate of the population aged 10 and over,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",female population aged 10+,+,B
+illiteracy_10p_m_pct,census,Male illiteracy rate of the population aged 10 and over,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",male population aged 10+,+,B
+illiteracy_gender_gap_pts,census,Female minus male illiteracy rate,percentage points,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",,+,B
+no_schooling_pct,census,Share of the population aged 10+ with no schooling,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",population aged 10+,+,B
+primary_or_less_pct,census,"Share of the population aged 10+ with no schooling, preschool or primary only",%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",population aged 10+,+,B
+higher_edu_pct,census,Share of the population aged 10+ with higher education,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",population aged 10+,-,B
+reads_french_pct,census,Share of the population aged 10+ who can read and write French: literacy rate x share of literates reading French,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",population aged 10+,-,B
+pop_60p_pct,census,Share of the population aged 60 and over,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",pop_2024,+,B
+schooling_6_11_pct,census,School enrolment rate of children aged 6-11 in 2023/2024,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",population aged 6-11,-,B
+unemployment_pct,census,Unemployment rate of the population aged 15+,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",active population aged 15+,+,C
+unemployment_f_pct,census,Female unemployment rate,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",female active population aged 15+,+,C
+unemployment_m_pct,census,Male unemployment rate,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",male active population aged 15+,+,C
+activity_f_pct,census,Female activity rate of the population aged 15+,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",female population aged 15+,-,C
+family_aid_pct,census,"Share of employed people with family-aid status, a proxy for informal work",%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",employed population aged 15+,+,C
+disability_pct,census,Disability prevalence rate (at least one functional domain affected),%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",pop_2024,+,C
+no_electricity_pct,census,Share of sedentary households without electricity (100 - electricity rate),%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
+no_running_water_pct,census,Share of sedentary households without running water (100 - running water rate),%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
+no_public_sewer_pct,census,Share of sedentary households not connected to the public sewer network (100 - public network rate),%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
+rural_housing_pct,census,Share of sedentary households living in rural housing,%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
+precarious_housing_pct,census,Share of sedentary households living in makeshift housing or shantytowns,%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
+wood_fuel_pct,census,"Share of sedentary households using wood as cooking fuel, a poverty proxy",%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
+establishments_per_1000,census,Georeferenced economic establishments per 1000 inhabitants,per 1000,HCP CEE 2023/2024 (hcp.ma/file/242672),pop_2024,-,C
+dist_paved_road_km,census,"Mean distance from dwellings to the nearest paved road. NaN for the 17 urban communes: the HCP does not publish this value for urban areas (not applicable, never set to 0). Rural indicator only: normalise on the 129 rural communes",km,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,+,D
+n_douars,census,Number of douars recorded by the HCP (rural communes only; missing for the 17 urban communes),count,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,,D
+pop_per_douar_mean,census,Mean population per douar (rural communes only),inhabitants,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,-,D
+dispersed_douar_pop_pct,census,"Share of scattered or dispersed douars in the population of the commune's douars as listed by the HCP (rural communes only). Numerator and denominator share the same source and coverage; flag is low_sample when douar_pop_coverage_pct < 90",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",population of the commune's listed douars,+,D
+douar_pop_coverage_pct,census,"Quality column: population listed by the douars divided by the census population (rural communes only). Below 90 the douar features carry the low_sample flag",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,,
+douar_match_rate_pct,census,"Quality column: share of the commune's douars matched to an HCP code (129/129 rural communes, 100%; missing for urban communes)",%,Computed,,,
+internet_use_est_pct,census,"Estimated share of the population aged 5+ who used internet in the three months before the census; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",population aged 5+,-,
+internet_use_f_est_pct,census,"Estimated female internet use, population aged 5+; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",female population aged 5+,-,
+internet_use_m_est_pct,census,"Estimated male internet use, population aged 5+; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",male population aged 5+,-,
+internet_gender_gap_est_pts,census,"Estimated female minus male internet use, population aged 5+; validation target, not an index input",percentage points,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",,+,
+flag_pop_2024,census,Quality flag for pop_2024: observed,flag,Computed,,,
+flag_households_2024,census,"Quality flag for households_2024: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_hh_size,census,"Quality flag for hh_size: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_pop_15_29_pct,census,"Quality flag for pop_15_29_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_illiteracy_10p_pct,census,"Quality flag for illiteracy_10p_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_illiteracy_10p_f_pct,census,"Quality flag for illiteracy_10p_f_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_illiteracy_10p_m_pct,census,"Quality flag for illiteracy_10p_m_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_illiteracy_gender_gap_pts,census,"Quality flag for illiteracy_gender_gap_pts: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_no_schooling_pct,census,"Quality flag for no_schooling_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_primary_or_less_pct,census,"Quality flag for primary_or_less_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_higher_edu_pct,census,"Quality flag for higher_edu_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_reads_french_pct,census,"Quality flag for reads_french_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_pop_60p_pct,census,"Quality flag for pop_60p_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_schooling_6_11_pct,census,"Quality flag for schooling_6_11_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_unemployment_pct,census,"Quality flag for unemployment_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_unemployment_f_pct,census,"Quality flag for unemployment_f_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_unemployment_m_pct,census,"Quality flag for unemployment_m_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_activity_f_pct,census,"Quality flag for activity_f_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_family_aid_pct,census,"Quality flag for family_aid_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_disability_pct,census,"Quality flag for disability_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_no_electricity_pct,census,"Quality flag for no_electricity_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_no_running_water_pct,census,"Quality flag for no_running_water_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_no_public_sewer_pct,census,"Quality flag for no_public_sewer_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_rural_housing_pct,census,"Quality flag for rural_housing_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_precarious_housing_pct,census,"Quality flag for precarious_housing_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_wood_fuel_pct,census,"Quality flag for wood_fuel_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_establishments_per_1000,census,"Quality flag for establishments_per_1000: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_dist_paved_road_km,census,"Quality flag for dist_paved_road_km: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_n_douars,census,"Quality flag for n_douars: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_pop_per_douar_mean,census,"Quality flag for pop_per_douar_mean: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_dispersed_douar_pop_pct,census,"Quality flag for dispersed_douar_pop_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_douar_pop_coverage_pct,census,"Quality flag for douar_pop_coverage_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_douar_match_rate_pct,census,"Quality flag for douar_match_rate_pct: observed, estimated, low_sample or missing",flag,Computed,,,
+flag_internet_use,census,Quality flag for the internet-use estimate: estimated,flag,Computed,,,
 tt_admin_min_wmean,accessibility,"Travel time from each populated 100 m cell to the seat of its own commune (walk to the road with Tobler's slope penalty, then drive on OSM roads), population-weighted mean. Undirected graph. OSM maps only 9 administrations in TTA (bare office=government is mostly mistagged shops), so other seats are OSM places named like the commune (flag estimated_place) or the largest settlement cluster (flag estimated_cluster); see data/processed/commune_seats.csv","min","OpenStreetMap (Geofabrik) + WorldPop calibrated grid + Copernicus DEM","pop_2024","+","D"
 tt_post_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest post office (Barid Al-Maghrib)","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
 tt_health_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest hospital, health centre, clinic or doctor (pharmacies excluded)","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
@@ -50,3 +120,9 @@ track_share_pct,accessibility,"Share of road length tagged highway=track","%","O
 tt_admin_min_wmean_winter,accessibility,"tt_admin_min_wmean in the winter scenario: tracks at 5 km/h, unclassified roads above 800 m at 20 km/h, same own-commune seats. For the sensitivity analysis","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
 flag_tt_admin,accessibility,"How the commune seat was located: observed (administration mapped in OSM), estimated_place (OSM place named like the commune), estimated_cluster (largest settlement cluster)","category","computed","","",""
 flag_services,accessibility,"observed, or low_sample when the commune has no public point of interest in OSM","category","computed","","",""
+mobile_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal mobile phone. Context and dashboard only, never an index input (same circularity rule as the internet estimate)","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
+computer_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal computer. Context and dashboard only, never an index input. Least reliable of the three estimates: the regional base is 6.6% and the leave-one-province-out MAE is 23% of that level","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
+flag_ict_own,census,"Quality flag for mobile_own_est_pct and computer_own_est_pct: estimated","flag","Computed","","",""
+youth_unemployment_pct,census,"Not available at commune level: the HCP only publishes unemployment for the population aged 15+. Not computed","%","HCP RGPH 2024","","",""
+household_ict_equipment_pct,census,"Household ICT equipment is not published by commune. Replaced by the mobile_own_est_pct and computer_own_est_pct estimates","%","HCP RGPH 2024","","",""
+pop_growth_2014_24_pct,census,"Not computed: the 2014 census is excluded from the specification and the commune boundaries have changed since","%","","","",""
