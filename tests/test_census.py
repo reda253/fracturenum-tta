@@ -102,13 +102,29 @@ def test_derived_indicators(table):
         atol=0.01,
     )
     assert table["establishments_per_1000"].between(0, 500).all()
+    rural = table.dropna(subset=["dispersed_douar_pop_pct"])
+    assert len(rural) == 129
+    assert rural["dispersed_douar_pop_pct"].between(0, 100).all()
 
 
 @needs_census
-def test_distance_is_zero_for_urban_communes(table):
-    urban = table.loc[table["flag_dist_paved_road_km"] == "estimated"]
-    assert len(urban) == 17
-    assert (urban["dist_paved_road_km"] == 0).all()
+def test_distance_is_missing_for_urban_communes(table):
+    # the HCP publishes no distance for urban communes: never 0 (point 7.3)
+    missing = table.loc[table["flag_dist_paved_road_km"] == "missing"]
+    assert len(missing) == 17
+    assert missing["dist_paved_road_km"].isna().all()
+    assert int(table["dist_paved_road_km"].isna().sum()) == 17
+    assert int(table["dist_paved_road_km"].eq(0).sum()) == 1  # one rural commune
+
+
+@needs_census
+def test_partial_douar_coverage_is_flagged(table):
+    partial = table["douar_pop_coverage_pct"] < census.LOW_SAMPLE_COVERAGE
+    assert int(partial.sum()) == 20
+    flagged = table.loc[table["flag_dispersed_douar_pop_pct"] == "low_sample"]
+    assert set(flagged["code_commune"]) == set(table.loc[partial, "code_commune"])
+    # the 17 urban communes stay ``missing``, not low_sample
+    assert int((table["flag_dispersed_douar_pop_pct"] == "missing").sum()) == 17
 
 
 @needs_census
@@ -136,12 +152,59 @@ def test_internet_estimate_is_consistent(table):
 
 
 @needs_census
+def test_gender_gap_close_to_hcp(table):
+    # HCP region: 52.0% of women, 57.1% of men -> -5.1 points (point 7.1)
+    weights = table["pop_2024"]
+    gap = np.average(table["internet_gender_gap_est_pts"], weights=weights)
+    assert -7.0 < gap < -3.5
+    observed = config.INTERNET_REGION_FEMALE_PCT - config.INTERNET_REGION_MALE_PCT
+    assert gap == pytest.approx(observed, abs=1.0)
+
+
+@needs_census
+def test_ict_estimates_are_calibrated(table, rates, reference):
+    merged = table.merge(reference[["code_commune", "province"]], on="code_commune")
+    for column, dimension, total in (
+        ("mobile_own_est_pct", "mobile_province", config.MOBILE_REGION_PCT),
+        ("computer_own_est_pct", "ordinateur_province", config.COMPUTER_REGION_PCT),
+    ):
+        assert merged[column].between(0, 100).all()
+        for province, group in merged.groupby("province"):
+            weighted = np.average(group[column], weights=group["pop_2024"])
+            assert weighted == pytest.approx(rates[dimension][province], abs=0.02)
+        region = np.average(merged[column], weights=merged["pop_2024"])
+        assert region == pytest.approx(total, abs=0.05)
+
+
+def test_internet_estimates_are_never_index_inputs():
+    # point 7.7: an estimate with an axis would make the index circular
+    dictionary = pd.read_csv(config.DATA / "dictionary.csv", dtype=str)
+    estimates = dictionary[
+        dictionary["column"].str.contains(r"_est_(?:pct|pts)$", regex=True)
+    ]
+    assert len(estimates) >= 5
+    assert estimates["axis"].isna().all(), estimates["column"].tolist()
+
+
+@needs_census
 def test_validation_table():
     validation = pd.read_csv(DIAGNOSTICS)
     provinces = validation[validation["province"] != validation["province"].iloc[-1]]
     assert len(provinces) == 8
     assert (provinces["loo_abs_error_pp"] >= 0).all()
     assert validation["loo_abs_error_pp"].iloc[-1] < 15
+
+
+def test_ict_validation_table():
+    if not config.ICT_VALIDATION.exists():
+        pytest.skip("run `make features` first")
+    validation = pd.read_csv(config.ICT_VALIDATION)
+    assert set(validation["indicator"]) == {"mobile", "ordinateur"}
+    for indicator, group in validation.groupby("indicator"):
+        provinces = group[~group["province"].str.startswith("MAE")]
+        assert len(provinces) == 8
+        assert (provinces["loo_abs_error_pp"] >= 0).all()
+        assert group["loo_abs_error_pp"].iloc[-1] < 10
 
 
 @needs_douars
@@ -163,7 +226,9 @@ def test_douar_crosswalk_is_one_to_one():
     assert len(crosswalk) == 129
     assert crosswalk["hcp_code"].is_unique
     assert crosswalk["method"].isin(["auto", "manual"]).all()
-    assert int((crosswalk["method"] == "manual").sum()) == len(census.DOUAR_OVERRIDES)
+    assert int((crosswalk["method"] == "manual").sum()) == len(
+        census._read_douar_overrides()
+    )
 
 
 def test_internet_rates_are_internally_consistent():
@@ -171,6 +236,16 @@ def test_internet_rates_are_internally_consistent():
     assert rates["age"]["15-24"] > rates["age"]["50+"]
     assert rates["niveau_etudes"]["superieur"] > rates["niveau_etudes"]["aucun"]
     assert rates["milieu_sexe"]["urbain_ensemble"] > rates["milieu_sexe"]["rural_ensemble"]
+    assert rates["age_sexe"]["25-34_masculin"] > rates["age_sexe"]["25-34_feminin"]
+    assert (
+        rates["niveau_etudes_sexe"]["aucun_feminin"]
+        < rates["niveau_etudes_sexe"]["aucun_masculin"]
+    )
+    assert rates["mobile_province"]["Tanger-Assilah"] > rates["mobile_province"]["Chefchaouen"]
+    assert (
+        rates["ordinateur_province"]["Tanger-Assilah"]
+        > rates["ordinateur_province"]["Fahs-Anjra"]
+    )
 
 
 def test_conventional_signs_become_nan():

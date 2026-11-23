@@ -7,14 +7,18 @@ workbooks (economic establishments, douars), and writes:
 
 data/processed/census_communes.csv     features + flags, one row per commune
 data/processed/internet_validation.csv provincial fit and leave-one-out errors
+data/processed/ict_validation.csv      same diagnostics for mobile and computer
 data/interim/douars_tta.csv            douars with their commune code
 data/crosswalks/douars_communes.csv    Arabic commune name -> HCP code
+data/crosswalks/douar_overrides.csv    six hand-checked douar -> commune pairs
 data/crosswalks/hcp_internet_rates.csv hand-entered HCP rates (versioned input)
 
 Internet use is not published at commune level. The estimate is built from the
 regional cross-tables (age, education, urban/rural x sex) applied to each
 commune's structure, combined on the logit scale and calibrated on the eight
-provincial rates. It is a validation target, never an index input.
+provincial rates. The female/male split uses each sex's own age and education
+structure. It is a validation target, never an index input. The same estimator
+produces mobile-phone and computer ownership (context only, no index axis).
 """
 from __future__ import annotations
 
@@ -57,19 +61,30 @@ EDU_LEVELS = [
     "Secondaire collégial", "Secondaire qualifiant", "Supérieur",
 ]
 
-# The six pairs whose Arabic names differ enough that similarity alone is not
-# trustworthy. Verified one by one (1:1 assignment per province).
-DOUAR_OVERRIDES = {
-    ("Ouezzane", "لمجاعرة"): "14051303",      # Lamjaara (OSM Arabic name is different)
-    ("Tétouan", "الزينات"): "15710527",       # Zinat
-    ("Fahs-Anjra", "جوامعة"): "12270311",     # Jouamaa
-    ("Larache", "الساحل"): "13311111",        # Sahel
-    ("Tétouan", "دار بني قريش"): "15710517",  # Dar Bni Karrich
-    ("Tétouan", "بغاغزة"): "15710305",        # Bghaghza
-}
+def _read_douar_overrides(path=None) -> dict:
+    """``(province, arabic name) -> hcp code`` from the manual crosswalk.
+
+    The six pairs whose Arabic names differ enough that similarity alone is not
+    trustworthy live in ``data/crosswalks/douar_overrides.csv``, the same
+    convention as M2 for ``osm_hcp_communes.csv`` (point 7.8.2).
+    """
+    path = path or config.DOUAR_OVERRIDES
+    if not path.exists():
+        return {}
+    frame = pd.read_csv(path, dtype={"hcp_code": str})
+    missing = {"province", "hcp_code", "name_ar"} - set(frame.columns)
+    if missing:
+        raise ValueError(f"{path.name}: missing columns {sorted(missing)}")
+    return {
+        (str(row.province).strip(), str(row.name_ar).strip()): str(row.hcp_code).strip()
+        for row in frame.itertuples()
+    }
 
 GROUPED_DOUAR = "دوار مجمع"
 DISPERSED_DOUARS = {"دوار مجزأ", "دوار مشتت"}
+
+# coverage below this share of the commune population is flagged ``low_sample``
+LOW_SAMPLE_COVERAGE = 90.0
 
 # quality columns allowed to be missing for the 17 urban communes
 STRUCTURAL_MISSING = {
@@ -219,6 +234,27 @@ def _age_columns(head: pd.DataFrame, sex: str) -> dict[str, int]:
     return cols
 
 
+AGE_GROUPS = ["age_5_14", "age_15_24", "age_25_34", "age_35_49", "age_50p"]
+AGE_RATE_LABELS = ["5-14", "15-24", "25-34", "35-49", "50+"]
+EDU_GROUPS = ["edu_none", "edu_preschool", "edu_primary",
+              "edu_secondary_1", "edu_secondary_2", "edu_higher"]
+EDU_LEVEL_NAMES = ["Aucun niveau d'études", "Préscolaire", "Primaire",
+                   "Secondaire collégial", "Secondaire qualifiant", "Supérieur"]
+EDU_RATE_LABELS = ["aucun", "prescolaire", "primaire", "secondaire_collegial",
+                   "secondaire_qualifiant", "superieur"]
+
+
+def _age_groups(band: dict[str, float]) -> dict[str, float]:
+    """Collapse the five-year bands into the five groups used by the HCP tables."""
+    return {
+        "age_5_14": band["5-9 ans"] + band["10-14 ans"],
+        "age_15_24": band["15-19 ans"] + band["20-24 ans"],
+        "age_25_34": band["25-29 ans"] + band["30-34 ans"],
+        "age_35_49": band["35-39 ans"] + band["40-44 ans"] + band["45-49 ans"],
+        "age_50p": sum(band[name] for name in AGE_BANDS[10:]),
+    }
+
+
 # --- population sheet ------------------------------------------------------
 def read_population(path=None) -> pd.DataFrame:
     """Census indicators of the 146 communes, one row per ``code_commune``."""
@@ -232,8 +268,17 @@ def read_population(path=None) -> pd.DataFrame:
         if len(cols) != len(AGE_BANDS):
             raise ValueError(f"age bands incomplete for {sex}")
 
-    edu = {band: _pick(head, group="Niveau d'études dans l'enseignement général (%)",
-                       sub=band, sex=ens) for band in EDU_LEVELS}
+    edu_all = {
+        sex: {
+            band: _pick(
+                head, group="Niveau d'études dans l'enseignement général (%)",
+                sub=band, sex=sex,
+            )
+            for band in EDU_LEVELS
+        }
+        for sex in (ens, mal, fem)
+    }
+    edu = edu_all[ens]
     illit10 = _pick(head, group="Taux d'analphabétisme des 10 ans", sex=ens)
     illit10_f = _pick(head, group="Taux d'analphabétisme des 10 ans", sex=fem)
     illit10_m = _pick(head, group="Taux d'analphabétisme des 10 ans", sex=mal)
@@ -268,6 +313,27 @@ def read_population(path=None) -> pd.DataFrame:
         if not np.isfinite(edu_sum) or abs(edu_sum - 100) > 0.5:
             raise ValueError(f"{label}: education levels sum to {edu_sum}")
 
+        # structure of each sex separately: the internet estimate needs it to
+        # build the gender gap from composition rather than from one shift
+        by_sex = {}
+        for sex, suffix in ((fem, "f"), (mal, "m")):
+            sex_band = {name: value(col) for name, col in ages[sex].items()}
+            sex_edu = {name: value(col) for name, col in edu_all[sex].items()}
+            if abs(sum(sex_band.values()) - 100) > 0.5:
+                raise ValueError(f"{label}: {sex} age bands do not sum to 100")
+            if abs(sum(sex_edu.values()) - 100) > 0.5:
+                raise ValueError(f"{label}: {sex} education levels do not sum to 100")
+            sex_groups = _age_groups(sex_band)
+            for group in AGE_GROUPS:
+                by_sex[f"{group}_{suffix}"] = sex_groups[group]
+            for group, name in zip(EDU_GROUPS, EDU_LEVEL_NAMES):
+                by_sex[f"{group}_{suffix}"] = sex_edu[name]
+
+        groups = _age_groups(band)
+        education_block = {
+            group: education[name] for group, name in zip(EDU_GROUPS, EDU_LEVEL_NAMES)
+        }
+
         rows.append(
             {
                 "code_commune": _code(block.at[idx, 0]),
@@ -275,24 +341,14 @@ def read_population(path=None) -> pd.DataFrame:
                 "pop_legale": value(pop_legale),
                 "pct_male": value(pct_male),
                 "pct_female": value(pct_female),
-                "age_5_14": band["5-9 ans"] + band["10-14 ans"],
-                "age_15_24": band["15-19 ans"] + band["20-24 ans"],
-                "age_25_34": band["25-29 ans"] + band["30-34 ans"],
-                "age_35_49": band["35-39 ans"] + band["40-44 ans"] + band["45-49 ans"],
-                "age_50p": sum(
-                    band[b] for b in AGE_BANDS[10:]
-                ),
+                **groups,
                 "pop_15_29": band["15-19 ans"] + band["20-24 ans"] + band["25-29 ans"],
                 "pop_60p": sum(band[b] for b in AGE_BANDS[12:]),
                 "illiteracy_10p_pct": value(illit10),
                 "illiteracy_10p_f_pct": value(illit10_f),
                 "illiteracy_10p_m_pct": value(illit10_m),
-                "edu_none": education["Aucun niveau d'études"],
-                "edu_preschool": education["Préscolaire"],
-                "edu_primary": education["Primaire"],
-                "edu_secondary_1": education["Secondaire collégial"],
-                "edu_secondary_2": education["Secondaire qualifiant"],
-                "edu_higher": education["Supérieur"],
+                **education_block,
+                **by_sex,
                 "reads_french_literate_pct": value(french),
                 "schooling_6_11_pct": value(school),
                 "disability_pct": value(handicap),
@@ -417,6 +473,7 @@ def read_cee(codes: set[str], path=None) -> pd.DataFrame:
 def _douar_crosswalk(douars: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
     """Arabic commune name -> HCP code, one-to-one inside each province."""
     rural = ref.loc[_is_rural(ref), ["code_commune", "name_fr", "name_ar", "province"]]
+    overrides = _read_douar_overrides()
 
     pairs = []
     for province, group in douars.groupby("province"):
@@ -429,7 +486,7 @@ def _douar_crosswalk(douars: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
 
         assigned: dict[str, str] = {}
         for name in names:
-            manual = DOUAR_OVERRIDES.get((province, name))
+            manual = overrides.get((province, name))
             if manual:
                 if manual not in set(candidates["code_commune"]):
                     raise ValueError(f"{province}: override {manual} is not a rural commune")
@@ -464,7 +521,7 @@ def _douar_crosswalk(douars: pd.DataFrame, ref: pd.DataFrame) -> pd.DataFrame:
                     "hcp_code": code,
                     "name_fr": candidates.loc[candidates["code_commune"] == code, "name_fr"].iloc[0],
                     "score": round(100.0 * _ratio(_norm_ar(name), _norm_ar(arabic)), 1),
-                    "method": "manual" if (province, name) in DOUAR_OVERRIDES else "auto",
+                    "method": "manual" if (province, name) in overrides else "auto",
                 }
             )
 
@@ -542,8 +599,10 @@ def build_douars(ref: pd.DataFrame, path=None):
     features["pop_per_douar_mean"] = features["douar_pop"] / features["n_douars"]
 
     out = ref[["code_commune", "pop_2024"]].merge(features, on="code_commune", how="left")
+    # numerator and denominator come from the same source and the same coverage:
+    # the population of the douars actually listed for the commune -- point 7.2
     out["dispersed_douar_pop_pct"] = (
-        100 * out["douar_pop_dispersed"] / out["pop_2024"].where(out["pop_2024"] > 0)
+        100 * out["douar_pop_dispersed"] / out["douar_pop"].where(out["douar_pop"] > 0)
     )
     out["douar_pop_coverage_pct"] = (
         100 * out["douar_pop"] / out["pop_2024"].where(out["pop_2024"] > 0)
@@ -557,9 +616,40 @@ def build_douars(ref: pd.DataFrame, path=None):
     return table, out, crosswalk
 
 
-# --- internet-use estimate -------------------------------------------------
+# --- small-area estimates ---------------------------------------------------
+# One entry per indicator: the regional total, the three composition dimensions
+# and the provincial target. Adding an indicator is a matter of adding rows to
+# ``hcp_internet_rates.csv`` and one entry here.
+_RATE_SPECS = {
+    "internet": {
+        "total": config.INTERNET_REGION_PCT,
+        "age": "age",
+        "education": "niveau_etudes",
+        "milieu": "milieu_sexe",
+        "province": "province",
+        "output": "internet_use_est_pct",
+    },
+    "mobile": {
+        "total": config.MOBILE_REGION_PCT,
+        "age": "mobile_age",
+        "education": "mobile_niveau_etudes",
+        "milieu": "mobile_milieu_sexe",
+        "province": "mobile_province",
+        "output": "mobile_own_est_pct",
+    },
+    "ordinateur": {
+        "total": config.COMPUTER_REGION_PCT,
+        "age": "ordinateur_age",
+        "education": "ordinateur_niveau_etudes",
+        "milieu": "ordinateur_milieu_sexe",
+        "province": "ordinateur_province",
+        "output": "computer_own_est_pct",
+    },
+}
+
+
 def read_internet_rates(path=None) -> dict:
-    """Hand-entered HCP rates, checked by a second team member."""
+    """Hand-entered HCP rates (note p. 24-25 and 49-50), checked on load."""
     rates = pd.read_csv(path or config.INTERNET_RATES)
     required = {"dimension", "category", "scope", "rate_pct"}
     if not required <= set(rates.columns):
@@ -567,13 +657,26 @@ def read_internet_rates(path=None) -> dict:
     lookup = {}
     for dimension, group in rates.groupby("dimension"):
         lookup[dimension] = dict(zip(group["category"], group["rate_pct"]))
-    for key in ("age", "niveau_etudes", "milieu_sexe", "province"):
-        if key not in lookup:
-            raise ValueError(f"{config.INTERNET_RATES.name}: dimension {key!r} missing")
 
-    missing = set(config.PROVINCE_POP) - set(lookup["province"])
-    if missing:
-        raise ValueError(f"provincial rates missing for {sorted(missing)}")
+    for indicator, spec in _RATE_SPECS.items():
+        for key in ("age", "education", "milieu", "province"):
+            if spec[key] not in lookup:
+                raise ValueError(
+                    f"{config.INTERNET_RATES.name}: dimension {spec[key]!r} missing"
+                )
+        missing = set(config.PROVINCE_POP) - set(lookup[spec["province"]])
+        if missing:
+            raise ValueError(f"{spec['province']} rates missing for {sorted(missing)}")
+        weighted = sum(
+            config.PROVINCE_POP[province] * lookup[spec["province"]][province]
+            for province in config.PROVINCE_POP
+        ) / config.POP_TOTAL_TTA
+        if abs(weighted - spec["total"]) > 0.1:
+            raise ValueError(
+                f"{indicator}: provincial rates weight to {weighted:.2f}%, "
+                f"expected {spec['total']}%: re-read Figures 16-18"
+            )
+
     for category, expected in (
         ("ensemble_ensemble", config.INTERNET_REGION_PCT),
         ("ensemble_feminin", config.INTERNET_REGION_FEMALE_PCT),
@@ -584,45 +687,37 @@ def read_internet_rates(path=None) -> dict:
                 f"{config.INTERNET_RATES.name}: {category} is "
                 f"{lookup['milieu_sexe'][category]}, expected {expected}"
             )
-    weighted = sum(
-        config.PROVINCE_POP[province] * lookup["province"][province]
-        for province in config.PROVINCE_POP
-    ) / config.POP_TOTAL_TTA
-    if abs(weighted - config.INTERNET_REGION_PCT) > 0.1:
-        raise ValueError(
-            f"provincial rates weight to {weighted:.2f}%, expected "
-            f"{config.INTERNET_REGION_PCT}%: re-read Figure 18"
-        )
+
+    # the sex-specific tables drive the gender gap (point 7.1)
+    for dimension, count in (
+        ("age_sexe", 2 * len(AGE_GROUPS)),
+        ("niveau_etudes_sexe", 2 * len(EDU_GROUPS)),
+    ):
+        if dimension not in lookup or len(lookup[dimension]) != count:
+            raise ValueError(
+                f"{config.INTERNET_RATES.name}: {dimension} needs {count} categories"
+            )
     return lookup
 
 
-def _predictions(frame: pd.DataFrame, rates: dict) -> pd.DataFrame:
+def _compose(frame: pd.DataFrame, columns: list[str], rate_map: dict,
+             labels: list[str]) -> pd.Series:
+    """Population-weighted mean of a rate table applied to commune shares."""
+    total = frame[columns].sum(axis=1)
+    shares = frame[columns].div(total, axis=0)
+    return sum(shares[column] * rate_map[label] for column, label in zip(columns, labels))
+
+
+def _predictions(frame: pd.DataFrame, rates: dict, spec: dict,
+                 sex_specific: bool = False) -> pd.DataFrame:
     """One prediction per dimension: age, education and urban/rural x sex."""
-    age = rates["age"]
-    edu = rates["niveau_etudes"]
-    ms = rates["milieu_sexe"]
+    age = rates[spec["age"]]
+    edu = rates[spec["education"]]
+    ms = rates[spec["milieu"]]
 
-    age_total = frame[["age_5_14", "age_15_24", "age_25_34", "age_35_49", "age_50p"]].sum(axis=1)
-    shares = frame[["age_5_14", "age_15_24", "age_25_34", "age_35_49", "age_50p"]].div(
-        age_total, axis=0
-    )
-    p_age = sum(
-        shares[column] * age[band]
-        for column, band in zip(shares.columns, ["5-14", "15-24", "25-34", "35-49", "50+"])
-    )
-
-    edu_columns = ["edu_none", "edu_preschool", "edu_primary",
-                   "edu_secondary_1", "edu_secondary_2", "edu_higher"]
-    edu_total = frame[edu_columns].sum(axis=1)
-    edu_shares = frame[edu_columns].div(edu_total, axis=0)
-    p_edu = sum(
-        edu_shares[column] * edu[level]
-        for column, level in zip(
-            edu_columns,
-            ["aucun", "prescolaire", "primaire", "secondaire_collegial",
-             "secondaire_qualifiant", "superieur"],
-        )
-    )
+    out = pd.DataFrame(index=frame.index)
+    out["p_age"] = _compose(frame, AGE_GROUPS, age, AGE_RATE_LABELS)
+    out["p_edu"] = _compose(frame, EDU_GROUPS, edu, EDU_RATE_LABELS)
 
     sex_total = frame[["pct_male", "pct_female"]].sum(axis=1)
     share_m = frame["pct_male"] / sex_total
@@ -632,14 +727,23 @@ def _predictions(frame: pd.DataFrame, rates: dict) -> pd.DataFrame:
     def milieu(sex: str) -> pd.Series:
         return urban * ms[f"urbain_{sex}"] + (1 - urban) * ms[f"rural_{sex}"]
 
-    p_ms = share_m * milieu("masculin") + share_f * milieu("feminin")
-
-    out = pd.DataFrame(index=frame.index)
-    out["p_age"] = p_age
-    out["p_edu"] = p_edu
-    out["p_ms"] = p_ms
+    out["p_ms"] = share_m * milieu("masculin") + share_f * milieu("feminin")
     out["p_ms_f"] = milieu("feminin")
     out["p_ms_m"] = milieu("masculin")
+
+    if sex_specific:
+        # each sex gets its own age and education structure, so the gap comes
+        # from composition rather than from one urban/rural shift (point 7.1)
+        for sex, suffix in (("feminin", "f"), ("masculin", "m")):
+            out[f"p_age_{suffix}"] = _compose(
+                frame, [f"{c}_{suffix}" for c in AGE_GROUPS],
+                rates["age_sexe"], [f"{label}_{sex}" for label in AGE_RATE_LABELS],
+            )
+            out[f"p_edu_{suffix}"] = _compose(
+                frame, [f"{c}_{suffix}" for c in EDU_GROUPS],
+                rates["niveau_etudes_sexe"],
+                [f"{label}_{sex}" for label in EDU_RATE_LABELS],
+            )
     return out
 
 
@@ -664,43 +768,41 @@ def _calibration_offset(z: np.ndarray, target: float, weights: np.ndarray) -> fl
     return float(brentq(gap, low, high))
 
 
-def estimate_internet(frame: pd.DataFrame, rates: dict):
-    """Small-area estimate of internet use, calibrated on the eight provinces."""
-    pred = _predictions(frame, rates)
-    z_reg = float(_logit(config.INTERNET_REGION_PCT))
-    z_age, z_edu, z_ms = (_logit(pred[c]) for c in ("p_age", "p_edu", "p_ms"))
-    dimensions = [z_age, z_edu, z_ms]
-
-    observed = rates["province"]
-    target = np.array([observed[p] for p in frame["province"]])
-    weights = frame["pop_2024"].to_numpy(dtype="float64")
-    weight = _fit_weight(z_reg, dimensions, target, weights)
-
-    z_combined = z_reg + weight * sum(component - z_reg for component in dimensions)
-    fitted = _expit(z_combined)
-
-    calibrated = np.empty_like(fitted)
+def _calibrate(frame: pd.DataFrame, z: np.ndarray, observed: dict,
+               weights: np.ndarray) -> np.ndarray:
+    """Shift each province by one constant so its weighted mean matches the HCP."""
+    calibrated = np.empty_like(z)
     for province, index in frame.groupby("province").groups.items():
         mask = frame.index.get_indexer(index)
-        offset = _calibration_offset(
-            z_combined[mask], observed[province], weights[mask]
-        )
-        calibrated[mask] = _expit(z_combined[mask] + offset)
+        offset = _calibration_offset(z[mask], observed[province], weights[mask])
+        calibrated[mask] = _expit(z[mask] + offset)
+    return calibrated
 
-    # sex effect: urban/rural x sex rates, then one shift per commune so that the
-    # population-weighted mean of the two sexes equals the calibrated estimate
+
+def _split_by_sex(frame: pd.DataFrame, pred: pd.DataFrame, calibrated: np.ndarray,
+                  weight: float, z_reg: float):
+    """Female and male estimates, keeping every commune total exact.
+
+    The overlap correction ``weight`` is applied to each sex's own age and
+    education structure instead of to a single urban/rural shift, so a commune
+    where women are less educated gets a wider gap (point 7.1).
+    """
     z_f = z_reg + weight * (
-        (z_age - z_reg) + (z_edu - z_reg) + (_logit(pred["p_ms_f"]) - z_reg)
+        (_logit(pred["p_age_f"]) - z_reg)
+        + (_logit(pred["p_edu_f"]) - z_reg)
+        + (_logit(pred["p_ms_f"]) - z_reg)
     )
     z_m = z_reg + weight * (
-        (z_age - z_reg) + (z_edu - z_reg) + (_logit(pred["p_ms_m"]) - z_reg)
+        (_logit(pred["p_age_m"]) - z_reg)
+        + (_logit(pred["p_edu_m"]) - z_reg)
+        + (_logit(pred["p_ms_m"]) - z_reg)
     )
-    sex_total = (frame["pct_male"] + frame["pct_female"]).to_numpy(dtype="float64")
-    share_f = frame["pct_female"].to_numpy(dtype="float64") / sex_total
+    total = (frame["pct_male"] + frame["pct_female"]).to_numpy(dtype="float64")
+    share_f = frame["pct_female"].to_numpy(dtype="float64") / total
     share_m = 1 - share_f
 
-    female = np.empty_like(fitted)
-    male = np.empty_like(fitted)
+    female = np.empty_like(calibrated)
+    male = np.empty_like(calibrated)
     for i in range(len(frame)):
         target_i = calibrated[i] / 100.0
 
@@ -719,20 +821,57 @@ def estimate_internet(frame: pd.DataFrame, rates: dict):
         offset = brentq(gap, low, high)
         female[i] = _expit(z_f[i] + offset)
         male[i] = _expit(z_m[i] + offset)
+    return female, male
+
+
+def _estimate(frame: pd.DataFrame, rates: dict, indicator: str):
+    """Fit ``w``, calibrate on the provinces, split by sex for internet use."""
+    spec = _RATE_SPECS[indicator]
+    sex_specific = indicator == "internet"
+    pred = _predictions(frame, rates, spec, sex_specific=sex_specific)
+
+    z_reg = float(_logit(spec["total"]))
+    dimensions = [_logit(pred[c]) for c in ("p_age", "p_edu", "p_ms")]
+    observed = rates[spec["province"]]
+    target = np.array([observed[p] for p in frame["province"]])
+    weights = frame["pop_2024"].to_numpy(dtype="float64")
+    weight = _fit_weight(z_reg, dimensions, target, weights)
+
+    z_combined = z_reg + weight * sum(component - z_reg for component in dimensions)
+    fitted = _expit(z_combined)
+    calibrated = _calibrate(frame, z_combined, observed, weights)
 
     out = frame.copy()
-    out["internet_use_est_pct"] = np.round(calibrated, 2)
-    out["internet_use_f_est_pct"] = np.round(female, 2)
-    out["internet_use_m_est_pct"] = np.round(male, 2)
-    out["internet_gender_gap_est_pts"] = np.round(female - male, 2)
+    out[spec["output"]] = np.round(calibrated, 2)
+    if sex_specific:
+        female, male = _split_by_sex(frame, pred, calibrated, weight, z_reg)
+        out["internet_use_f_est_pct"] = np.round(female, 2)
+        out["internet_use_m_est_pct"] = np.round(male, 2)
+        out["internet_gender_gap_est_pts"] = np.round(female - male, 2)
 
-    diagnostics = _internet_diagnostics(frame, rates, z_reg, dimensions, fitted, calibrated)
+    diagnostics = _rate_diagnostics(
+        frame, observed, z_reg, dimensions, fitted, calibrated, spec["total"]
+    )
     return out, diagnostics
 
 
-def _internet_diagnostics(frame, rates, z_reg, dimensions, fitted, calibrated):
+def estimate_internet(frame: pd.DataFrame, rates: dict):
+    """Small-area estimate of internet use, calibrated on the eight provinces."""
+    return _estimate(frame, rates, "internet")
+
+
+def estimate_ict(frame: pd.DataFrame, rates: dict):
+    """Mobile-phone and computer ownership: same estimator, no index axis (B1)."""
+    frame, mobile = _estimate(frame, rates, "mobile")
+    frame, computer = _estimate(frame, rates, "ordinateur")
+    mobile.insert(0, "indicator", "mobile")
+    computer.insert(0, "indicator", "ordinateur")
+    diagnostics = pd.concat([mobile, computer], ignore_index=True)
+    return frame, diagnostics
+
+
+def _rate_diagnostics(frame, observed, z_reg, dimensions, fitted, calibrated, total):
     """Provincial fit and leave-one-province-out error, for the report."""
-    observed = rates["province"]
     weights = frame["pop_2024"].to_numpy(dtype="float64")
     target = np.array([observed[p] for p in frame["province"]])
 
@@ -774,7 +913,7 @@ def _internet_diagnostics(frame, rates, z_reg, dimensions, fitted, calibrated):
     diagnostics.loc[len(diagnostics)] = {
         "province": "MAE (leave-one-province-out)",
         "pop_2024": config.POP_TOTAL_TTA,
-        "observed_pct": config.INTERNET_REGION_PCT,
+        "observed_pct": total,
         "fitted_pct": np.nan,
         "calibrated_pct": np.nan,
         "n_communes": config.N_COMMUNES,
@@ -868,13 +1007,10 @@ def build_census(ref: pd.DataFrame, population: pd.DataFrame, households: pd.Dat
         frame["establishments"] / frame["pop_2024"] * 1000
     )
 
-    urban = ~_is_rural(frame)
-    frame["dist_paved_road_km"] = np.where(
-        urban, 0.0, frame["dist_paved_road_km"]
-    )
+    # the HCP does not publish distance-to-paved-road for urban communes: the
+    # source cell is empty and stays empty (no 0, no imputation) -- point 7.3
     frame["flag_dist_paved_road_km"] = np.where(
-        urban, "estimated", np.where(frame["dist_paved_road_km"].notna(),
-                                     "observed", "missing")
+        frame["dist_paved_road_km"].notna(), "observed", "missing"
     )
     return frame
 
@@ -894,7 +1030,7 @@ def _finalise(frame: pd.DataFrame) -> pd.DataFrame:
         "dist_paved_road_km", "n_douars", "pop_per_douar_mean",
         "dispersed_douar_pop_pct", "douar_pop_coverage_pct", "douar_match_rate_pct",
         "internet_use_est_pct", "internet_use_f_est_pct", "internet_use_m_est_pct",
-        "internet_gender_gap_est_pts",
+        "internet_gender_gap_est_pts", "mobile_own_est_pct", "computer_own_est_pct",
     ]
     out = frame[["code_commune", "name_fr"] + features].copy()
 
@@ -909,15 +1045,25 @@ def _finalise(frame: pd.DataFrame) -> pd.DataFrame:
 
     flags = {}
     for column in features:
-        if column.startswith("internet_"):
+        if column.startswith(("internet_", "mobile_", "computer_")):
             continue
         if column in out.columns:
             flags[f"flag_{column}"] = np.where(out[column].isna(), "missing", "observed")
     flags["flag_dist_paved_road_km"] = frame["flag_dist_paved_road_km"].to_numpy()
     flags["flag_internet_use"] = "estimated"
+    flags["flag_ict_own"] = "estimated"
+    # the douar features rest on a partial coverage in 20 communes: flag it so
+    # that downstream layers can down-weight them -- point 7.2
+    low_sample = out["douar_pop_coverage_pct"] < LOW_SAMPLE_COVERAGE
     for column in ("n_douars", "pop_per_douar_mean", "dispersed_douar_pop_pct",
-                   "douar_pop_coverage_pct", "douar_match_rate_pct"):
-        flags[f"flag_{column}"] = np.where(out[column].isna(), "missing", "observed")
+                   "douar_pop_coverage_pct"):
+        flags[f"flag_{column}"] = np.where(
+            out[column].isna(), "missing",
+            np.where(low_sample, "low_sample", "observed"),
+        )
+    flags["flag_douar_match_rate_pct"] = np.where(
+        out["douar_match_rate_pct"].isna(), "missing", "observed"
+    )
 
     result = pd.concat([out, pd.DataFrame(flags, index=out.index)], axis=1)
     return result.sort_values("code_commune").reset_index(drop=True)
@@ -951,9 +1097,11 @@ def main() -> None:
     frame = build_census(reference, population, households, cee, douar_features)
     rates = read_internet_rates()
     frame, diagnostics = estimate_internet(frame, rates)
+    frame, ict_diagnostics = estimate_ict(frame, rates)
     result = _finalise(frame)
     _save(result, set(reference["code_commune"]))
     diagnostics.to_csv(config.INTERNET_VALIDATION, index=False)
+    ict_diagnostics.to_csv(config.ICT_VALIDATION, index=False)
 
     print(f"rows            {len(result)}")
     print(f"population      {int(result['pop_2024'].sum()):,}")
@@ -964,9 +1112,16 @@ def main() -> None:
     print(f"internet        region {float(np.average(result['internet_use_est_pct'], weights=result['pop_2024'])):.2f}% "
           f"(observed {config.INTERNET_REGION_PCT}%)")
     print(f"MAE (LOO)       {diagnostics['loo_abs_error_pp'].iloc[-1]:.2f} pp")
+    print(f"mobile          region {float(np.average(result['mobile_own_est_pct'], weights=result['pop_2024'])):.2f}% "
+          f"(observed {config.MOBILE_REGION_PCT}%)")
+    print(f"computer        region {float(np.average(result['computer_own_est_pct'], weights=result['pop_2024'])):.2f}% "
+          f"(observed {config.COMPUTER_REGION_PCT}%)")
+    print(f"gender gap      {float(np.average(result['internet_gender_gap_est_pts'], weights=result['pop_2024'])):.2f} pts "
+          f"(observed {config.INTERNET_REGION_FEMALE_PCT - config.INTERNET_REGION_MALE_PCT:.1f})")
     print(f"wrote {config.CENSUS_OUT}")
     print(f"wrote {config.DOUARS_OUT}")
     print(f"wrote {config.INTERNET_VALIDATION}")
+    print(f"wrote {config.ICT_VALIDATION}")
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ flag_rural_smod_pop_pct,population,"observed or missing","text","computed","",""
 density_inhabited,population,"Census population divided by the area of the commune's populated 100 m cells","hab/km2","computed","","-","context"
 flag_density_inhabited,population,"observed or missing","text","computed","","",""
 households_2024,census,"Households, RGPH 2024",households,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
-hh_size,census,Mean household size,persons/household,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
+hh_size,census,"Mean household size (published by the HCP, not recomputed as households / population)",persons/household,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
 pop_15_29_pct,census,Share of the population aged 15-29 (target group of the digital centres),%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",pop_2024,,context
 illiteracy_10p_pct,census,Illiteracy rate of the population aged 10 and over,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",population aged 10+,+,B
 illiteracy_10p_f_pct,census,Female illiteracy rate of the population aged 10 and over,%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",female population aged 10+,+,B
@@ -62,11 +62,11 @@ rural_housing_pct,census,Share of sedentary households living in rural housing,%
 precarious_housing_pct,census,Share of sedentary households living in makeshift housing or shantytowns,%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
 wood_fuel_pct,census,"Share of sedentary households using wood as cooking fuel, a poverty proxy",%,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",sedentary households,+,C
 establishments_per_1000,census,Georeferenced economic establishments per 1000 inhabitants,per 1000,HCP CEE 2023/2024 (hcp.ma/file/242672),pop_2024,-,C
-dist_paved_road_km,census,"Mean distance from dwellings to the nearest paved road; 0 for urban communes (not applicable in the HCP table, flagged estimated)",km,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,+,D
+dist_paved_road_km,census,"Mean distance from dwellings to the nearest paved road. NaN for the 17 urban communes: the HCP does not publish this value for urban areas (not applicable, never set to 0). Rural indicator only: normalise on the 129 rural communes",km,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,+,D
 n_douars,census,Number of douars recorded by the HCP (rural communes only; missing for the 17 urban communes),count,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,,D
 pop_per_douar_mean,census,Mean population per douar (rural communes only),inhabitants,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,-,D
-dispersed_douar_pop_pct,census,Share of the commune population living in scattered or dispersed douars (rural communes only),%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,+,D
-douar_pop_coverage_pct,census,Quality column: douar population divided by census population (rural communes only),%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,,
+dispersed_douar_pop_pct,census,"Share of scattered or dispersed douars in the population of the commune's douars as listed by the HCP (rural communes only). Numerator and denominator share the same source and coverage; flag is low_sample when douar_pop_coverage_pct < 90",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",population of the commune's listed douars,+,D
+douar_pop_coverage_pct,census,"Quality column: population listed by the douars divided by the census population (rural communes only). Below 90 the douar features carry the low_sample flag",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,,
 douar_match_rate_pct,census,"Quality column: share of the commune's douars matched to an HCP code (129/129 rural communes, 100%; missing for urban communes)",%,Computed,,,
 internet_use_est_pct,census,"Estimated share of the population aged 5+ who used internet in the three months before the census; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",population aged 5+,-,
 internet_use_f_est_pct,census,"Estimated female internet use, population aged 5+; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",female population aged 5+,-,
@@ -120,3 +120,9 @@ track_share_pct,accessibility,"Share of road length tagged highway=track","%","O
 tt_admin_min_wmean_winter,accessibility,"tt_admin_min_wmean in the winter scenario: tracks at 5 km/h, unclassified roads above 800 m at 20 km/h, same own-commune seats. For the sensitivity analysis","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
 flag_tt_admin,accessibility,"How the commune seat was located: observed (administration mapped in OSM), estimated_place (OSM place named like the commune), estimated_cluster (largest settlement cluster)","category","computed","","",""
 flag_services,accessibility,"observed, or low_sample when the commune has no public point of interest in OSM","category","computed","","",""
+mobile_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal mobile phone. Context and dashboard only, never an index input (same circularity rule as the internet estimate)","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
+computer_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal computer. Context and dashboard only, never an index input. Least reliable of the three estimates: the regional base is 6.6% and the leave-one-province-out MAE is 23% of that level","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
+flag_ict_own,census,"Quality flag for mobile_own_est_pct and computer_own_est_pct: estimated","flag","Computed","","",""
+youth_unemployment_pct,census,"Not available at commune level: the HCP only publishes unemployment for the population aged 15+. Not computed","%","HCP RGPH 2024","","",""
+household_ict_equipment_pct,census,"Household ICT equipment is not published by commune. Replaced by the mobile_own_est_pct and computer_own_est_pct estimates","%","HCP RGPH 2024","","",""
+pop_growth_2014_24_pct,census,"Not computed: the 2014 census is excluded from the specification and the commune boundaries have changed since","%","","","",""

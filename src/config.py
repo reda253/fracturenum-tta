@@ -78,6 +78,8 @@ DOUARS_OUT = INTERIM / "douars_tta.csv"
 INTERNET_RATES = CROSSWALKS / "hcp_internet_rates.csv"
 DOUARS_XWALK = CROSSWALKS / "douars_communes.csv"
 INTERNET_VALIDATION = PROCESSED / "internet_validation.csv"
+ICT_VALIDATION = PROCESSED / "ict_validation.csv"
+DOUAR_OVERRIDES = CROSSWALKS / "douar_overrides.csv"
 
 # Provincial legal population, RGPH 2024 (sums to POP_TOTAL_TTA).
 PROVINCE_POP = {
@@ -95,6 +97,10 @@ PROVINCE_POP = {
 INTERNET_REGION_PCT = 54.6
 INTERNET_REGION_FEMALE_PCT = 52.0
 INTERNET_REGION_MALE_PCT = 57.1
+
+# Regional ICT-equipment reference rates, population aged 5+ (HCP note, p. 49-50).
+MOBILE_REGION_PCT = 70.2
+COMPUTER_REGION_PCT = 6.6
 
 # --- accessibility (OSM roads and services) ---------------------------------
 OSM_PBF_URL = "https://download.geofabrik.de/africa/morocco-latest.osm.pbf"
