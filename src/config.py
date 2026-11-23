@@ -63,6 +63,45 @@ SMOD_URL = (
     f"{_SMOD_STEM}.zip"
 )
 
+# --- census (M1) -----------------------------------------------------------
+CEE_XLSX_URL = "https://www.hcp.ma/file/242672/"
+DOUARS_XLSX_URL = "https://www.hcp.ma/region-tanger/attachment/2814273/"
+REGIONAL_NOTE_URL = "https://m.hcp.ma/file/244113"
+
+CENSUS_XLSX = RAW / "hcp" / "hcp_2024.xlsx"  # same file as HCP_XLSX, kept for clarity
+CEE_XLSX = RAW / "hcp" / "cee_2023_2024.xlsx"
+DOUARS_XLSX = RAW / "hcp" / "douars_tta.xlsx"
+REGIONAL_NOTE_PDF = RAW / "hcp" / "note_regionale_2024.pdf"
+
+CENSUS_OUT = PROCESSED / "census_communes.csv"
+DOUARS_OUT = INTERIM / "douars_tta.csv"
+INTERNET_RATES = CROSSWALKS / "hcp_internet_rates.csv"
+DOUARS_XWALK = CROSSWALKS / "douars_communes.csv"
+INTERNET_VALIDATION = PROCESSED / "internet_validation.csv"
+ICT_VALIDATION = PROCESSED / "ict_validation.csv"
+DOUAR_OVERRIDES = CROSSWALKS / "douar_overrides.csv"
+
+# Provincial legal population, RGPH 2024 (sums to POP_TOTAL_TTA).
+PROVINCE_POP = {
+    "Tanger-Assilah": 1_494_413,
+    "M'diq-Fnideq": 254_064,
+    "Tétouan": 611_928,
+    "Fahs-Anjra": 100_789,
+    "Larache": 510_211,
+    "Al Hoceima": 371_527,
+    "Chefchaouen": 412_713,
+    "Ouezzane": 274_577,
+}
+
+# Regional internet-use reference rate, population aged 5+ (HCP note, p. 25).
+INTERNET_REGION_PCT = 54.6
+INTERNET_REGION_FEMALE_PCT = 52.0
+INTERNET_REGION_MALE_PCT = 57.1
+
+# Regional ICT-equipment reference rates, population aged 5+ (HCP note, p. 49-50).
+MOBILE_REGION_PCT = 70.2
+COMPUTER_REGION_PCT = 6.6
+
 # --- accessibility (OSM roads and services) ---------------------------------
 OSM_PBF_URL = "https://download.geofabrik.de/africa/morocco-latest.osm.pbf"
 OSM_PBF = RAW / "osm" / "morocco-latest.osm.pbf"

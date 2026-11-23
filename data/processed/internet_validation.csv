@@ -1,0 +1,10 @@
+province,pop_2024,observed_pct,fitted_pct,calibrated_pct,n_communes,loo_predicted_pct,loo_abs_error_pp
+Al Hoceima,371527,42.4,48.4,42.4,36,48.26,5.86
+Chefchaouen,412713,39.6,45.37,39.6,28,45.83,6.23
+Fahs-Anjra,100789,50.4,44.14,50.4,7,43.85,6.55
+Larache,510211,44.7,50.73,44.7,19,50.37,5.67
+M'diq-Fnideq,254064,59.8,57.84,59.8,5,57.87,1.93
+Ouezzane,274577,32.7,47.42,32.7,17,48.02,15.32
+Tanger-Assilah,1494413,68.3,59.15,68.3,12,58.24,10.06
+Tétouan,611928,55.5,54.62,55.5,22,54.63,0.87
+MAE (leave-one-province-out),4030222,54.6,,,146,,6.56
