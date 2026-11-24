@@ -94,7 +94,11 @@ FEATURE_COLUMNS = [
     "fixed_dl_mbps_wmed", "fixed_presence_pop_pct", "mobile_measured_pop_pct",
     "mobile_tests_per_1000", "mobile_dl_trend_pct",
 ]
-FLAG_COLUMNS = ["flag_mobile_speed", "flag_fixed_speed"]
+FLAG_COLUMNS = [
+    "flag_mobile_speed",
+    "flag_fixed_speed",
+    "flag_mobile_dl_trend",
+]
 
 
 # --------------------------------------------------------------------------
@@ -165,7 +169,7 @@ def bbox_quadkey_prefixes(bbox, zoom=CLIP_ZOOM):
 
 
 def region_path(kind, year, quarter):
-    return INTERIM / f"ookla_region_{kind}_{year}_Q{quarter}.parquet"
+    return RAW / "ookla" / f"ookla_{kind}_{year}_Q{quarter}_tta.parquet"
 
 
 def ookla_url(kind, year, quarter):
@@ -221,16 +225,6 @@ def clip_ookla_file(source, destination, zoom=CLIP_ZOOM):
     return table.num_rows
 
 
-def _read_token():
-    token = os.environ.get("OPENCELLID_TOKEN")
-    env_file = Path(".env")
-    if not token and env_file.exists():
-        for line in env_file.read_text(encoding="utf-8-sig").splitlines():
-            if line.strip().startswith("OPENCELLID_TOKEN="):
-                token = line.split("=", 1)[1].strip().strip('"').strip("'")
-    return token
-
-
 def _opencellid_file():
     """Per-country file, or the worldwide base if that is what was downloaded."""
     for name in (f"{OCID_MCC}.csv.gz", "cell_towers.csv.gz", "cell_towers.csv"):
@@ -240,32 +234,9 @@ def _opencellid_file():
     return None
 
 
-def download_opencellid():
-    existing = _opencellid_file()
-    if existing is not None:
-        print(f"[opencellid] already there: {existing}")
-        return existing
-    destination = RAW / "opencellid" / f"{OCID_MCC}.csv.gz"
-    token = _read_token()
-    if not token:
-        print("[opencellid] OPENCELLID_TOKEN missing (.env): skipped. "
-              "Cells will be reported as missing.")
-        return None
-    url = ("https://opencellid.org/ocid/downloads?"
-           f"token={token}&type=mcc&file={OCID_MCC}.csv.gz")
-    _http_download(url, destination)
-    with open(destination, "rb") as handle:
-        magic = handle.read(2)
-    if magic != b"\x1f\x8b":  # not gzip: the server sent an error message
-        message = destination.read_text(errors="replace")[:200]
-        destination.unlink()
-        raise RuntimeError(f"OpenCellID did not return a gzip file: {message!r}")
-    return destination
-
-
 def download():
-    """Idempotent: download and clip every missing Ookla quarter, then OpenCellID."""
-    INTERIM.mkdir(parents=True, exist_ok=True)
+    """Idempotent: download and clip every missing Ookla quarter."""
+    (RAW / "ookla").mkdir(parents=True, exist_ok=True)
     for kind in KINDS:
         for year, quarter in QUARTERS:
             region = region_path(kind, year, quarter)
@@ -282,7 +253,6 @@ def download():
             print(f"[ookla] {kind} {year} Q{quarter}: {rows} rows kept")
             if downloaded_here:
                 raw.unlink()  # the global file is not needed any more
-    download_opencellid()
 
 
 # --------------------------------------------------------------------------
@@ -441,6 +411,29 @@ def mobile_trend(tiles, codes):
           & (early["dl_mbps_wmed"] > 0))
     trend = (late["dl_mbps_wmed"] - early["dl_mbps_wmed"]) / early["dl_mbps_wmed"] * 100.0
     return trend.where(ok)
+
+
+def mobile_trend_flag(tiles, codes):
+    """Quality flag for the mobile speed trend."""
+    early = summarise(pool_tiles(tiles, TREND_EARLY), codes)
+    late = summarise(pool_tiles(tiles, TREND_LATE), codes)
+
+    observed = (
+        (early["flag"] == "observed")
+        & (late["flag"] == "observed")
+        & (early["dl_mbps_wmed"] > 0)
+    )
+
+    missing = (
+        (early["flag"] == "missing")
+        & (late["flag"] == "missing")
+    )
+
+    flags = pd.Series("low_sample", index=early.index)
+    flags.loc[observed] = "observed"
+    flags.loc[missing] = "missing"
+
+    return flags
 
 
 def quarterly_table(tiles, kind, codes):
@@ -961,6 +954,7 @@ DICTIONARY_ROWS = [
     ("mobile_dl_trend_pct", "Change of the median mobile download speed, 2025 Q1-Q2 to 2026 Q2-Q3. NaN unless both periods have >= 30 tests and >= 10 devices. Context and dashboard only", "%", "Ookla Open Data", "early-period speed", "-", ""),
     ("flag_mobile_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", "", ""),
     ("flag_fixed_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", "", ""),
+    ("flag_mobile_dl_trend", "observed / low_sample (one or both periods fail thresholds) / missing (no data in both periods)", "category", "Ookla Open Data", "", "", ""),
 ]
 
 
@@ -1080,7 +1074,7 @@ def main():
             qa[f"{kind}_{col}"] = recent[col]
         quarterly.append(quarterly_table(tiles, kind, codes))
     features["mobile_dl_trend_pct"] = mobile_trend(tiles_by_kind["mobile"], codes)
-
+    features["flag_mobile_dl_trend"] = mobile_trend_flag(tiles_by_kind["mobile"], codes)
     features = features.reset_index(names="code_commune")[["code_commune"] + FEATURE_COLUMNS + FLAG_COLUMNS]
     validate_output(features, codes)
     features.to_csv(OUT_COMMUNES, index=False, encoding="utf-8")

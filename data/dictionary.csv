@@ -137,3 +137,4 @@ mobile_tests_per_1000,connectivity,Mobile tests per 1000 inhabitants over the la
 mobile_dl_trend_pct,connectivity,"Change of the median mobile download speed, 2025 Q1-Q2 to 2026 Q2-Q3. NaN unless both periods have >= 30 tests and >= 10 devices. Context and dashboard only",%,Ookla Open Data,early-period speed,-,
 flag_mobile_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,
 flag_fixed_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,
+flag_mobile_dl_trend,connectivity,observed / low_sample (one or both periods fail thresholds) / missing (no data in both periods),category,Ookla Open Data,,,
