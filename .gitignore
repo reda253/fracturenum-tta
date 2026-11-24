@@ -18,3 +18,10 @@ data/interim/dem_mosaic.vrt
 
 # OSM parse cache (rebuilt by src.accessibility)
 data/interim/osm_*_tta.parquet
+# Generated Ookla intermediate files and cache
+data/interim/ookla_*
+
+# Generated connectivity QA files
+data/interim/connectivity_qa.csv
+data/interim/connectivity_ookla_quarterly.csv
+

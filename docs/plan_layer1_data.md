@@ -268,39 +268,37 @@ This estimate is a **validation target**: it is **not an input of the index**.
    - **Pool the quarters** to fill in rural tiles. For each tile, average the last 4 quarters (2025 Q4 to 2026 Q3), weighting by number of tests: this is the "current" value. For the trend, compare 2025 Q1–Q2 with 2026 Q2–Q3.
    - **Assign tiles to communes** by tile centroid. Get the population of each tile by zonal sum on `pop_grid_tta.tif`.
    - **Minimum sample:** a commune needs at least 30 tests **and** at least 10 devices. Below that, set `flag = low_sample` and keep the value. A missing tile means *no measurement*, not *no coverage*: never set it to zero.
+      - Pool the available recent quarters before applying the commune-level thresholds.
+   - `observed`: at least 30 tests and 10 devices.
+   - `low_sample`: below either threshold; retain the calculated value but flag its reliability.
+   - `missing`: no measurement; keep the value as NaN.
+   - Calculate the trend only when both comparison periods satisfy the minimum sample thresholds.
 2. **OpenCellID.**
-   - Keep only cells inside the TTA polygons.
-   - Keep `radio` (GSM, UMTS, LTE, NR), `mcc`, `net` (operator), `lon`, `lat`, `range`, `samples`, `changeable` and `updated`.
-   - Drop cells with `samples` < 2, and cells not updated since 2018.
-   - **Cells to sites:** one mast carries several cells. Group cells within 150 m into one site. A site counts as 4G if any of its cells is LTE or NR.
-   - Look up the operator names for `net` and note the source.
-   - Positions in OpenCellID are estimated, so treat them as a measure of density, not as exact coverage.
+   - Conserver le téléchargement du fichier Maroc (MCC 604) et les fonctions de préparation pour une réutilisation future.
+   - Les données actuellement disponibles sont trop peu nombreuses dans la zone TTA pour produire des indicateurs communaux fiables.
+   - Ne pas intégrer les indicateurs OpenCellID dans `connectivity_communes.csv` ni dans le calcul actuel des indicateurs de connectivité.
+   - Les résultats OpenCellID ne doivent donc pas être interprétés comme une mesure de couverture mobile.
 
 ### Features (`data/processed/connectivity_communes.csv`)
 
-All are weighted by population unless the calculation says otherwise.
+Les indicateurs Ookla sont agrégés à l'échelle communale. Les vitesses sont calculées par médiane pondérée par la population.
 
 | Column | Calculation | Axis | Direction |
 |---|---|---|---|
-| `mobile_dl_mbps_wmed` | weighted median download speed, mobile | A Infrastructure | − |
-| `mobile_ul_mbps_wmed` | weighted median upload speed, mobile | A | − |
-| `mobile_lat_ms_wmed` | weighted median latency, mobile | A | + |
-| `fixed_dl_mbps_wmed` | weighted median download speed, fixed (NaN if no fixed tile) | A | − |
-| `fixed_presence_pop_pct` | % of population in tiles with at least 1 fixed test | A | − |
-| `mobile_measured_pop_pct` | % of population in tiles with at least 1 mobile test | A | − |
-| `mobile_tests_per_1000` | tests / pop × 1,000 (measures usage and data quality) | A | − |
-| `mobile_dl_trend_pct` | change in speed, early 2025 → mid 2026 | context / dashboard | − |
-| `sites_per_1000` | sites / pop × 1,000 | A | − |
-| `sites_4g_per_1000` | 4G/5G sites / pop × 1,000 | A | − |
-| `share_4g_sites_pct` | 4G/5G sites / all sites | A | − |
-| `dist_4g_wmean_km` | distance from each population cell to the nearest 4G site, weighted by population | A | + |
-| `pop_far_4g_pct` | % of population more than 5 km from a 4G site (also compute 3 and 10 km for the sensitivity analysis) | A | + |
-| `n_operators_4g` | number of operators with a 4G site in the commune | A | − |
-| `flag_mobile_speed`, `flag_fixed_speed` | `observed` / `low_sample` / `missing` | — | — |
+| `mobile_dl_mbps_wmed` | Médiane pondérée du débit descendant mobile | A Infrastructure | − |
+| `mobile_ul_mbps_wmed` | Médiane pondérée du débit montant mobile | A | − |
+| `mobile_lat_ms_wmed` | Médiane pondérée de la latence mobile | A | + |
+| `fixed_dl_mbps_wmed` | Médiane pondérée du débit descendant fixe | A | − |
+| `fixed_presence_pop_pct` | Part de la population située dans les tuiles avec au moins un test fixe | Contexte / qualité des mesures | — |
+| `mobile_measured_pop_pct` | Part de la population située dans les tuiles avec au moins un test mobile | Contexte / qualité des mesures | — |
+| `mobile_tests_per_1000` | Nombre de tests mobiles pour 1 000 habitants | A | − |
+| `mobile_dl_trend_pct` | Évolution du débit descendant mobile entre les périodes de comparaison | Contexte / dashboard | − |
+| `flag_mobile_speed` | Qualité de l'échantillon mobile : `observed`, `low_sample` ou `missing` | — | — |
+| `flag_fixed_speed` | Qualité de l'échantillon fixe : `observed`, `low_sample` ou `missing` | — | — |
 
-**Validation:** at province level, correlate `fixed_presence_pop_pct` and `mobile_dl_mbps_wmed` with the HCP provincial internet-use rate (8 points). Show the plot in the notebook.
+**Note méthodologique :** les indicateurs `fixed_presence_pop_pct` et `mobile_measured_pop_pct` décrivent l'empreinte géographique des mesures Ookla disponibles. La présence de tests ne constitue pas une preuve de couverture réseau, et l'absence de tests ne signifie pas nécessairement une absence de service. Ils doivent donc être interprétés comme des indicateurs de disponibilité des mesures, et non comme des mesures directes de couverture.
 
----
+**Validation :** comparer au niveau provincial `mobile_dl_mbps_wmean` et `fixed_presence_pop_pct` avec le taux d'utilisation d'Internet du HCP. Cette comparaison porte sur 8 provinces et constitue un contrôle exploratoire de cohérence.
 
 ## M4: Roads, services, travel times (`src/accessibility.py`)
 
@@ -379,7 +377,7 @@ All are weighted by population unless the calculation says otherwise.
 | Day | M1 | M2 | M3 | M4 |
 |---|---|---|---|---|
 | **Thu 19** | Kickoff (shared rules). Email HCP. Read the HCP xlsx into a clean 146-row table | Kickoff. `config.py` + `utils.py`. **`communes_ref.gpkg` v1 by evening** (6 manual matches done) | Kickoff. OpenCellID token. Download and clip Ookla | Kickoff. Read the pbf with pyrosm. Points of interest classified and deduplicated |
-| **Fri 20** | Census features + dictionary. Enter the PDF tables (M3 double-checks them) | **`pop_grid_tta.tif` calibrated by noon.** DEM, slope, TRI | Pool the quarters, assign tiles to communes, clean OpenCellID, group cells into sites | Road graph + speeds, tested on M'diq-Fnideq |
+| **Fri 20** | Census features + dictionary. Enter the PDF tables (M3 double-checks them) | **`pop_grid_tta.tif` calibrated by noon.** DEM, slope, TRI | Pool the Ookla quarters, assign tiles to communes, apply sample thresholds and verify the OpenCellID download for future reuse (no OpenCellID features in the current output) | Road graph + speeds, tested on M'diq-Fnideq |
 | **Sat 21** | Internet estimate + provincial validation. Douars → M2. Superset API | Terrain features, settlement clusters, douar matching (optional) | Connectivity features + flags + provincial validation | Dijkstra for the whole region, accessibility features, winter scenario |
 | **Sun 22** | Tests, PR merged. Help with QA | Tests, PR merged. **Start harmonisation** (`src/harmonize.py`) | Tests, PR merged. One QA map per feature for the review | Optimisation files (candidate sites, demand points, travel matrix). Tests, PR merged |
 | **Mon 23** | **Mid-term review:** "From 6 sources to 1 table", with maps, coverage figures and check results | | | |
