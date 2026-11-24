@@ -74,6 +74,18 @@ DOUARS_XLSX = RAW / "hcp" / "douars_tta.xlsx"
 REGIONAL_NOTE_PDF = RAW / "hcp" / "note_regionale_2024.pdf"
 
 CENSUS_OUT = PROCESSED / "census_communes.csv"
+
+# --- harmonize: the one table per commune read by the analysis stage --------
+COMMUNES_REF = PROCESSED / "communes_ref.gpkg"
+LAYER_TABLES = {
+    "population": PROCESSED / "population_communes.csv",
+    "census": PROCESSED / "census_communes.csv",
+    "accessibility": PROCESSED / "accessibility_communes.csv",
+    "connectivity": PROCESSED / "connectivity_communes.csv",
+}
+FEATURES_CSV = PROCESSED / "communes_features.csv"
+FEATURES_GPKG = PROCESSED / "communes_features.gpkg"
+DICTIONARY = DATA / "dictionary.csv"
 DOUARS_OUT = INTERIM / "douars_tta.csv"
 INTERNET_RATES = CROSSWALKS / "hcp_internet_rates.csv"
 DOUARS_XWALK = CROSSWALKS / "douars_communes.csv"

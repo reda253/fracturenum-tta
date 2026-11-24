@@ -60,8 +60,16 @@ def wmedian(values, weights) -> float:
     return float(v[np.searchsorted(cum, 0.5 * cum[-1])])
 
 
-def check_commune_table(df, *, n: int = config.N_COMMUNES, codes=None) -> dict:
-    """Return {check_name: detail}. An empty dict means every check passed."""
+def check_commune_table(
+    df, *, n: int = config.N_COMMUNES, codes=None, allowed_missing=()
+) -> dict:
+    """Return {check_name: detail}. An empty dict means every check passed.
+
+    ``allowed_missing`` lists the columns that may exceed 10% NaN for a
+    documented reason (rural-only indicators, no measurement at all).
+    Columns ending in ``_trend_pct`` are changes over time, not shares, so they
+    are not range-checked.
+    """
     errs = {}
 
     if len(df) != n:
@@ -85,7 +93,7 @@ def check_commune_table(df, *, n: int = config.N_COMMUNES, codes=None) -> dict:
             errs["pop_total"] = total
 
     for col in df.columns:
-        if col.startswith("flag_") or not col.endswith("_pct"):
+        if col.startswith("flag_") or not col.endswith("_pct") or col.endswith("_trend_pct"):
             continue
         if pd.api.types.is_numeric_dtype(df[col]):
             s = df[col].dropna()
@@ -93,20 +101,20 @@ def check_commune_table(df, *, n: int = config.N_COMMUNES, codes=None) -> dict:
                 errs[f"{col}_range"] = (float(s.min()), float(s.max()))
 
     nan_share = df.isna().mean()
-    heavy = nan_share[nan_share > 0.10]
+    heavy = nan_share[(nan_share > 0.10) & ~nan_share.index.isin(list(allowed_missing))]
     if len(heavy):
         errs["nan_over_10pct"] = heavy.round(3).to_dict()
 
     return errs
 
 
-def save_processed(df, name: str):
+def save_processed(df, name: str, allowed_missing=()):
     """Write data/processed/<name>.csv once the acceptance checks pass."""
     from geopandas import GeoDataFrame
 
     if isinstance(df, GeoDataFrame):
         raise ValueError("use .to_file() for geometries; save_processed is for tables")
-    errs = check_commune_table(df)
+    errs = check_commune_table(df, allowed_missing=allowed_missing)
     if errs:
         raise ValueError(f"{name}: acceptance checks failed -> {errs}")
     out = config.PROCESSED / f"{name}.csv"
