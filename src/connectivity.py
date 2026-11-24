@@ -1,1179 +1,1083 @@
+"""M3 - Connectivity layer (Ookla, OpenCellID, ANRT context).
 
-from pathlib import Path
-import sys
+Run with ``python -m src.connectivity``.
+
+* ``python -m src.connectivity --download``    download + clip the raw sources
+  (called by ``src/collect.py`` through ``download()``).
+* ``python -m src.connectivity``               build the commune table.
+* ``python -m src.connectivity --dictionary``  append our columns to
+  ``data/dictionary.csv`` (only the missing ones).
+
+Outputs
+-------
+* ``data/processed/connectivity_communes.csv``   one row per commune, rates and
+  flags only (no raw counts).
+* ``data/processed/connectivity_anrt_context.csv``  national / urban / rural
+  context, NOT attached to communes.
+* ``data/processed/connectivity_validation_province.csv``  provincial check.
+* ``data/interim/connectivity_qa.csv``           raw counts used for QA.
+* ``data/interim/connectivity_ookla_quarterly.csv``  per quarter, QA only.
+
+Interpretation rules
+--------------------
+* A missing value stays NaN and gets a flag. It is never written as 0.
+* Ookla gives *measured performance where people ran a test*, not network
+  coverage. ``*_measured_pop_pct`` is the share of the commune population
+  living in a tile that has at least one test.
+* OpenCellID gives *recorded cells* (crowd-sourced, estimated positions). No
+  record does not mean no coverage.
+* ANRT figures are national / urban / rural only. They are never copied to
+  communes.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import os
+import time
 import warnings
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import geopandas as gpd
-import rasterio
 
-from rasterio.features import rasterize
-from shapely import wkt
-from scipy.spatial import cKDTree
+from src.config import INTERIM, PROCESSED, RAW, TTA_BBOX
+from src.utils import wmedian
 
-
-# ============================================================
-# 1. CONFIGURATION
-# ============================================================
-
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from src.config import INTERIM, PROCESSED
-from src.utils import norm
-
+# --------------------------------------------------------------------------
+# Constants
+# --------------------------------------------------------------------------
+DATA = PROCESSED.parent
+CROSSWALKS = DATA / "crosswalks"
+DICTIONARY = DATA / "dictionary.csv"
 
 COMMUNES_FILE = PROCESSED / "communes_ref.gpkg"
-OPENCELLID_FILE = INTERIM / "opencellid_tta.parquet"
-POP_GRID_FILE = INTERIM / "pop_grid_tta.tif"
-ANRT_FILE = INTERIM / "anrt_indicators_2019_2024.csv"
+POP_GRID = INTERIM / "pop_grid_tta.tif"
 
-EXPECTED_COMMUNES = 146
-EXPECTED_OOKLA_FILES = 14
+OUT_COMMUNES = PROCESSED / "connectivity_communes.csv"
+OUT_ANRT = PROCESSED / "connectivity_anrt_context.csv"
+OUT_PROVINCE = PROCESSED / "connectivity_validation_province.csv"
+OUT_QA = INTERIM / "connectivity_qa.csv"
+OUT_QUARTERLY = INTERIM / "connectivity_ookla_quarterly.csv"
+ANRT_CROSSWALK = CROSSWALKS / "anrt_tic_2024.csv"
+HCP_RATES = CROSSWALKS / "hcp_internet_rates.csv"  # written by M1
 
-MIN_TESTS = 30
-MIN_DEVICES = 10
+CRS_WGS84 = "EPSG:4326"
+CRS_METRIC = "EPSG:32630"
 
-PERIODS = [
-    (2025, 1),
-    (2025, 2),
-    (2025, 3),
-    (2025, 4),
-    (2026, 1),
-    (2026, 2),
-    (2026, 3),
+KINDS = ("mobile", "fixed")
+QUARTERS = [(2025, 1), (2025, 2), (2025, 3), (2025, 4), (2026, 1), (2026, 2), (2026, 3)]
+RECENT = [(2025, 4), (2026, 1), (2026, 2), (2026, 3)]  # "current" value
+TREND_EARLY = [(2025, 1), (2025, 2)]
+TREND_LATE = [(2026, 2), (2026, 3)]
+
+MIN_TESTS = 30  # plan: at least 30 tests ...
+MIN_DEVICES = 10  # ... and at least 10 devices
+CLIP_ZOOM = 10  # quadkey prefix length used to clip the global files
+
+OCID_MCC = 604
+OCID_MIN_SAMPLES = 2  # Keep cells with at least two sample.
+OCID_MIN_UPDATED = 1514764800  # 2018-01-01 UTC
+OCID_FALLBACK = INTERIM / "opencellid_tta.parquet"  # Regional snapshot; not used by the current loader.
+SITE_RADIUS_M = 150.0
+FOUR_G = ("LTE", "NR")
+FAR_KM = (3, 5, 10)
+
+# Compute distance indicators only when the region has at least 100 4G sites.
+OCID_MIN_4G_SITES_FOR_DISTANCE = 100
+
+OCID_COLUMNS = ["radio", "mcc", "net", "area", "cell", "unit", "lon", "lat", "range",
+                "samples", "changeable", "created", "updated", "averageSignal"]
+
+FEATURE_COLUMNS = [
+    "mobile_dl_mbps_wmed", "mobile_ul_mbps_wmed", "mobile_lat_ms_wmed",
+    "fixed_dl_mbps_wmed", "fixed_presence_pop_pct", "mobile_measured_pop_pct",
+    "mobile_tests_per_1000", "mobile_dl_trend_pct",
 ]
-
-RECENT_PERIODS = [
-    (2025, 4),
-    (2026, 1),
-    (2026, 2),
-    (2026, 3),
-]
-
-METRICS = {
-    "download_mbps_wmed": "download_mbps",
-    "upload_mbps_wmed": "upload_mbps",
-    "latency_ms_wmed": "latency_ms",
-}
+FLAG_COLUMNS = ["flag_mobile_speed", "flag_fixed_speed"]
 
 
-# Correspondances vérifiées géographiquement
-
-ALIASES = {
-    # Correspondances validées géographiquement
-    "aouamra": "Laouamra",
-    "azzinate": "Sebt Azzinate",
-    "ainlahcen": "Ain Lahsan",
-    "bniahmedcharqia": "Bni Ahmed Cherqia",
-    "bnikarrich": "Dar Bni Karrich",
-    "boujediane": "Boujedyane",
-    "khemissahel": "Sahel",
-    "ouazzane": "Ouezzane",
-    "rissananord": "Rissana Chamalia",
-    "stehat": "Steha",
-    "tatoufet": "Tatoft",
-    "younane": "Iounane",
-    "zarkat": "Zarkt",
-
-    # Deuxième série validée géographiquement
-    "benibechir": "Bni Bchir",
-    "benifaghloum": "Bni Faghloum",
-    "benimansour": "Bni Mansour",
-    "chakran": "Chakrane",
-    "kalaatbooqorra": "Kalaat Bouqorra",
-    "mancoura": "Mansoura",
-    "moqrisset": "Moqrissat",
-    "ounnana": "Ouannana",
-    "rissanasud": "Rissana Janoubia",
-    "soukkolla": "Souk L'qolla",
-    "zouaiatsidiabdelkader": "Zaouiat Sidi Abdelkader",
-}
+# --------------------------------------------------------------------------
+# Small helpers
+# --------------------------------------------------------------------------
+def bbox_lonlat():
+    """TTA bounding box as (lon_min, lat_min, lon_max, lat_max), sanity-checked."""
+    a, b, c, d = (float(v) for v in TTA_BBOX)
+    lon_min, lon_max = sorted((a, c))
+    lat_min, lat_max = sorted((b, d))
+    if not (-10 < lon_min < lon_max < -2 and 33 < lat_min < lat_max < 37):
+        raise ValueError(f"TTA_BBOX={TTA_BBOX} is not (lon_min, lat_min, lon_max, lat_max)")
+    return lon_min, lat_min, lon_max, lat_max
 
 
-# ============================================================
-# 2. OUTILS
-# ============================================================
+def _wmed(values, weights):
+    """Population-weighted median, NaN when nothing can be weighted."""
+    v = np.asarray(values, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    ok = np.isfinite(v) & np.isfinite(w) & (w > 0)
+    if not ok.any():
+        return float("nan")
+    return float(wmedian(v[ok], w[ok]))
 
-def canonical_commune(value, name_mapping):
-    """Associe un nom Ookla à un nom officiel."""
 
-    key = norm(value)
+def _wmean(values, weights):
+    v = np.asarray(values, dtype=float)
+    w = np.asarray(weights, dtype=float)
+    ok = np.isfinite(v) & np.isfinite(w) & (w > 0)
+    if not ok.any():
+        return float("nan")
+    return float(np.average(v[ok], weights=w[ok]))
 
-    if key in name_mapping:
-        return name_mapping[key]
 
-    if key in ALIASES:
-        return ALIASES[key]
+def quality_flag(tests, devices, value):
+    """observed / low_sample / missing (names from the shared rules, section 0.3)."""
+    tests = np.asarray(tests, dtype=float)
+    devices = np.asarray(devices, dtype=float)
+    value = np.asarray(value, dtype=float)
+    out = np.where((tests < MIN_TESTS) | (devices < MIN_DEVICES), "low_sample", "observed")
+    return np.where((tests <= 0) | np.isnan(value), "missing", out)
 
+
+# --------------------------------------------------------------------------
+# Download and clip (Ookla, OpenCellID)
+# --------------------------------------------------------------------------
+def lonlat_to_tile(lon, lat, zoom):
+    n = 2 ** zoom
+    x = int((lon + 180.0) / 360.0 * n)
+    y = int((1.0 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2.0 * n)
+    return min(max(x, 0), n - 1), min(max(y, 0), n - 1)
+
+
+def tile_to_quadkey(x, y, zoom):
+    digits = []
+    for i in range(zoom, 0, -1):
+        mask = 1 << (i - 1)
+        digits.append(str((1 if x & mask else 0) + (2 if y & mask else 0)))
+    return "".join(digits)
+
+
+def bbox_quadkey_prefixes(bbox, zoom=CLIP_ZOOM):
+    lon_min, lat_min, lon_max, lat_max = bbox
+    x0, y0 = lonlat_to_tile(lon_min, lat_max, zoom)  # north-west corner
+    x1, y1 = lonlat_to_tile(lon_max, lat_min, zoom)  # south-east corner
+    return sorted({tile_to_quadkey(x, y, zoom)
+                   for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)})
+
+
+def region_path(kind, year, quarter):
+    return INTERIM / f"ookla_region_{kind}_{year}_Q{quarter}.parquet"
+
+
+def ookla_url(kind, year, quarter):
+    month = {1: 1, 2: 4, 3: 7, 4: 10}[quarter]
+    return ("https://ookla-open-data.s3.amazonaws.com/parquet/performance/"
+            f"type={kind}/year={year}/quarter={quarter}/"
+            f"{year}-{month:02d}-01_performance_{kind}_tiles.parquet")
+
+
+def _http_download(url, destination, retries=3):
+    import requests
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    tmp = destination.with_suffix(destination.suffix + ".part")
+    for attempt in range(1, retries + 1):
+        try:
+            with requests.get(url, stream=True, timeout=60) as response:
+                response.raise_for_status()
+                with open(tmp, "wb") as handle:
+                    for chunk in response.iter_content(chunk_size=1 << 20):
+                        handle.write(chunk)
+            tmp.replace(destination)
+            return
+        except Exception:
+            if attempt == retries:
+                raise
+            time.sleep(5 * attempt)
+
+
+def clip_ookla_file(source, destination, zoom=CLIP_ZOOM):
+    """Keep only the rows whose quadkey starts with a prefix covering the TTA bbox.
+
+    Row group by row group, so a 380 MB global file never sits fully in memory.
+    """
+    import pyarrow as pa
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+
+    prefixes = pa.array(bbox_quadkey_prefixes(bbox_lonlat(), zoom))
+    parquet = pq.ParquetFile(source)
+    parts = []
+    for i in range(parquet.num_row_groups):
+        keys = parquet.read_row_group(i, columns=["quadkey"]).column("quadkey")
+        mask = pc.is_in(pc.utf8_slice_codeunits(keys, 0, zoom), value_set=prefixes)
+        if not pc.any(mask).as_py():
+            continue
+        table = parquet.read_row_group(i)
+        parts.append(table.filter(mask))
+    table = pa.concat_tables(parts) if parts else parquet.schema_arrow.empty_table()
+    tmp = destination.with_suffix(".tmp")
+    pq.write_table(table, tmp)
+    tmp.replace(destination)
+    return table.num_rows
+
+
+def _read_token():
+    token = os.environ.get("OPENCELLID_TOKEN")
+    env_file = Path(".env")
+    if not token and env_file.exists():
+        for line in env_file.read_text(encoding="utf-8-sig").splitlines():
+            if line.strip().startswith("OPENCELLID_TOKEN="):
+                token = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return token
+
+
+def _opencellid_file():
+    """Per-country file, or the worldwide base if that is what was downloaded."""
+    for name in (f"{OCID_MCC}.csv.gz", "cell_towers.csv.gz", "cell_towers.csv"):
+        path = RAW / "opencellid" / name
+        if path.exists():
+            return path
     return None
 
 
-def weighted_mean(values, weights):
-    """Calcule une moyenne arithmétique pondérée."""
-
-    values = pd.to_numeric(values, errors="coerce")
-    weights = pd.to_numeric(weights, errors="coerce")
-
-    valid = (
-        values.notna()
-        & weights.notna()
-        & (weights > 0)
-    )
-
-    if not valid.any():
-        return np.nan
-
-    return np.average(
-        values[valid],
-        weights=weights[valid]
-    )
-
-
-def read_tile_polygon(value):
-    """Convertit le WKT d'une tuile en géométrie."""
-
-    if not isinstance(value, str):
+def download_opencellid():
+    existing = _opencellid_file()
+    if existing is not None:
+        print(f"[opencellid] already there: {existing}")
+        return existing
+    destination = RAW / "opencellid" / f"{OCID_MCC}.csv.gz"
+    token = _read_token()
+    if not token:
+        print("[opencellid] OPENCELLID_TOKEN missing (.env): skipped. "
+              "Cells will be reported as missing.")
         return None
+    url = ("https://opencellid.org/ocid/downloads?"
+           f"token={token}&type=mcc&file={OCID_MCC}.csv.gz")
+    _http_download(url, destination)
+    with open(destination, "rb") as handle:
+        magic = handle.read(2)
+    if magic != b"\x1f\x8b":  # not gzip: the server sent an error message
+        message = destination.read_text(errors="replace")[:200]
+        destination.unlink()
+        raise RuntimeError(f"OpenCellID did not return a gzip file: {message!r}")
+    return destination
 
-    try:
-        geom = wkt.loads(value)
 
-        if geom.is_empty or not geom.is_valid:
-            return None
+def download():
+    """Idempotent: download and clip every missing Ookla quarter, then OpenCellID."""
+    INTERIM.mkdir(parents=True, exist_ok=True)
+    for kind in KINDS:
+        for year, quarter in QUARTERS:
+            region = region_path(kind, year, quarter)
+            if region.exists():
+                print(f"[ookla] {kind} {year} Q{quarter}: already clipped")
+                continue
+            month = {1: 1, 2: 4, 3: 7, 4: 10}[quarter]
+            raw = RAW / "ookla" / f"{year}-{month:02d}-01_{kind}.parquet"
+            downloaded_here = not raw.exists()
+            if downloaded_here:
+                print(f"[ookla] {kind} {year} Q{quarter}: downloading")
+                _http_download(ookla_url(kind, year, quarter), raw)
+            rows = clip_ookla_file(raw, region)
+            print(f"[ookla] {kind} {year} Q{quarter}: {rows} rows kept")
+            if downloaded_here:
+                raw.unlink()  # the global file is not needed any more
+    download_opencellid()
 
-        return geom
 
-    except Exception:
+# --------------------------------------------------------------------------
+# Ookla: tiles -> communes -> pooled statistics
+# --------------------------------------------------------------------------
+def read_region(kind, year, quarter):
+    path = region_path(kind, year, quarter)
+    if not path.exists():
         return None
+    df = pd.read_parquet(path)
+    df.columns = [str(c) for c in df.columns]
+    if "tile" not in df.columns and "geometry" in df.columns:
+        from shapely import wkb
 
-
-# ============================================================
-# 3. REFERENTIEL OFFICIEL DES COMMUNES
-# ============================================================
-
-def load_commune_reference():
-
-    print("Chargement du référentiel officiel...")
-
-    if not COMMUNES_FILE.exists():
-        raise FileNotFoundError(COMMUNES_FILE)
-
-    communes = gpd.read_file(COMMUNES_FILE)
-
-    required = [
-        "code_commune",
-        "name_fr",
-        "geometry",
-    ]
-
-    missing = [
-        col for col in required
-        if col not in communes.columns
-    ]
-
+        df["tile"] = [wkb.loads(g).wkt if g is not None else None for g in df["geometry"]]
+    need = ["quadkey", "tile", "avg_d_kbps", "avg_u_kbps", "avg_lat_ms", "tests", "devices"]
+    missing = [c for c in need if c not in df.columns]
     if missing:
-        raise ValueError(
-            f"Colonnes absentes du référentiel : {missing}"
+        raise ValueError(f"{path.name}: missing columns {missing}; has {list(df.columns)}")
+    out = pd.DataFrame({
+        "quadkey": df["quadkey"].astype(str),
+        "tile_wkt": df["tile"],
+        "dl_mbps": df["avg_d_kbps"].astype(float) / 1000.0,
+        "ul_mbps": df["avg_u_kbps"].astype(float) / 1000.0,
+        "lat_ms": df["avg_lat_ms"].astype(float),
+        "tests": df["tests"].astype(float),
+        "devices": df["devices"].astype(float),
+    })
+    out["year"] = year
+    out["quarter"] = quarter
+    out["kind"] = kind
+    return out
+
+
+def _signature():
+    parts = []
+    for path in (COMMUNES_FILE, POP_GRID):
+        stat = path.stat()
+        parts.append(f"{path.name}:{stat.st_size}:{stat.st_mtime_ns}")
+    return "|".join(parts)
+
+
+def _tile_population(tiles_wgs84, grid_path):
+    """Population of each tile = zonal sum on the calibrated population grid."""
+    import rasterio
+    from rasterstats import zonal_stats
+
+    with rasterio.open(grid_path) as src:
+        crs = src.crs
+    geoms = list(tiles_wgs84.to_crs(crs).geometry)
+    stats = zonal_stats(geoms, str(grid_path), stats=["sum"], all_touched=False)
+    return np.array([s["sum"] if s["sum"] is not None else 0.0 for s in stats], dtype=float)
+
+
+def build_tile_reference(communes, frames):
+    """quadkey -> code_commune (spatial join on the tile centroid) + tile population.
+
+    The result is cached; the cache is dropped when communes_ref.gpkg or the
+    population grid change.
+    """
+    import geopandas as gpd
+
+    cache = INTERIM / "ookla_tile_ref.parquet"
+    sig_file = INTERIM / "ookla_tile_ref.sig"
+    signature = _signature()
+    known = pd.DataFrame(columns=["quadkey", "code_commune", "pop_tile"])
+    if cache.exists() and sig_file.exists() and sig_file.read_text() == signature:
+        known = pd.read_parquet(cache)
+
+    uniq = (pd.concat([f[["quadkey", "tile_wkt"]] for f in frames], ignore_index=True)
+            .drop_duplicates("quadkey"))
+    todo = uniq[~uniq["quadkey"].isin(known["quadkey"])]
+    if len(todo):
+        print(f"[ookla] locating {len(todo)} new tiles (spatial join + population)")
+        tiles = gpd.GeoDataFrame(
+            todo[["quadkey"]].reset_index(drop=True),
+            geometry=gpd.GeoSeries.from_wkt(todo["tile_wkt"].tolist(), crs=CRS_WGS84),
+            crs=CRS_WGS84,
         )
-
-    communes["code_commune"] = (
-        communes["code_commune"]
-        .astype(str)
-        .str.strip()
-    )
-
-    communes["commune"] = (
-        communes["name_fr"]
-        .fillna("")
-        .astype(str)
-        .str.strip()
-    )
-
-    if communes["code_commune"].isna().any():
-        raise ValueError("Codes communaux manquants.")
-
-    if communes["code_commune"].duplicated().any():
-        raise ValueError("Codes communaux dupliqués.")
-
-    if len(communes) != EXPECTED_COMMUNES:
-        raise ValueError(
-            f"{EXPECTED_COMMUNES} communes attendues, "
-            f"{len(communes)} trouvées."
-        )
-
-    if communes.geometry.isna().any():
-        raise ValueError("Géométries communales manquantes.")
-
-    name_mapping = {}
-
-    for name in communes["commune"]:
-
-        key = norm(name)
-
-        if key in name_mapping:
-            if name_mapping[key] != name:
-                raise ValueError(
-                    f"Collision de noms normalisés : {key}"
-                )
-
-        name_mapping[key] = name
-
-    print(f"Communes chargées : {len(communes)}")
-    print("Codes communaux uniques :", communes["code_commune"].nunique())
-
-    return communes, name_mapping
+        centroids = tiles.to_crs(CRS_METRIC).geometry.centroid
+        points = gpd.GeoDataFrame(tiles[["quadkey"]], geometry=centroids,
+                                  crs=CRS_METRIC).to_crs(communes.crs)
+        joined = gpd.sjoin(points, communes[["code_commune", "geometry"]],
+                           how="inner", predicate="within")
+        joined = joined.drop_duplicates("quadkey")[["quadkey", "code_commune"]]
+        new = tiles[["quadkey"]].merge(joined, on="quadkey", how="left")
+        new["pop_tile"] = 0.0
+        inside = new["code_commune"].notna().to_numpy()
+        if inside.any():
+            new.loc[inside, "pop_tile"] = _tile_population(tiles[inside], POP_GRID)
+        known = pd.concat([known, new], ignore_index=True)
+        known.to_parquet(cache, index=False)
+        sig_file.write_text(signature)
+    return known.dropna(subset=["code_commune"])
 
 
-# ============================================================
-# 4. CHARGEMENT DES STATISTIQUES OOKLA
-# ============================================================
+def pool_tiles(tiles, periods):
+    """One row per (commune, tile) over the given quarters.
 
-def load_ookla_files(name_mapping):
+    Speeds are averaged over quarters with the number of tests as weight, so a
+    tile measured in several quarters is not counted several times.
+    """
+    codes = {y * 10 + q for y, q in periods}
+    sub = tiles[(tiles["year"] * 10 + tiles["quarter"]).isin(codes) & (tiles["tests"] > 0)].copy()
+    if sub.empty:
+        return pd.DataFrame(columns=["code_commune", "quadkey", "tests", "devices",
+                                     "dl_mbps", "ul_mbps", "lat_ms", "pop_tile"])
+    for col in ("dl_mbps", "ul_mbps", "lat_ms"):
+        sub[col] = sub[col] * sub["tests"]
+    pooled = sub.groupby(["code_commune", "quadkey"], as_index=False).agg(
+        tests=("tests", "sum"), devices=("devices", "sum"),
+        dl_mbps=("dl_mbps", "sum"), ul_mbps=("ul_mbps", "sum"), lat_ms=("lat_ms", "sum"),
+        pop_tile=("pop_tile", "first"))
+    for col in ("dl_mbps", "ul_mbps", "lat_ms"):
+        pooled[col] = pooled[col] / pooled["tests"]
+    return pooled
 
-    print("\nChargement des statistiques Ookla...")
 
-    files = sorted(INTERIM.glob("ookla_stats_*.csv"))
+def summarise(pooled, codes):
+    """Per commune: population-weighted median speeds, sample sizes and flag.
 
-    if len(files) != EXPECTED_OOKLA_FILES:
-        raise ValueError(
-            f"{EXPECTED_OOKLA_FILES} fichiers attendus, "
-            f"{len(files)} trouvés."
-        )
+    ``pop_tile`` is the weight, so a tile nobody lives in does not move the
+    median. Communes without any tile stay NaN with flag ``missing``.
+    """
+    cols = ["dl_mbps_wmed", "ul_mbps_wmed", "lat_ms_wmed"]
+    rows = []
+    for code, grp in pooled.groupby("code_commune"):
+        weights = grp["pop_tile"].to_numpy(dtype=float)
+        rows.append({
+            "code_commune": code,
+            "dl_mbps_wmed": _wmed(grp["dl_mbps"], weights),
+            "ul_mbps_wmed": _wmed(grp["ul_mbps"], weights),
+            "lat_ms_wmed": _wmed(grp["lat_ms"], weights),
+            "tests": grp["tests"].sum(),
+            "devices": grp["devices"].sum(),  # upper bound: summed over tiles and quarters
+            "n_tiles": len(grp),
+            "pop_measured": grp["pop_tile"].sum(),
+        })
+    table = pd.DataFrame(rows, columns=["code_commune"] + cols +
+                         ["tests", "devices", "n_tiles", "pop_measured"])
+    table = table.set_index("code_commune").reindex(codes)
+    for col in ("tests", "devices", "n_tiles", "pop_measured"):
+        table[col] = table[col].fillna(0.0)  # counts of observations: 0 is true here
+    table["flag"] = quality_flag(table["tests"], table["devices"], table["dl_mbps_wmed"])
+    return table
 
-    required = [
-        "commune",
-        "download_mbps_wmed",
-        "upload_mbps_wmed",
-        "latency_ms_wmed",
-        "n_tiles",
-        "total_tests",
-        "total_devices_proxy",
-        "sufficient_sample",
-        "quality_status",
-        "type",
-        "year",
-        "quarter",
+
+def mobile_trend(tiles, codes):
+    """Change in median mobile download speed, early 2025 -> mid 2026 (percent).
+
+    Only computed when BOTH periods pass the sample thresholds; NaN otherwise.
+    """
+    early = summarise(pool_tiles(tiles, TREND_EARLY), codes)
+    late = summarise(pool_tiles(tiles, TREND_LATE), codes)
+    ok = ((early["flag"] == "observed") & (late["flag"] == "observed")
+          & (early["dl_mbps_wmed"] > 0))
+    trend = (late["dl_mbps_wmed"] - early["dl_mbps_wmed"]) / early["dl_mbps_wmed"] * 100.0
+    return trend.where(ok)
+
+
+def quarterly_table(tiles, kind, codes):
+    frames = []
+    for year, quarter in QUARTERS:
+        table = summarise(pool_tiles(tiles, [(year, quarter)]), codes).reset_index()
+        table.insert(1, "kind", kind)
+        table.insert(2, "year", year)
+        table.insert(3, "quarter", quarter)
+        frames.append(table)
+    return pd.concat(frames, ignore_index=True)
+
+
+# --------------------------------------------------------------------------
+# OpenCellID: cells -> sites -> densities and distance to the nearest 4G site
+# --------------------------------------------------------------------------
+
+def clean_opencellid(df):
+    """Quality filters shared by the raw csv and the tracked GeoParquet.
+
+    Keeps MCC 604, drops rows without coordinates, applies the sample and
+    freshness thresholds, then removes duplicated cells.
+    """
+    df = df.copy()
+    df["radio"] = df["radio"].astype("string").str.strip().str.upper()
+
+    if pd.api.types.is_datetime64_any_dtype(df["updated"]):
+        epoch = pd.Timestamp(0, tz=df["updated"].dt.tz)
+        df["updated"] = (df["updated"] - epoch) // pd.Timedelta(seconds=1)
+
+    for col in ("mcc", "net", "area", "cell", "unit", "lon", "lat", "samples", "updated"):
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    n_start = len(df)
+    df = df[df["mcc"] == OCID_MCC]
+    n_mcc = len(df)
+    df = df.dropna(subset=["lon", "lat"])
+    df = df[
+        (df["samples"] >= OCID_MIN_SAMPLES)
+        & (df["updated"] >= OCID_MIN_UPDATED)
     ]
+    df = df.drop_duplicates(["mcc", "net", "area", "cell", "unit"])
 
-    all_data = []
-    unknown_names = set()
+    print(
+        f"[opencellid] {n_start} rows, "
+        f"{n_mcc} with MCC {OCID_MCC}, {len(df)} kept"
+    )
+    return df.reset_index(drop=True)
 
-    for file in files:
 
-        df = pd.read_csv(
-            file,
-            encoding="utf-8-sig"
+
+
+def read_opencellid(path):
+    """Read OpenCellID CSV/CSV.GZ files, with or without a header."""
+    chunks = []
+
+    # Detect whether the first row contains column names.
+    first_columns = (
+        pd.read_csv(path, nrows=0).columns.astype(str).str.strip().tolist()
+    )
+    has_header = set(OCID_COLUMNS).issubset(set(first_columns))
+
+    if has_header:
+        print("[opencellid] CSV header detected")
+        reader = pd.read_csv(path, chunksize=500_000)
+    else:
+        print("[opencellid] headerless CSV detected")
+        reader = pd.read_csv(
+            path,
+            header=None,
+            names=OCID_COLUMNS,
+            chunksize=500_000,
         )
 
-        missing = [
-            col for col in required
-            if col not in df.columns
-        ]
+    for chunk in reader:
+        chunk.columns = chunk.columns.astype(str).str.strip()
 
+        missing = set(OCID_COLUMNS) - set(chunk.columns)
         if missing:
             raise ValueError(
-                f"Colonnes absentes dans {file.name} : {missing}"
+                f"OpenCellID: missing columns {sorted(missing)}"
             )
 
-        df["commune_original"] = df["commune"]
+        chunk["mcc"] = pd.to_numeric(chunk["mcc"], errors="coerce")
+        chunk = chunk[chunk["mcc"] == OCID_MCC]
 
-        df["commune"] = df["commune"].apply(
-            lambda x: canonical_commune(x, name_mapping)
-        )
+        if not chunk.empty:
+            chunks.append(chunk[OCID_COLUMNS])
 
-        unknown = df.loc[
-            df["commune"].isna(),
-            "commune_original"
-        ].dropna().unique()
+    if not chunks:
+        return clean_opencellid(pd.DataFrame(columns=OCID_COLUMNS))
 
-        unknown_names.update(unknown)
+    return clean_opencellid(pd.concat(chunks, ignore_index=True))
 
-        if unknown_names:
-            continue
 
-        numeric_columns = [
-            "download_mbps_wmed",
-            "upload_mbps_wmed",
-            "latency_ms_wmed",
-            "n_tiles",
-            "total_tests",
-            "total_devices_proxy",
-            "year",
-            "quarter",
-        ]
 
-        for col in numeric_columns:
-            df[col] = pd.to_numeric(
-                df[col],
-                errors="coerce"
-            )
-
-        df["sufficient_sample"] = (
-            df["sufficient_sample"]
-            .astype(str)
-            .str.strip()
-            .str.lower()
-            .isin(["true", "1", "yes"])
-        )
-
-        df["type"] = (
-            df["type"]
-            .astype(str)
-            .str.strip()
-            .str.lower()
-        )
-
-        df["quality_status"] = (
-            df["quality_status"]
-            .fillna("unknown")
-            .astype(str)
-        )
-
-        if df.duplicated(
-            ["commune", "type", "year", "quarter"]
-        ).any():
-
-            raise ValueError(
-                f"Doublons dans {file.name}"
-            )
-
-        all_data.append(df[required])
-
-    if unknown_names:
-        raise ValueError(
-            "Nouvelles communes Ookla non reconnues :\n"
-            + "\n".join(sorted(map(str, unknown_names)))
-        )
-
-    data = pd.concat(
-        all_data,
-        ignore_index=True
-    )
-
-    combinations = data[
-        ["type", "year", "quarter"]
-    ].drop_duplicates()
-
-    if len(combinations) != EXPECTED_OOKLA_FILES:
-        raise ValueError(
-            "Les 14 combinaisons type/année/trimestre "
-            "ne sont pas présentes."
-        )
-
-    print("Fichiers Ookla chargés :", len(files))
-    print("Lignes statistiques :", len(data))
-    print("Communes reconnues :", data["commune"].nunique())
-
-    return data
-
-
-# ============================================================
-# 5. TABLE TRIMESTRIELLE
-# ============================================================
-
-def build_quarterly_table(communes, data):
-
-    print("\nConstruction de la table trimestrielle...")
-
-    base = communes[
-        ["code_commune", "commune"]
-    ].copy()
-
-    tables = []
-
-    combinations = (
-        data[["type", "year", "quarter"]]
-        .drop_duplicates()
-        .sort_values(["year", "quarter", "type"])
-    )
-
-    for _, period in combinations.iterrows():
-
-        kind = period["type"]
-        year = int(period["year"])
-        quarter = int(period["quarter"])
-
-        subset = data[
-            (data["type"] == kind)
-            & (data["year"] == year)
-            & (data["quarter"] == quarter)
-        ].copy()
-
-        table = base.merge(
-            subset,
-            on="commune",
-            how="left",
-            validate="one_to_one"
-        )
-
-        table["type"] = kind
-        table["year"] = year
-        table["quarter"] = quarter
-
-        for col in [
-            "n_tiles",
-            "total_tests",
-            "total_devices_proxy",
-        ]:
-            table[col] = (
-                pd.to_numeric(table[col], errors="coerce")
-                .fillna(0)
-                .astype(int)
-            )
-
-        table["sufficient_sample"] = (
-            table["sufficient_sample"]
-            .fillna(False)
-            .astype(bool)
-        )
-
-        table["quality_status"] = (
-            table["quality_status"]
-            .fillna("no_data")
-        )
-
-        tables.append(table)
-
-    quarterly = pd.concat(
-        tables,
-        ignore_index=True
-    )
-
-    expected_rows = (
-        EXPECTED_COMMUNES * EXPECTED_OOKLA_FILES
-    )
-
-    if len(quarterly) != expected_rows:
-        raise ValueError(
-            f"{expected_rows} lignes attendues, "
-            f"{len(quarterly)} trouvées."
-        )
-
-    if quarterly.duplicated(
-        ["code_commune", "type", "year", "quarter"]
-    ).any():
-        raise ValueError(
-            "Doublons dans la table trimestrielle."
-        )
-
-    print("Lignes trimestrielles :", len(quarterly))
-
-    return quarterly
-
-
-# ============================================================
-# 6. INDICATEURS RECENTS
-# ============================================================
-
-
-def aggregate_recent_period(quarterly, communes):
-
-    print("\nCalcul des indicateurs récents...")
-
-    recent = quarterly[
-        quarterly.apply(
-            lambda r: (
-                int(r["year"]),
-                int(r["quarter"])
-            ) in RECENT_PERIODS,
-            axis=1
-        )
-    ].copy()
-
-    base = communes[
-        ["code_commune", "commune"]
-    ].copy()
-
-    for kind in ["mobile", "fixed"]:
-
-        subset = recent[
-            recent["type"] == kind
-        ].copy()
-
-        records = []
-
-        for commune, group in subset.groupby("commune"):
-
-            observed = group[
-                group["total_tests"] > 0
-            ]
-
-            sufficient = group[
-                group["sufficient_sample"]
-            ]
-
-            record = {
-                "commune": commune,
-                f"{kind}_n_quarters": len(observed),
-                f"{kind}_n_sufficient_quarters": len(sufficient),
-                f"{kind}_total_tests": int(
-                    group["total_tests"].sum()
-                ),
-                f"{kind}_total_devices_proxy": int(
-                    group["total_devices_proxy"].sum()
-                ),
-                f"{kind}_total_tiles": int(
-                    group["n_tiles"].sum()
-                ),
-            }
-
-            for source_col, output_col in METRICS.items():
-
-                record[
-                    f"{kind}_{output_col}"
-                ] = weighted_mean(
-                    group[source_col],
-                    group["total_tests"]
-                )
-
-            records.append(record)
-
-        summary = pd.DataFrame(records)
-
-        base = base.merge(
-            summary,
-            on="commune",
-            how="left",
-            validate="one_to_one"
-        )
-
-        # Seuls les compteurs sont initialisés à zéro.
-        # Les mesures de débit et de latence restent NaN
-        # lorsqu'aucune mesure n'est disponible.
-        count_columns = [
-            f"{kind}_n_quarters",
-            f"{kind}_n_sufficient_quarters",
-            f"{kind}_total_tests",
-            f"{kind}_total_devices_proxy",
-            f"{kind}_total_tiles",
-        ]
-
-        for col in count_columns:
-            base[col] = base[col].fillna(0)
-
-        # Conversion des compteurs en entiers.
-        base[count_columns] = base[count_columns].astype(int)
-
-        status_col = f"{kind}_quality_status"
-
-        base[status_col] = np.select(
-            [
-                base[f"{kind}_n_quarters"] == 0,
-                base[f"{kind}_n_sufficient_quarters"] > 0,
-            ],
-            [
-                "missing",
-                "observed",
-            ],
-            default="low_sample"
-        )
-
-        base[f"flag_{kind}_speed"] = (
-            base[status_col] != "observed"
-        )
-
-    base["mobile_tests_per_1000"] = np.nan
-
-    if "pop_2024" in communes.columns:
-
-        population = communes[
-            ["code_commune", "pop_2024"]
-        ].copy()
-
-        base = base.merge(
-            population,
-            on="code_commune",
-            how="left",
-            validate="one_to_one"
-        )
-
-        valid = base["pop_2024"] > 0
-
-        base.loc[
-            valid,
-            "mobile_tests_per_1000"
-        ] = (
-            base.loc[valid, "mobile_total_tests"]
-            / base.loc[valid, "pop_2024"]
-            * 1000
-        )
-
-    return base
-
-
-# ============================================================
-# 7. TENDANCE DES DEBITS MOBILES
-# ============================================================
-
-def calculate_mobile_trend(quarterly, summary):
-
-    early = quarterly[
-        (quarterly["type"] == "mobile")
-        & (quarterly["year"] == 2025)
-        & (quarterly["quarter"].isin([1, 2]))
-    ]
-
-    late = quarterly[
-        (quarterly["type"] == "mobile")
-        & (quarterly["year"] == 2026)
-        & (quarterly["quarter"].isin([2, 3]))
-    ]
-
-    records = []
-
-    for commune in summary["commune"]:
-
-        e = early[early["commune"] == commune]
-        l = late[late["commune"] == commune]
-
-        early_value = weighted_mean(
-            e["download_mbps_wmed"],
-            e["total_tests"]
-        )
-
-        late_value = weighted_mean(
-            l["download_mbps_wmed"],
-            l["total_tests"]
-        )
-
-        trend = np.nan
-
-        if (
-            pd.notna(early_value)
-            and pd.notna(late_value)
-            and early_value > 0
-        ):
-            trend = (
-                (late_value - early_value)
-                / early_value
-                * 100
-            )
-
-        records.append({
-            "commune": commune,
-            "mobile_dl_trend_pct": trend
-        })
-
-    trend_df = pd.DataFrame(records)
-
-    return summary.merge(
-        trend_df,
-        on="commune",
-        how="left",
-        validate="one_to_one"
-    )
-
-
-# ============================================================
-# 8. EMPREINTE DES MESURES OOKLA ET POPULATION
-# ============================================================
-
-def calculate_population_footprint(
-    communes,
-    summary
-):
-
-    print("\nCalcul de l'empreinte des mesures Ookla...")
-
-    if not POP_GRID_FILE.exists():
-
-        warnings.warn(
-            "Grille de population absente : "
-            "indicateurs d'empreinte non calculés."
-        )
-
-        summary["mobile_measured_pop_pct"] = np.nan
-        summary["fixed_presence_pop_pct"] = np.nan
-
-        return summary
-
-    with rasterio.open(POP_GRID_FILE) as src:
-
-        population = (
-            src.read(1, masked=True)
-            .astype("float64")
-            .filled(np.nan)
-        )
-
-        transform = src.transform
-        shape = population.shape
-        raster_crs = src.crs
-
-        communes_grid = communes.to_crs(raster_crs)
-
-        shapes = [
-            (geom, i + 1)
-            for i, geom in enumerate(
-                communes_grid.geometry
-            )
-            if geom is not None
-        ]
-
-        commune_index = rasterize(
-            shapes,
-            out_shape=shape,
-            transform=transform,
-            fill=0,
-            dtype="int32"
-        )
-
-        valid_pop = (
-            np.isfinite(population)
-            & (population > 0)
-            & (commune_index > 0)
-        )
-
-        pop_by_commune = np.bincount(
-            commune_index[valid_pop],
-            weights=population[valid_pop],
-            minlength=len(communes) + 1
-        )[1:]
-
-        for kind in ["mobile", "fixed"]:
-
-            tile_shapes = []
-
-            for year, quarter in RECENT_PERIODS:
-
-                file = (
-                    INTERIM
-                    / f"ookla_communes_{kind}_{year}_Q{quarter}.parquet"
-                )
-
-                if not file.exists():
-                    continue
-
-                df = pd.read_parquet(file)
-
-                if not {"tile", "tests"}.issubset(df.columns):
-                    continue
-
-                df["tests"] = pd.to_numeric(
-                    df["tests"],
-                    errors="coerce"
-                )
-
-                df = df[df["tests"] > 0]
-
-                for value in df["tile"].dropna().unique():
-
-                    geom = read_tile_polygon(value)
-
-                    if geom is not None:
-                        tile_shapes.append((geom, 1))
-
-            if not tile_shapes:
-
-                summary[
-                    f"{kind}_measured_pop_pct"
-                    if kind == "mobile"
-                    else "fixed_presence_pop_pct"
-                ] = np.nan
-
-                continue
-
-            footprint = rasterize(
-                tile_shapes,
-                out_shape=shape,
-                transform=transform,
-                fill=0,
-                dtype="uint8"
-            )
-
-            covered = (
-                valid_pop
-                & (footprint == 1)
-            )
-
-            covered_pop = np.bincount(
-                commune_index[covered],
-                weights=population[covered],
-                minlength=len(communes) + 1
-            )[1:]
-
-            percentages = np.divide(
-                covered_pop,
-                pop_by_commune,
-                out=np.full(len(communes), np.nan),
-                where=pop_by_commune > 0
-            ) * 100
-
-            column = (
-                "mobile_measured_pop_pct"
-                if kind == "mobile"
-                else "fixed_presence_pop_pct"
-            )
-
-            coverage_df = pd.DataFrame({
-                "code_commune": communes["code_commune"],
-                column: percentages
-            })
-
-            summary = summary.merge(
-                coverage_df,
-                on="code_commune",
-                how="left",
-                validate="one_to_one"
-            )
-
-    return summary
-
-
-# ============================================================
-# 9. OPENCELLID
-# ============================================================
-
-def aggregate_opencellid(
-    communes,
-    name_mapping
-):
-
-    print("\nTraitement OpenCellID...")
-
-    if not OPENCELLID_FILE.exists():
-
-        warnings.warn(
-            "Fichier OpenCellID absent."
-        )
-
-        return pd.DataFrame({
-            "code_commune": communes["code_commune"],
-            "n_cells": np.nan,
-            "n_lte_cells": np.nan,
-            "n_umts_cells": np.nan,
-            "n_gsm_cells": np.nan,
-            "n_network_codes": np.nan,
-            "n_operators_4g": np.nan,
-            "sites_per_1000": np.nan,
-            "sites_4g_per_1000": np.nan,
-            "share_4g_sites_pct": np.nan,
-        })
-
-    df = pd.read_parquet(OPENCELLID_FILE)
-
-    required = [
-        "radio",
-        "mcc",
-        "net",
-        "area",
-        "cell",
-        "unit",
-        "lon",
-        "lat",
-        "name_fr",
-    ]
-
-    missing = [
-        col for col in required
-        if col not in df.columns
-    ]
-
+def read_opencellid_parquet(path):
+    """Read the tracked GeoParquet (plain pandas: the geometry column is not needed)."""
+    df = pd.read_parquet(path)
+    df = df.drop(columns=[c for c in ("geometry",) if c in df.columns])
+    need = ["radio", "mcc", "net", "area", "cell", "unit", "lon", "lat", "samples", "updated"]
+    missing = [c for c in need if c not in df.columns]
     if missing:
-        raise ValueError(
-            f"Colonnes OpenCellID absentes : {missing}"
+        raise ValueError(f"{Path(path).name}: missing columns {missing}; has {list(df.columns)}")
+    return clean_opencellid(df)
+
+
+def load_opencellid_cells():
+    """Use only the complete raw OpenCellID source."""
+    raw = _opencellid_file()
+
+    if raw is None:
+        print("[opencellid] complete raw file unavailable")
+        return None, None
+
+    cells = read_opencellid(raw)
+
+    return cells, f"raw file {raw.name}"
+
+def group_sites(x, y, radius=SITE_RADIUS_M):
+    """Label cells so that cells closer than ``radius`` metres share a site.
+
+    Single linkage: a chain of cells each within ``radius`` of the next ends up
+    in one site.
+    """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+
+    n = len(x)
+    if n == 0:
+        return np.array([], dtype=int)
+    pairs = cKDTree(np.c_[x, y]).query_pairs(radius, output_type="ndarray")
+    if len(pairs) == 0:
+        return np.arange(n)
+    graph = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(n, n))
+    return connected_components(graph, directed=False)[1]
+
+
+def build_sites(cells):
+    """Group cells within 150 m, separately inside each commune."""
+    parts = []
+
+    for code, group in cells.groupby("code_commune"):
+        group = group.copy()
+
+        group["site"] = group_sites(
+            group["x_m"].to_numpy(),
+            group["y_m"].to_numpy(),
         )
 
-    df["commune"] = df["name_fr"].apply(
-        lambda x: canonical_commune(x, name_mapping)
-    )
+        sites = group.groupby("site").agg(
+            x_m=("x_m", "mean"),
+            y_m=("y_m", "mean"),
+            is_4g=("radio", lambda r: r.isin(FOUR_G).any()),
+            networks=("net", lambda n: frozenset(n.dropna())),
+        ).reset_index(drop=True)
 
-    unknown = df.loc[
-        df["commune"].isna(),
-        "name_fr"
-    ].dropna().unique()
+        sites["code_commune"] = code
+        parts.append(sites)
 
-    if len(unknown):
-        raise ValueError(
-            "Communes OpenCellID non reconnues : "
-            + ", ".join(map(str, unknown))
+    if not parts:
+        return pd.DataFrame(
+            columns=["x_m", "y_m", "is_4g", "networks", "code_commune"]
         )
 
-    df["radio"] = (
-        df["radio"]
-        .astype(str)
-        .str.upper()
-        .str.strip()
-    )
+    return pd.concat(parts, ignore_index=True)
 
-    df = df[
-        df["radio"].isin(["GSM", "UMTS", "LTE"])
-    ].copy()
 
-    if "samples" in df.columns:
-        df["samples"] = pd.to_numeric(df["samples"], errors="coerce")
+def distance_to_sites(cell_x, cell_y, cell_pop, cell_idx, site_xy, n_communes):
+    """Population-weighted distance to the nearest site, per commune index.
 
-    df = df.drop_duplicates(
-        ["mcc", "net", "area", "cell", "unit"]
-    )
+    cell_idx is the position of the commune in the reference list (-1 = outside).
+    """
+    from scipy.spatial import cKDTree
 
-    cell_counts = (
-        df.groupby(["commune", "radio"])
+    columns = ["dist_4g_wmean_km"] + [f"pop_far_{k}km" for k in FAR_KM]
+    out = pd.DataFrame(np.nan, index=range(n_communes), columns=columns)
+    if len(site_xy) == 0:
+        return out
+    dist_km = cKDTree(site_xy).query(np.c_[cell_x, cell_y])[0] / 1000.0
+    frame = pd.DataFrame({"idx": cell_idx, "pop": cell_pop, "d": dist_km})
+    frame = frame[(frame["idx"] >= 0) & (frame["pop"] > 0)]
+    for idx, grp in frame.groupby("idx"):
+        total = grp["pop"].sum()
+        out.loc[idx, "dist_4g_wmean_km"] = float(np.average(grp["d"], weights=grp["pop"]))
+        for k in FAR_KM:
+            out.loc[idx, f"pop_far_{k}km"] = float(grp.loc[grp["d"] > k, "pop"].sum() / total * 100)
+    return out
+
+
+def _grid_cells(communes):
+    """Populated grid cells: metric x, y, population and commune position."""
+    import rasterio
+    from pyproj import Transformer
+    from rasterio.features import rasterize
+
+    with rasterio.open(POP_GRID) as src:
+        pop = np.nan_to_num(np.ma.filled(src.read(1, masked=True).astype("float64"), 0.0))
+        transform, crs = src.transform, src.crs
+        shapes = ((geom, i) for i, geom in enumerate(communes.to_crs(crs).geometry))
+        owner = rasterize(shapes, out_shape=pop.shape, transform=transform,
+                          fill=-1, dtype="int32")
+    rows, cols = np.nonzero((pop > 0) & (owner >= 0))
+    xs, ys = transform * (cols + 0.5, rows + 0.5)
+    mx, my = Transformer.from_crs(crs, CRS_METRIC, always_xy=True).transform(xs, ys)
+    return np.asarray(mx), np.asarray(my), pop[rows, cols], owner[rows, cols]
+
+
+def opencellid_features(communes):
+    """Densities (per 1000 inhabitants) and distance to the nearest 4G site."""
+    import geopandas as gpd
+
+    codes = communes["code_commune"].tolist()
+    pop = communes.set_index("code_commune")["pop_2024"].astype(float)
+    empty = pd.DataFrame(index=codes, columns=[
+        "sites_per_1000", "sites_4g_per_1000", "share_4g_sites_pct", "n_network_codes_4g",
+        "dist_4g_wmean_km", "pop_far_4g_3km_pct", "pop_far_4g_pct", "pop_far_4g_10km_pct"],
+        dtype=float)
+    empty["flag_opencellid"] = "missing"
+    empty["flag_4g_distance"] = "missing"
+    qa = pd.DataFrame(0, index=codes, columns=["n_cells", "n_sites", "n_sites_4g"])
+
+    cells, source = load_opencellid_cells()
+    if cells is None:
+        print("[opencellid] complete raw file  unavailable: every indicator is 'missing'")
+        return empty, qa
+    print(f"[opencellid] source: {source}")
+    pts = gpd.GeoDataFrame(cells, geometry=gpd.points_from_xy(cells["lon"], cells["lat"]),
+                           crs=CRS_WGS84).to_crs(communes.crs)
+    pts = gpd.sjoin(pts, communes[["code_commune", "geometry"]], how="inner", predicate="within")
+    metric = pts.to_crs(CRS_METRIC)
+    cells = pd.DataFrame({"x_m": metric.geometry.x.to_numpy(), "y_m": metric.geometry.y.to_numpy(),
+                          "code_commune": pts["code_commune"].to_numpy(),
+                          "radio": pts["radio"].to_numpy(), "net": pts["net"].to_numpy()})
+    print(f"[opencellid] {len(cells)} cells inside the 146 communes")
+
+    if cells.empty:
+        return empty, qa
+
+    if len(cells) < 1000:
+        print(
+            f"[opencellid] WARNING: only {len(cells)} cells "
+            "inside the 146 communes. Coverage is limited."
+        )
+
+    sites = build_sites(cells)
+
+    n_sites = (
+        sites.groupby("code_commune")
         .size()
-        .unstack(fill_value=0)
-        .reset_index()
+        .reindex(codes)
+        .fillna(0)
     )
 
-    for radio in ["GSM", "UMTS", "LTE"]:
-
-        if radio not in cell_counts.columns:
-            cell_counts[radio] = 0
-
-    network_counts = (
-        df.groupby("commune")["net"]
-        .nunique()
-        .rename("n_network_codes")
-        .reset_index()
+    n_4g = (
+        sites[sites["is_4g"]]
+        .groupby("code_commune")
+        .size()
+        .reindex(codes)
+        .fillna(0)
     )
 
-    cell_counts = cell_counts.merge(
-        network_counts,
-        on="commune",
-        how="left"
+    nets = (
+        sites[sites["is_4g"]]
+        .groupby("code_commune")["networks"]
+        .apply(lambda groups: len(set().union(*groups)))
+        .reindex(codes)
+        .fillna(0)
     )
 
-    cell_counts["n_cells"] = (
-        cell_counts["GSM"]
-        + cell_counts["UMTS"]
-        + cell_counts["LTE"]
+    qa["n_cells"] = (
+        cells.groupby("code_commune")
+        .size()
+        .reindex(codes)
+        .fillna(0)
     )
 
-    cell_counts["n_lte_cells"] = cell_counts["LTE"]
-    cell_counts["n_umts_cells"] = cell_counts["UMTS"]
-    cell_counts["n_gsm_cells"] = cell_counts["GSM"]
+    qa["n_sites"], qa["n_sites_4g"] = n_sites, n_4g
 
-    result = communes[
-        ["code_commune", "commune"]
-    ].merge(
-        cell_counts,
-        on="commune",
-        how="left",
-        validate="one_to_one"
-    )
+    has_records = n_sites > 0
+    out = empty.copy()
+    out["sites_per_1000"] = (n_sites / pop * 1000).where(has_records)
+    out["sites_4g_per_1000"] = (n_4g / pop * 1000).where(has_records)
+    out["share_4g_sites_pct"] = (n_4g / n_sites.replace(0, np.nan) * 100)
+    out["n_network_codes_4g"] = nets.where(has_records)
+    out["flag_opencellid"] = np.where(has_records, "observed", "missing")
 
-    count_columns = [
-        "n_cells",
-        "n_lte_cells",
-        "n_umts_cells",
-        "n_gsm_cells",
-        "n_network_codes",
-    ]
-
-    result[count_columns] = (
-        result[count_columns].fillna(0)
-    )
-
-    result["n_operators_4g"] = np.nan
-
-    # net représente un code réseau, pas nécessairement
-    # un opérateur identifié et validé.
-
-    result["sites_per_1000"] = np.nan
-    result["sites_4g_per_1000"] = np.nan
-    result["share_4g_sites_pct"] = np.nan
-
-    return result[
-        [
-            "code_commune",
-            "n_cells",
-            "n_lte_cells",
-            "n_umts_cells",
-            "n_gsm_cells",
-            "n_network_codes",
-            "n_operators_4g",
-            "sites_per_1000",
-            "sites_4g_per_1000",
-            "share_4g_sites_pct",
-        ]
-    ]
+    total_4g = int(sites["is_4g"].sum())
+    if total_4g >= max(OCID_MIN_4G_SITES_FOR_DISTANCE, 1):
+        gx, gy, gp, gi = _grid_cells(communes)
+        four_g = sites[sites["is_4g"]]
+        dist = distance_to_sites(gx, gy, gp, gi, four_g[["x_m", "y_m"]].to_numpy(), len(codes))
+        dist.index = codes
+        out["dist_4g_wmean_km"] = dist["dist_4g_wmean_km"]
+        out["pop_far_4g_3km_pct"] = dist["pop_far_3km"]
+        out["pop_far_4g_pct"] = dist["pop_far_5km"]
+        out["pop_far_4g_10km_pct"] = dist["pop_far_10km"]
+        out["flag_4g_distance"] = np.where(dist["dist_4g_wmean_km"].notna(), "observed", "missing")
+    else:
+        print(f"[opencellid] only {total_4g} 4G sites in the region (< "
+              f"{OCID_MIN_4G_SITES_FOR_DISTANCE}): distance indicators left missing")
+    return out, qa
 
 
-# ============================================================
-# 10. CONTEXTE ANRT
-# ============================================================
+# --------------------------------------------------------------------------
+# ANRT: national / urban / rural context (hand-entered, checked)
+# --------------------------------------------------------------------------
+ANRT_COLUMNS = ["indicateur", "annee", "niveau", "population_reference", "valeur_pct", "source"]
+
+
+def validate_anrt(df):
+    """Checks that would have caught a mis-typed value."""
+    errors = []
+    if list(df.columns[:6]) != ANRT_COLUMNS:
+        errors.append(f"columns must start with {ANRT_COLUMNS}")
+        return errors
+    if len(df) != 24:
+        errors.append(f"expected 24 rows, got {len(df)}")
+    if df.duplicated(["indicateur", "annee", "niveau"]).any():
+        errors.append("duplicated indicator/year/level")
+    if not df["valeur_pct"].between(0, 100).all():
+        errors.append("value outside 0-100")
+    wide = df.pivot_table(index=["indicateur", "annee"], columns="niveau", values="valeur_pct")
+    share = (wide["national"] - wide["rural"]) / (wide["urbain"] - wide["rural"])
+    bad = share[(share < 0.5) | (share > 0.8)]
+    if len(bad):
+        errors.append("national value inconsistent with urban/rural (implied urban share "
+                      f"outside 0.5-0.8): {bad.round(2).to_dict()}")
+    return errors
+
 
 def export_anrt_context():
+    df = pd.read_csv(ANRT_CROSSWALK, encoding="utf-8-sig")
+    errors = validate_anrt(df)
+    if errors:
+        raise ValueError("ANRT crosswalk: " + "; ".join(errors))
+    df[ANRT_COLUMNS].to_csv(OUT_ANRT, index=False, encoding="utf-8")
+    return df
 
-    print("\nTraitement des indicateurs ANRT...")
 
-    if not ANRT_FILE.exists():
+# --------------------------------------------------------------------------
+# Province-level validation (8 points)
+# --------------------------------------------------------------------------
+def _norm_name(text):
+    import re
+    import unicodedata
 
-        warnings.warn(
-            "Fichier ANRT absent : "
-            "contexte ANRT non exporté."
-        )
+    text = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", text.lower())
 
-        return
 
-    df = pd.read_csv(
-        ANRT_FILE,
-        sep=";",
-        encoding="utf-8-sig"
+def hcp_province_rates(rates):
+    """Internet-use rate by province (dimension == 'province' only).
+
+    M1's file also holds 'mobile_province' and 'ordinateur_province': those are
+    other indicators and must not overwrite the internet-use rates.
+    """
+    rows = rates[rates["dimension"].astype(str) == "province"]
+    return {_norm_name(c): float(r) for c, r in zip(rows["category"], rows["rate_pct"])}
+
+
+
+def provincial_validation(features, communes):
+    """Population-weighted provincial validation against HCP internet use."""
+    if "province" not in communes.columns:
+        print("[validation] no 'province' column in communes_ref: skipped")
+        return None
+
+    base = communes[
+        ["code_commune", "province", "pop_2024"]
+    ].merge(
+        features[
+            [
+                "code_commune",
+                "mobile_dl_mbps_wmed",
+                "fixed_presence_pop_pct",
+                "mobile_measured_pop_pct",
+            ]
+        ],
+        on="code_commune",
     )
 
-    required = [
-        "indicateur",
-        "annee",
-        "niveau",
-        "population_reference",
-        "valeur_pct",
-        "source",
+    rows = []
+    for province, grp in base.groupby("province"):
+        rows.append({
+            "province": province,
+            "pop_2024": grp["pop_2024"].sum(),
+            "mobile_dl_mbps_wmean": _wmean(
+                grp["mobile_dl_mbps_wmed"], grp["pop_2024"]
+            ),
+            "fixed_presence_pop_pct_wmean": _wmean(
+                grp["fixed_presence_pop_pct"], grp["pop_2024"]
+            ),
+            "mobile_measured_pop_pct_wmean": _wmean(
+                grp["mobile_measured_pop_pct"], grp["pop_2024"]
+            ),
+        })
+
+    table = pd.DataFrame(rows)
+    table["hcp_internet_use_pct"] = np.nan
+
+    if HCP_RATES.exists():
+        lookup = hcp_province_rates(
+            pd.read_csv(HCP_RATES, encoding="utf-8-sig")
+        )
+        table["hcp_internet_use_pct"] = [
+            lookup.get(_norm_name(p), np.nan)
+            for p in table["province"]
+        ]
+    else:
+        print(
+            f"[validation] {HCP_RATES.name} not found (M1): "
+            "correlations not computed"
+        )
+
+    table.to_csv(OUT_PROVINCE, index=False, encoding="utf-8-sig")
+
+    from scipy.stats import spearmanr
+    import matplotlib.pyplot as plt
+
+    metrics = [
+        (
+            "mobile_dl_mbps_wmean",
+            "Mobile download speed (Mbit/s)",
+        ),
+        (
+            "fixed_presence_pop_pct_wmean",
+            "Fixed measurement presence (%)",
+        ),
     ]
 
-    missing = [
-        col for col in required
-        if col not in df.columns
-    ]
+    known = table.dropna(
+        subset=["hcp_internet_use_pct"]
+    )
 
-    if missing:
-        raise ValueError(
-            f"Colonnes ANRT absentes : {missing}"
+    fig, axes = plt.subplots(1, 2, figsize=(15, 7))
+
+    for ax, (col, xlabel) in zip(axes, metrics):
+        pair = known[
+            [col, "hcp_internet_use_pct", "province"]
+        ].dropna()
+
+        ax.scatter(
+            pair[col],
+            pair["hcp_internet_use_pct"],
+            s=65,
         )
 
-    output = (
-        PROCESSED
-        / "connectivity_anrt_context.csv"
+        for _, row in pair.iterrows():
+            ax.annotate(
+                str(row["province"]),
+                (row[col], row["hcp_internet_use_pct"]),
+                xytext=(5, 5),
+                textcoords="offset points",
+                fontsize=8,
+            )
+
+        if len(pair) >= 4:
+            rho, p = spearmanr(
+                pair[col],
+                pair["hcp_internet_use_pct"],
+            )
+            ax.set_title(
+                f"Spearman rho={rho:.2f}, p={p:.3f}, n={len(pair)}"
+            )
+            print(
+                f"[validation] Spearman {col} vs HCP internet use "
+                f"(n={len(pair)} provinces): rho={rho:.2f}, p={p:.3f}"
+            )
+        else:
+            ax.set_title(
+                f"Insufficient data (n={len(pair)})"
+            )
+
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel("HCP internet use (%)")
+        ax.grid(True, alpha=0.3)
+
+    fig.suptitle(
+        "Connectivity indicators vs HCP internet use — TTA provinces",
+        fontsize=13,
     )
+    fig.tight_layout()
 
-    df.to_csv(
-        output,
-        index=False,
-        encoding="utf-8-sig"
+    OUT_PROVINCE.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(
+        OUT_PROVINCE.parent / "fig_connectivity_validation.png",
+        dpi=200,
+        bbox_inches="tight",
     )
-
-    print("Contexte ANRT exporté :", output)
-
-
-# ============================================================
-# 11. EXPORT ET VALIDATION
-# ============================================================
-
-def save_outputs(
-    quarterly,
-    summary
-):
-
-    PROCESSED.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    quarterly_file = (
-        PROCESSED
-        / "connectivity_ookla_quarterly.csv"
-    )
-
-    summary_file = (
-        PROCESSED
-        / "connectivity_communes.csv"
-    )
-
-    quarterly.to_csv(
-        quarterly_file,
-        index=False,
-        encoding="utf-8-sig"
-    )
-
-    summary.to_csv(
-        summary_file,
-        index=False,
-        encoding="utf-8-sig"
-    )
-
-    print("\n========== VALIDATION ==========")
+    plt.close(fig)
 
     print(
-        "Communes dans le résultat :",
-        len(summary)
+        "[validation] chart saved: "
+        f"{OUT_PROVINCE.parent / 'fig_connectivity_validation.png'}"
     )
 
-    print(
-        "Codes communaux uniques :",
-        summary["code_commune"].nunique()
-    )
-
-    print(
-        "Lignes Ookla trimestrielles :",
-        len(quarterly)
-    )
-
-    if len(summary) != EXPECTED_COMMUNES:
-        raise ValueError(
-            "Le résultat final ne contient pas 146 communes."
-        )
-
-    if summary["code_commune"].nunique() != EXPECTED_COMMUNES:
-        raise ValueError(
-            "Les codes communaux ne sont pas tous uniques."
-        )
-
-    if len(quarterly) != (
-        EXPECTED_COMMUNES * EXPECTED_OOKLA_FILES
-    ):
-        raise ValueError(
-            "Nombre incorrect de lignes trimestrielles."
-        )
-
-    print("Validation réussie.")
-
-    print("\nFichiers créés :")
-    print(quarterly_file)
-    print(summary_file)
+    return table
 
 
-# ============================================================
-# 12. PROGRAMME PRINCIPAL
-# ============================================================
+
+# --------------------------------------------------------------------------
+# Dictionary
+# --------------------------------------------------------------------------
+_DL = "Mbit/s"
+DICTIONARY_ROWS = [
+    ("mobile_dl_mbps_wmed", "Population-weighted median mobile download speed (Ookla tiles, last 4 quarters)", _DL, "Ookla Open Data", "tiles weighted by population", "-"),
+    ("mobile_ul_mbps_wmed", "Population-weighted median mobile upload speed", _DL, "Ookla Open Data", "tiles weighted by population", "-"),
+    ("mobile_lat_ms_wmed", "Population-weighted median mobile latency", "ms", "Ookla Open Data", "tiles weighted by population", "+"),
+    ("fixed_dl_mbps_wmed", "Population-weighted median fixed download speed. NaN where no fixed test exists (about 10% of communes)", _DL, "Ookla Open Data", "tiles weighted by population", "-"),
+    ("fixed_presence_pop_pct", "Share of the population living in a tile with at least one fixed test. Measurement footprint, NOT coverage", "%", "Ookla + population grid", "commune population", "-"),
+    ("mobile_measured_pop_pct", "Share of the population living in a tile with at least one mobile test. Measurement footprint, NOT coverage", "%", "Ookla + population grid", "commune population", "-"),
+    ("mobile_tests_per_1000", "Mobile tests per 1000 inhabitants over the last 4 quarters (usage and data quality)", "tests / 1000 inh.", "Ookla Open Data", "commune population", "-"),
+    ("mobile_dl_trend_pct", "Change of the median mobile download speed, 2025 Q1-Q2 to 2026 Q2-Q3. NaN unless both periods have >= 30 tests and >= 10 devices", "%", "Ookla Open Data", "early-period speed", "-"),
+
+    ("flag_mobile_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", ""),
+    ("flag_fixed_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", ""),
+]
+
+
+def write_dictionary():
+    """Append our rows to data/dictionary.csv, using its own header."""
+    existing = pd.read_csv(DICTIONARY, dtype=str, encoding="utf-8-sig", keep_default_na=False)
+    lookup = {c.strip().lower(): c for c in existing.columns}
+    if "column" not in lookup:
+        raise ValueError(f"{DICTIONARY} has no 'column' column: {list(existing.columns)}")
+    done = set(existing[lookup["column"]])
+    new_rows = []
+    for name, description, unit, source, denominator, direction in DICTIONARY_ROWS:
+        if name in done:
+            continue
+        values = {"column": name, "layer": "connectivity", "description": description,
+                  "unit": unit, "source": source, "denominator": denominator,
+                  "direction": direction, "axis": "A"}
+        new_rows.append({lookup[k]: v for k, v in values.items() if k in lookup})
+    if new_rows:
+        merged = pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True).fillna("")
+        merged.to_csv(DICTIONARY, index=False, encoding="utf-8")
+    print(f"[dictionary] {len(new_rows)} rows added")
+
+
+# --------------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------------
+def load_reference():
+    import geopandas as gpd
+
+    if not COMMUNES_FILE.exists():
+        raise FileNotFoundError(f"{COMMUNES_FILE} missing: run `make referential` first")
+    gdf = gpd.read_file(COMMUNES_FILE)
+    need = {"code_commune", "pop_2024", "geometry"}
+    if need - set(gdf.columns):
+        raise ValueError(f"communes_ref.gpkg lacks {sorted(need - set(gdf.columns))}")
+    gdf["code_commune"] = gdf["code_commune"].astype(str)
+    if len(gdf) != 146 or not gdf["code_commune"].is_unique:
+        raise ValueError("communes_ref must have 146 unique codes")
+    return gdf
+
+
+def validate_output(df, codes):
+    if len(df) != 146 or not df["code_commune"].is_unique or set(df["code_commune"]) != set(codes):
+        raise ValueError("connectivity table must have the 146 reference codes, once each")
+    for col in FEATURE_COLUMNS:
+        if col.endswith("_pct") and col != "mobile_dl_trend_pct":
+            bad = df[col].dropna()
+            if ((bad < 0) | (bad > 100)).any():
+                raise ValueError(f"{col} outside [0, 100]")
+        if col.endswith(("_mbps_wmed", "_km", "_per_1000", "_ms_wmed")) and (df[col].dropna() < 0).any():
+            raise ValueError(f"{col} has negative values")
+
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--download", action="store_true")
+    parser.add_argument("--dictionary", action="store_true")
+    args = parser.parse_args()
+    if args.download:
+        download()
+        return
+    if args.dictionary:
+        write_dictionary()
+        return
 
-    print("\n========== CONNECTIVITE TTA ==========\n")
+    warnings.filterwarnings("ignore", category=FutureWarning)
+    INTERIM.mkdir(parents=True, exist_ok=True)
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    communes = load_reference()
+    codes = communes["code_commune"].tolist()
+    pop = communes.set_index("code_commune")["pop_2024"].astype(float).reindex(codes)
 
-    communes, name_mapping = load_commune_reference()
+    frames, missing = {k: [] for k in KINDS}, []
+    for kind in KINDS:
+        for year, quarter in QUARTERS:
+            df = read_region(kind, year, quarter)
+            if df is None:
+                missing.append(f"{kind} {year} Q{quarter}")
+            else:
+                frames[kind].append(df)
+    if missing:
+        raise FileNotFoundError("Ookla region files missing: " + ", ".join(missing)
+                                + ". Run `python -m src.connectivity --download` (make data).")
+    reference = build_tile_reference(communes, [f for k in KINDS for f in frames[k]])
 
-    data = load_ookla_files(name_mapping)
+    features = pd.DataFrame(index=codes)
+    qa = pd.DataFrame(index=codes)
+    quarterly = []
+    tiles_by_kind = {}
+    for kind in KINDS:
+        tiles = (pd.concat(frames[kind], ignore_index=True)
+                 .drop(columns="tile_wkt").merge(reference, on="quadkey", how="inner"))
+        tiles_by_kind[kind] = tiles
+        recent = summarise(pool_tiles(tiles, RECENT), codes)
+        features[f"flag_{kind}_speed"] = recent["flag"]
+        features[f"{kind}_dl_mbps_wmed"] = recent["dl_mbps_wmed"]
+        if kind == "mobile":
+            features["mobile_ul_mbps_wmed"] = recent["ul_mbps_wmed"]
+            features["mobile_lat_ms_wmed"] = recent["lat_ms_wmed"]
+            features["mobile_tests_per_1000"] = recent["tests"] / pop * 1000
+        features[f"{'mobile_measured' if kind == 'mobile' else 'fixed_presence'}_pop_pct"] = (
+            (recent["pop_measured"] / pop * 100).clip(upper=100))
+        for col in ("tests", "devices", "n_tiles"):
+            qa[f"{kind}_{col}"] = recent[col]
+        quarterly.append(quarterly_table(tiles, kind, codes))
+    features["mobile_dl_trend_pct"] = mobile_trend(tiles_by_kind["mobile"], codes)
 
-    quarterly = build_quarterly_table(
-        communes,
-        data
-    )
-
-    summary = aggregate_recent_period(
-        quarterly,
-        communes
-    )
-
-    summary = calculate_mobile_trend(
-        quarterly,
-        summary
-    )
-
-    summary = calculate_population_footprint(
-        communes,
-        summary
-    )
-
-    opencellid = aggregate_opencellid(
-        communes,
-        name_mapping
-    )
-
-    summary = summary.merge(
-        opencellid,
-        on="code_commune",
-        how="left",
-        validate="one_to_one"
-    )
-
+    features = features.reset_index(names="code_commune")[["code_commune"] + FEATURE_COLUMNS + FLAG_COLUMNS]
+    validate_output(features, codes)
+    features.to_csv(OUT_COMMUNES, index=False, encoding="utf-8")
+    qa.reset_index(names="code_commune").to_csv(OUT_QA, index=False, encoding="utf-8")
+    pd.concat(quarterly, ignore_index=True).to_csv(OUT_QUARTERLY, index=False, encoding="utf-8")
     export_anrt_context()
+    provincial_validation(features, communes)
 
-    save_outputs(
-        quarterly,
-        summary
-    )
-
-    print("\n========== FIN DU TRAITEMENT ==========\n")
+    print(f"[connectivity] {OUT_COMMUNES.name}: {features.shape[0]} rows x {features.shape[1]} columns")
+    for flag in FLAG_COLUMNS:
+        print(f"  {flag}: {features[flag].value_counts().to_dict()}")
 
 
 if __name__ == "__main__":

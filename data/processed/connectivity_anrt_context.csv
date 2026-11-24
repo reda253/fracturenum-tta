@@ -1,25 +1,25 @@
-﻿indicateur,annee,niveau,population_reference,valeur_pct,source
-equipement_ordinateur_tablette,2019,national,menages,60.4,ANRT
-equipement_ordinateur_tablette,2024,national,menages,74.0,ANRT
-equipement_ordinateur_tablette,2019,urbain,menages,72.4,ANRT
-equipement_ordinateur_tablette,2024,urbain,menages,84.4,ANRT
-equipement_ordinateur_tablette,2019,rural,menages,35.0,ANRT
-equipement_ordinateur_tablette,2024,rural,menages,49.1,ANRT
-acces_internet,2019,national,menages,80.8,ANRT
-acces_internet,2024,national,menages,89.2,ANRT
-acces_internet,2019,urbain,menages,87.5,ANRT
-acces_internet,2024,urbain,menages,93.6,ANRT
-acces_internet,2019,rural,menages,66.3,ANRT
-acces_internet,2024,rural,menages,78.4,ANRT
-utilisation_internet,2019,national,individus_5_ans_et_plus,77.5,ANRT
-utilisation_internet,2024,national,individus_5_ans_et_plus,91.2,ANRT
-utilisation_internet,2019,urbain,individus_5_ans_et_plus,79.7,ANRT
-utilisation_internet,2024,urbain,individus_5_ans_et_plus,93.7,ANRT
-utilisation_internet,2019,rural,individus_5_ans_et_plus,65.3,ANRT
-utilisation_internet,2024,rural,individus_5_ans_et_plus,86.4,ANRT
-internet_mobile,2019,national,menages,77.3,ANRT
-internet_mobile,2024,national,menages,89.2,ANRT
-internet_mobile,2019,urbain,menages,84.9,ANRT
-internet_mobile,2024,urbain,menages,93.6,ANRT
-internet_mobile,2019,rural,menages,61.2,ANRT
-internet_mobile,2024,rural,menages,78.4,ANRT
+indicateur,annee,niveau,population_reference,valeur_pct,source
+equipement_ordinateur_tablette,2019,national,menages,60.4,ANRT Enquete TIC 2024-2025
+equipement_ordinateur_tablette,2024,national,menages,74.0,ANRT Enquete TIC 2024-2025
+equipement_ordinateur_tablette,2019,urbain,menages,72.4,ANRT Enquete TIC 2024-2025
+equipement_ordinateur_tablette,2024,urbain,menages,84.4,ANRT Enquete TIC 2024-2025
+equipement_ordinateur_tablette,2019,rural,menages,35.0,ANRT Enquete TIC 2024-2025
+equipement_ordinateur_tablette,2024,rural,menages,49.1,ANRT Enquete TIC 2024-2025
+acces_internet,2019,national,menages,80.8,ANRT Enquete TIC 2024-2025
+acces_internet,2024,national,menages,89.2,ANRT Enquete TIC 2024-2025
+acces_internet,2019,urbain,menages,87.5,ANRT Enquete TIC 2024-2025
+acces_internet,2024,urbain,menages,93.6,ANRT Enquete TIC 2024-2025
+acces_internet,2019,rural,menages,66.3,ANRT Enquete TIC 2024-2025
+acces_internet,2024,rural,menages,78.4,ANRT Enquete TIC 2024-2025
+utilisation_internet,2019,national,individus_5_ans_et_plus,74.4,ANRT Enquete TIC 2024-2025
+utilisation_internet,2024,national,individus_5_ans_et_plus,91.2,ANRT Enquete TIC 2024-2025
+utilisation_internet,2019,urbain,individus_5_ans_et_plus,79.7,ANRT Enquete TIC 2024-2025
+utilisation_internet,2024,urbain,individus_5_ans_et_plus,93.7,ANRT Enquete TIC 2024-2025
+utilisation_internet,2019,rural,individus_5_ans_et_plus,65.3,ANRT Enquete TIC 2024-2025
+utilisation_internet,2024,rural,individus_5_ans_et_plus,86.4,ANRT Enquete TIC 2024-2025
+internet_mobile,2019,national,menages,77.3,ANRT Enquete TIC 2024-2025
+internet_mobile,2024,national,menages,89.2,ANRT Enquete TIC 2024-2025
+internet_mobile,2019,urbain,menages,84.9,ANRT Enquete TIC 2024-2025
+internet_mobile,2024,urbain,menages,93.6,ANRT Enquete TIC 2024-2025
+internet_mobile,2019,rural,menages,61.2,ANRT Enquete TIC 2024-2025
+internet_mobile,2024,rural,menages,78.4,ANRT Enquete TIC 2024-2025
