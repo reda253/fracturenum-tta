@@ -183,11 +183,21 @@ Every analysis module reads its input path from `config` and is coded against th
 |---|---|---|---|
 | `communes_features.csv` / `.gpkg` | harmonize | `code_commune` (str), `name_fr`, `province`, `province_code`, `is_urban`, `is_rural`, `pop_2024`, `area_km2`, every layer indicator and `flag_*` (names as in `dictionary.csv`); geometry in the `.gpkg` (EPSG:32630) | index, spatial, app |
 | `ivnc_results.csv` | index | `code_commune`, `ivnc` (0–100), `ivnc_class` (1–5), `axis_A`..`axis_D` (0–1), `n_indicators_A`..`D`, `rank`, `rank_median`, `rank_p05`, `rank_p95`, `robust_top20`, `profile` | clustering, spatial, optimize, app |
-| `typology.csv` | clustering | `code_commune`, `type`, `type_label`, `transitional` | app |
-| `hotspots.csv` | spatial | `code_commune`, `lisa_class`, `lisa_p_fdr`, `gi_z` | app |
-| `centres_selected.csv` | optimize | `site_id`, `code_commune`, `x`, `y`, `scenario`, `covered_pop`, `covered_vulnerable_pop` | app |
+| `typology.csv` | clustering | `code_commune`, `type`, `type_label`, `transitional`, `type_stability` | app |
+| `hotspots.csv` | spatial | `code_commune`, `lisa_class`, `lisa_p`, `lisa_p_fdr`, `gi_z`, `lisa_class_A`..`D` | app |
+| `optimization_results.parquet` | optimize | `scenario`, `candidates`, `T`, `weighting`, `N`, `strategy`, `covered_pop`, `covered_vulnerable_pop`, `coverage_pct`, `site_ids` | app (simulator) |
+| `centres_selected.csv` | optimize | `site_id`, `code_commune`, `class`, `name`, `x`, `y`, `scenario`, `N`, `covered_pop`, `covered_vulnerable_pop`, `no_regret_share` | app |
 
 Until `ivnc_results.csv` exists, clustering and spatial use temporary axis scores (mean of min–max indicators per axis) and optimize uses population-only demand weights.
+
+**Detailed plan per module** (inputs, method, code skeletons, tests, definition of done):
+
+| Module | Plan | Owner |
+|---|---|---|
+| `src/index.py` | [plan_index.md](plan_index.md) | Alae |
+| `src/clustering.py` | [plan_typology.md](plan_typology.md) | Oubay |
+| `src/spatial.py` + `src/maps.py` | [plan_cartography.md](plan_cartography.md) | Oubay |
+| `src/optimize.py` | [plan_optimisation.md](plan_optimisation.md) | Omar |
 
 ## Sequencing (deadline 4 Dec, revised 24 Nov)
 
