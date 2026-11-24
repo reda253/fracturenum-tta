@@ -7,6 +7,7 @@ name_osm,referential,"Matched OSM polygon name, kept for traceability","text","O
 province,referential,"Province or prefecture the commune belongs to","text","HCP RGPH 2024","","",""
 province_code,referential,"HCP code of the province","code","HCP RGPH 2024","","",""
 is_urban,referential,"True when at least 50% of the commune population lives in the urban milieu","boolean","HCP Population_Urbaine / Population","","",""
+is_rural,harmonize,"not is_urban. The 129 rural communes are the population on which the rural-only indicators are normalised in the index","boolean","computed from is_urban","","",""
 pop_urban_pct,referential,"Share of the commune population living in the urban milieu","%","HCP Population_Urbaine / Population","pop_2024","",""
 area_km2,referential,"Polygon area in the metric CRS","km2","OSM admin_level=8","","-","context"
 pop_2024,census,"Total legal population of the commune, RGPH 2024","inhabitants","HCP RGPH 2024","","","context"
