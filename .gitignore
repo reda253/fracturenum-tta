@@ -25,7 +25,3 @@ data/interim/ookla_*
 data/interim/connectivity_qa.csv
 data/interim/connectivity_ookla_quarterly.csv
 
-# Local connectivity backups (not part of the final source code)
-src/connectivity_avant_correctifs.py
-src/connectivity_avant_ocid.py
-src/connectivity_before_integration.py

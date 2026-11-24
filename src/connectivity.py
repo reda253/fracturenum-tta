@@ -947,40 +947,54 @@ def provincial_validation(features, communes):
 # Dictionary
 # --------------------------------------------------------------------------
 _DL = "Mbit/s"
+# (column, description, unit, source, denominator, direction, axis)
+# axis "A" = index input; "" = context, quality or flag column (never read by
+# the index). Only the columns published in connectivity_communes.csv.
 DICTIONARY_ROWS = [
-    ("mobile_dl_mbps_wmed", "Population-weighted median mobile download speed (Ookla tiles, last 4 quarters)", _DL, "Ookla Open Data", "tiles weighted by population", "-"),
-    ("mobile_ul_mbps_wmed", "Population-weighted median mobile upload speed", _DL, "Ookla Open Data", "tiles weighted by population", "-"),
-    ("mobile_lat_ms_wmed", "Population-weighted median mobile latency", "ms", "Ookla Open Data", "tiles weighted by population", "+"),
-    ("fixed_dl_mbps_wmed", "Population-weighted median fixed download speed. NaN where no fixed test exists (about 10% of communes)", _DL, "Ookla Open Data", "tiles weighted by population", "-"),
-    ("fixed_presence_pop_pct", "Share of the population living in a tile with at least one fixed test. Measurement footprint, NOT coverage", "%", "Ookla + population grid", "commune population", "-"),
-    ("mobile_measured_pop_pct", "Share of the population living in a tile with at least one mobile test. Measurement footprint, NOT coverage", "%", "Ookla + population grid", "commune population", "-"),
-    ("mobile_tests_per_1000", "Mobile tests per 1000 inhabitants over the last 4 quarters (usage and data quality)", "tests / 1000 inh.", "Ookla Open Data", "commune population", "-"),
-    ("mobile_dl_trend_pct", "Change of the median mobile download speed, 2025 Q1-Q2 to 2026 Q2-Q3. NaN unless both periods have >= 30 tests and >= 10 devices", "%", "Ookla Open Data", "early-period speed", "-"),
-
-    ("flag_mobile_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", ""),
-    ("flag_fixed_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", ""),
+    ("mobile_dl_mbps_wmed", "Population-weighted median mobile download speed (Ookla tiles, last 4 quarters)", _DL, "Ookla Open Data", "tiles weighted by population", "-", "A"),
+    ("mobile_ul_mbps_wmed", "Population-weighted median mobile upload speed", _DL, "Ookla Open Data", "tiles weighted by population", "-", "A"),
+    ("mobile_lat_ms_wmed", "Population-weighted median mobile latency", "ms", "Ookla Open Data", "tiles weighted by population", "+", "A"),
+    ("fixed_dl_mbps_wmed", "Population-weighted median fixed download speed. NaN where no fixed test exists (about 10% of communes)", _DL, "Ookla Open Data", "tiles weighted by population", "-", "A"),
+    ("fixed_presence_pop_pct", "Share of the population living in a tile with at least one fixed test. Measurement footprint, NOT coverage; context and data quality only", "%", "Ookla + population grid", "commune population", "-", ""),
+    ("mobile_measured_pop_pct", "Share of the population living in a tile with at least one mobile test. Measurement footprint, NOT coverage; context and data quality only", "%", "Ookla + population grid", "commune population", "-", ""),
+    ("mobile_tests_per_1000", "Mobile tests per 1000 inhabitants over the last 4 quarters (usage and data quality)", "tests / 1000 inh.", "Ookla Open Data", "commune population", "-", "A"),
+    ("mobile_dl_trend_pct", "Change of the median mobile download speed, 2025 Q1-Q2 to 2026 Q2-Q3. NaN unless both periods have >= 30 tests and >= 10 devices. Context and dashboard only", "%", "Ookla Open Data", "early-period speed", "-", ""),
+    ("flag_mobile_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", "", ""),
+    ("flag_fixed_speed", "observed / low_sample (<30 tests or <10 devices) / missing", "category", "Ookla Open Data", "", "", ""),
 ]
 
 
 def write_dictionary():
-    """Append our rows to data/dictionary.csv, using its own header."""
+    """Append our missing rows to data/dictionary.csv.
+
+    Existing lines are never rewritten (other layers own them): new rows are
+    appended as text, in the file's own column order.
+    """
+    import csv
+    import io
+
     existing = pd.read_csv(DICTIONARY, dtype=str, encoding="utf-8-sig", keep_default_na=False)
-    lookup = {c.strip().lower(): c for c in existing.columns}
-    if "column" not in lookup:
-        raise ValueError(f"{DICTIONARY} has no 'column' column: {list(existing.columns)}")
-    done = set(existing[lookup["column"]])
-    new_rows = []
-    for name, description, unit, source, denominator, direction in DICTIONARY_ROWS:
+    header = list(existing.columns)
+    if "column" not in header:
+        raise ValueError(f"{DICTIONARY} has no 'column' column: {header}")
+    done = set(existing["column"])
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    added = 0
+    for name, description, unit, source, denominator, direction, axis in DICTIONARY_ROWS:
         if name in done:
             continue
         values = {"column": name, "layer": "connectivity", "description": description,
                   "unit": unit, "source": source, "denominator": denominator,
-                  "direction": direction, "axis": "A"}
-        new_rows.append({lookup[k]: v for k, v in values.items() if k in lookup})
-    if new_rows:
-        merged = pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True).fillna("")
-        merged.to_csv(DICTIONARY, index=False, encoding="utf-8")
-    print(f"[dictionary] {len(new_rows)} rows added")
+                  "direction": direction, "axis": axis}
+        writer.writerow([values.get(c, "") for c in header])
+        added += 1
+    if added:
+        text = DICTIONARY.read_text(encoding="utf-8")
+        prefix = "" if text.endswith("\n") else "\n"
+        with open(DICTIONARY, "a", encoding="utf-8", newline="") as handle:
+            handle.write(prefix + buffer.getvalue())
+    print(f"[dictionary] {added} rows added")
 
 
 # --------------------------------------------------------------------------

@@ -1,41 +1,41 @@
 column,layer,description,unit,source,denominator,direction,axis
-code_commune,referential,"HCP geographic code of the commune, stored as text",code,HCP RGPH 2024 (hcp.ma/file/242671),,,
-name_fr,referential,"Commune name as published by HCP, prefixes removed",text,HCP RGPH 2024,,,
-name_hcp,referential,Raw HCP label before prefix removal,text,HCP RGPH 2024,,,
-name_ar,referential,"Arabic name, taken from OpenStreetMap because the HCP workbook has no Arabic column",text,OSM admin_level=8,,,
-name_osm,referential,"Matched OSM polygon name, kept for traceability",text,OSM admin_level=8,,,
-province,referential,Province or prefecture the commune belongs to,text,HCP RGPH 2024,,,
-province_code,referential,HCP code of the province,code,HCP RGPH 2024,,,
-is_urban,referential,True when at least 50% of the commune population lives in the urban milieu,boolean,HCP Population_Urbaine / Population,,,
-pop_urban_pct,referential,Share of the commune population living in the urban milieu,%,HCP Population_Urbaine / Population,pop_2024,,
-area_km2,referential,Polygon area in the metric CRS,km2,OSM admin_level=8,,-,context
-pop_2024,census,"Total legal population of the commune, RGPH 2024",inhabitants,HCP RGPH 2024,,,context
-match_score,referential,rapidfuzz WRatio between normalised HCP and OSM names,score 0-100,computed,,,
-match_method,referential,auto (score >= 85) or manual (crosswalk file),text,computed,,,
-pop_grid_raw,population,Uncalibrated WorldPop sum inside the commune polygon,inhabitants,WorldPop R2025A 2024 constrained,,,
-calib_factor,population,Census population divided by the uncalibrated grid sum; multiplies every cell of the commune,ratio,computed,,,
-factor_out_of_range,population,"True when the calibration factor falls outside [0.5, 2]",boolean,computed,,,
-flag_pop_grid,population,estimated (calibrated model) or missing (no populated cell in the polygon),text,computed,,,
-density_hab_km2,population,Census population divided by the commune area,hab/km2,computed,area_km2,-,context
-elev_wmean_m,population,Mean altitude weighted by the calibrated population,m,Copernicus DEM GLO-30,,+,D
-slope_wmean_deg,population,Mean slope in degrees weighted by the calibrated population,degrees,Copernicus DEM GLO-30,,+,D
-tri_wmean,population,Mean terrain ruggedness index (Riley 3x3) weighted by the calibrated population,index,Copernicus DEM GLO-30,,+,D
-pop_above_800m_pct,population,Share of the population living above 800 m,%,computed,pop_2024,+,D
-pop_above_1200m_pct,population,Share of the population living above 1200 m,%,computed,pop_2024,+,D
-flag_elev_wmean_m,population,observed or missing,text,computed,,,
-flag_slope_wmean_deg,population,observed or missing,text,computed,,,
-flag_tri_wmean,population,observed or missing,text,computed,,,
-flag_pop_above_800m_pct,population,observed or missing,text,computed,,,
-flag_pop_above_1200m_pct,population,observed or missing,text,computed,,,
-n_settlements,population,"Number of settlement clusters (populated cells grouped with 8-connectivity, clusters under 50 inhabitants dropped)",count,computed,,+,D
-settlements_per_1000,population,Settlement clusters per 1000 inhabitants,per 1000,computed,pop_2024,+,D
-settlement_nn_km_mean,population,Mean distance from each of the commune's clusters to its nearest other cluster,km,computed,,+,D
-flag_settlements_per_1000,population,"observed, or estimated when no cluster reached 50 inhabitants and the largest one was kept",text,computed,,,
-flag_settlement_nn_km_mean,population,observed or missing,text,computed,,,
-rural_smod_pop_pct,population,"Share of the population living in GHSL rural classes: 11 very low density rural, 12 low density rural, 13 rural cluster (class 10 water excluded)",%,"GHSL GHS-SMOD E2025 R2023A, 1 km",pop_2024,+,C/D
-flag_rural_smod_pop_pct,population,observed or missing,text,computed,,,
-density_inhabited,population,Census population divided by the area of the commune's populated 100 m cells,hab/km2,computed,,-,context
-flag_density_inhabited,population,observed or missing,text,computed,,,
+code_commune,referential,"HCP geographic code of the commune, stored as text","code","HCP RGPH 2024 (hcp.ma/file/242671)","","",""
+name_fr,referential,"Commune name as published by HCP, prefixes removed","text","HCP RGPH 2024","","",""
+name_hcp,referential,"Raw HCP label before prefix removal","text","HCP RGPH 2024","","",""
+name_ar,referential,"Arabic name, taken from OpenStreetMap because the HCP workbook has no Arabic column","text","OSM admin_level=8","","",""
+name_osm,referential,"Matched OSM polygon name, kept for traceability","text","OSM admin_level=8","","",""
+province,referential,"Province or prefecture the commune belongs to","text","HCP RGPH 2024","","",""
+province_code,referential,"HCP code of the province","code","HCP RGPH 2024","","",""
+is_urban,referential,"True when at least 50% of the commune population lives in the urban milieu","boolean","HCP Population_Urbaine / Population","","",""
+pop_urban_pct,referential,"Share of the commune population living in the urban milieu","%","HCP Population_Urbaine / Population","pop_2024","",""
+area_km2,referential,"Polygon area in the metric CRS","km2","OSM admin_level=8","","-","context"
+pop_2024,census,"Total legal population of the commune, RGPH 2024","inhabitants","HCP RGPH 2024","","","context"
+match_score,referential,"rapidfuzz WRatio between normalised HCP and OSM names","score 0-100","computed","","",""
+match_method,referential,"auto (score >= 85) or manual (crosswalk file)","text","computed","","",""
+pop_grid_raw,population,"Uncalibrated WorldPop sum inside the commune polygon","inhabitants","WorldPop R2025A 2024 constrained","","",""
+calib_factor,population,"Census population divided by the uncalibrated grid sum; multiplies every cell of the commune","ratio","computed","","",""
+factor_out_of_range,population,"True when the calibration factor falls outside [0.5, 2]","boolean","computed","","",""
+flag_pop_grid,population,"estimated (calibrated model) or missing (no populated cell in the polygon)","text","computed","","",""
+density_hab_km2,population,"Census population divided by the commune area","hab/km2","computed","area_km2","-","context"
+elev_wmean_m,population,"Mean altitude weighted by the calibrated population","m","Copernicus DEM GLO-30","","+","D"
+slope_wmean_deg,population,"Mean slope in degrees weighted by the calibrated population","degrees","Copernicus DEM GLO-30","","+","D"
+tri_wmean,population,"Mean terrain ruggedness index (Riley 3x3) weighted by the calibrated population","index","Copernicus DEM GLO-30","","+","D"
+pop_above_800m_pct,population,"Share of the population living above 800 m","%","computed","pop_2024","+","D"
+pop_above_1200m_pct,population,"Share of the population living above 1200 m","%","computed","pop_2024","+","D"
+flag_elev_wmean_m,population,"observed or missing","text","computed","","",""
+flag_slope_wmean_deg,population,"observed or missing","text","computed","","",""
+flag_tri_wmean,population,"observed or missing","text","computed","","",""
+flag_pop_above_800m_pct,population,"observed or missing","text","computed","","",""
+flag_pop_above_1200m_pct,population,"observed or missing","text","computed","","",""
+n_settlements,population,"Number of settlement clusters (populated cells grouped with 8-connectivity, clusters under 50 inhabitants dropped)","count","computed","","+","D"
+settlements_per_1000,population,"Settlement clusters per 1000 inhabitants","per 1000","computed","pop_2024","+","D"
+settlement_nn_km_mean,population,"Mean distance from each of the commune's clusters to its nearest other cluster","km","computed","","+","D"
+flag_settlements_per_1000,population,"observed, or estimated when no cluster reached 50 inhabitants and the largest one was kept","text","computed","","",""
+flag_settlement_nn_km_mean,population,"observed or missing","text","computed","","",""
+rural_smod_pop_pct,population,"Share of the population living in GHSL rural classes: 11 very low density rural, 12 low density rural, 13 rural cluster (class 10 water excluded)","%","GHSL GHS-SMOD E2025 R2023A, 1 km","pop_2024","+","C/D"
+flag_rural_smod_pop_pct,population,"observed or missing","text","computed","","",""
+density_inhabited,population,"Census population divided by the area of the commune's populated 100 m cells","hab/km2","computed","","-","context"
+flag_density_inhabited,population,"observed or missing","text","computed","","",""
 households_2024,census,"Households, RGPH 2024",households,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
 hh_size,census,"Mean household size (published by the HCP, not recomputed as households / population)",persons/household,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
 pop_15_29_pct,census,Share of the population aged 15-29 (target group of the digital centres),%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",pop_2024,,context
@@ -65,8 +65,8 @@ establishments_per_1000,census,Georeferenced economic establishments per 1000 in
 dist_paved_road_km,census,"Mean distance from dwellings to the nearest paved road. NaN for the 17 urban communes: the HCP does not publish this value for urban areas (not applicable, never set to 0). Rural indicator only: normalise on the 129 rural communes",km,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,+,D
 n_douars,census,Number of douars recorded by the HCP (rural communes only; missing for the 17 urban communes),count,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,,D
 pop_per_douar_mean,census,Mean population per douar (rural communes only),inhabitants,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,-,D
-dispersed_douar_pop_pct,census,Share of scattered or dispersed douars in the population of the commune's douars as listed by the HCP (rural communes only). Numerator and denominator share the same source and coverage; flag is low_sample when douar_pop_coverage_pct < 90,%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",population of the commune's listed douars,+,D
-douar_pop_coverage_pct,census,Quality column: population listed by the douars divided by the census population (rural communes only). Below 90 the douar features carry the low_sample flag,%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,,
+dispersed_douar_pop_pct,census,"Share of scattered or dispersed douars in the population of the commune's douars as listed by the HCP (rural communes only). Numerator and denominator share the same source and coverage; flag is low_sample when douar_pop_coverage_pct < 90",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",population of the commune's listed douars,+,D
+douar_pop_coverage_pct,census,"Quality column: population listed by the douars divided by the census population (rural communes only). Below 90 the douar features carry the low_sample flag",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,,
 douar_match_rate_pct,census,"Quality column: share of the commune's douars matched to an HCP code (129/129 rural communes, 100%; missing for urban communes)",%,Computed,,,
 internet_use_est_pct,census,"Estimated share of the population aged 5+ who used internet in the three months before the census; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",population aged 5+,-,
 internet_use_f_est_pct,census,"Estimated female internet use, population aged 5+; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",female population aged 5+,-,
@@ -106,43 +106,33 @@ flag_dispersed_douar_pop_pct,census,"Quality flag for dispersed_douar_pop_pct: o
 flag_douar_pop_coverage_pct,census,"Quality flag for douar_pop_coverage_pct: observed, estimated, low_sample or missing",flag,Computed,,,
 flag_douar_match_rate_pct,census,"Quality flag for douar_match_rate_pct: observed, estimated, low_sample or missing",flag,Computed,,,
 flag_internet_use,census,Quality flag for the internet-use estimate: estimated,flag,Computed,,,
-tt_admin_min_wmean,accessibility,"Travel time from each populated 100 m cell to the seat of its own commune (walk to the road with Tobler's slope penalty, then drive on OSM roads), population-weighted mean. Undirected graph. OSM maps only 9 administrations in TTA (bare office=government is mostly mistagged shops), so other seats are OSM places named like the commune (flag estimated_place) or the largest settlement cluster (flag estimated_cluster); see data/processed/commune_seats.csv",min,OpenStreetMap (Geofabrik) + WorldPop calibrated grid + Copernicus DEM,pop_2024,+,D
-tt_post_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest post office (Barid Al-Maghrib)",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
-tt_health_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest hospital, health centre, clinic or doctor (pharmacies excluded)",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
-tt_secondary_school_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest collège or lycée",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
-tt_city_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest centre of a municipality of 50,000+ inhabitants (its largest settlement cluster)",min,OpenStreetMap + WorldPop + HCP RGPH 2024,pop_2024,+,D
-pop_over_30min_any_public_pct,accessibility,"Share of the population more than 30 min from every public service (admin, post, health, any school, youth/community centre, library); unreachable cells count as over",%,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
-pop_over_60min_admin_pct,accessibility,Share of the population more than 60 min from the seat of its own commune,%,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
-services_per_10k,accessibility,"Public points of interest in OSM (same classes as above, deduplicated within 50 m) per 10,000 inhabitants. OSM is incomplete in the rural Rif: a low value can mean unmapped, not absent","per 10,000 inhabitants",OpenStreetMap,pop_2024,-,D
-internet_cafe_per_10k,accessibility,"Internet cafés (amenity=internet_cafe or name 'cyber') per 10,000 inhabitants","per 10,000 inhabitants",OpenStreetMap,pop_2024,-,A
-road_density_km_km2,accessibility,Length of drivable OSM roads and tracks per km² of commune area (each segment assigned by its midpoint),km/km²,OpenStreetMap,area_km2,-,D
-track_share_pct,accessibility,Share of road length tagged highway=track,%,OpenStreetMap,road length,+,D
-tt_admin_min_wmean_winter,accessibility,"tt_admin_min_wmean in the winter scenario: tracks at 5 km/h, unclassified roads above 800 m at 20 km/h, same own-commune seats. For the sensitivity analysis",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
-flag_tt_admin,accessibility,"How the commune seat was located: observed (administration mapped in OSM), estimated_place (OSM place named like the commune), estimated_cluster (largest settlement cluster)",category,computed,,,
-flag_services,accessibility,"observed, or low_sample when the commune has no public point of interest in OSM",category,computed,,,
-mobile_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal mobile phone. Context and dashboard only, never an index input (same circularity rule as the internet estimate)",%,"Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)",population aged 5+,+,
-computer_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal computer. Context and dashboard only, never an index input. Least reliable of the three estimates: the regional base is 6.6% and the leave-one-province-out MAE is 23% of that level",%,"Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)",population aged 5+,+,
-flag_ict_own,census,Quality flag for mobile_own_est_pct and computer_own_est_pct: estimated,flag,Computed,,,
-youth_unemployment_pct,census,Not available at commune level: the HCP only publishes unemployment for the population aged 15+. Not computed,%,HCP RGPH 2024,,,
-household_ict_equipment_pct,census,Household ICT equipment is not published by commune. Replaced by the mobile_own_est_pct and computer_own_est_pct estimates,%,HCP RGPH 2024,,,
-pop_growth_2014_24_pct,census,Not computed: the 2014 census is excluded from the specification and the commune boundaries have changed since,%,,,,
+tt_admin_min_wmean,accessibility,"Travel time from each populated 100 m cell to the seat of its own commune (walk to the road with Tobler's slope penalty, then drive on OSM roads), population-weighted mean. Undirected graph. OSM maps only 9 administrations in TTA (bare office=government is mostly mistagged shops), so other seats are OSM places named like the commune (flag estimated_place) or the largest settlement cluster (flag estimated_cluster); see data/processed/commune_seats.csv","min","OpenStreetMap (Geofabrik) + WorldPop calibrated grid + Copernicus DEM","pop_2024","+","D"
+tt_post_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest post office (Barid Al-Maghrib)","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
+tt_health_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest hospital, health centre, clinic or doctor (pharmacies excluded)","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
+tt_secondary_school_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest collège or lycée","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
+tt_city_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest centre of a municipality of 50,000+ inhabitants (its largest settlement cluster)","min","OpenStreetMap + WorldPop + HCP RGPH 2024","pop_2024","+","D"
+pop_over_30min_any_public_pct,accessibility,"Share of the population more than 30 min from every public service (admin, post, health, any school, youth/community centre, library); unreachable cells count as over","%","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
+pop_over_60min_admin_pct,accessibility,"Share of the population more than 60 min from the seat of its own commune","%","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
+services_per_10k,accessibility,"Public points of interest in OSM (same classes as above, deduplicated within 50 m) per 10,000 inhabitants. OSM is incomplete in the rural Rif: a low value can mean unmapped, not absent","per 10,000 inhabitants","OpenStreetMap","pop_2024","-","D"
+internet_cafe_per_10k,accessibility,"Internet cafés (amenity=internet_cafe or name 'cyber') per 10,000 inhabitants","per 10,000 inhabitants","OpenStreetMap","pop_2024","-","A"
+road_density_km_km2,accessibility,"Length of drivable OSM roads and tracks per km² of commune area (each segment assigned by its midpoint)","km/km²","OpenStreetMap","area_km2","-","D"
+track_share_pct,accessibility,"Share of road length tagged highway=track","%","OpenStreetMap","road length","+","D"
+tt_admin_min_wmean_winter,accessibility,"tt_admin_min_wmean in the winter scenario: tracks at 5 km/h, unclassified roads above 800 m at 20 km/h, same own-commune seats. For the sensitivity analysis","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
+flag_tt_admin,accessibility,"How the commune seat was located: observed (administration mapped in OSM), estimated_place (OSM place named like the commune), estimated_cluster (largest settlement cluster)","category","computed","","",""
+flag_services,accessibility,"observed, or low_sample when the commune has no public point of interest in OSM","category","computed","","",""
+mobile_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal mobile phone. Context and dashboard only, never an index input (same circularity rule as the internet estimate)","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
+computer_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal computer. Context and dashboard only, never an index input. Least reliable of the three estimates: the regional base is 6.6% and the leave-one-province-out MAE is 23% of that level","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
+flag_ict_own,census,"Quality flag for mobile_own_est_pct and computer_own_est_pct: estimated","flag","Computed","","",""
+youth_unemployment_pct,census,"Not available at commune level: the HCP only publishes unemployment for the population aged 15+. Not computed","%","HCP RGPH 2024","","",""
+household_ict_equipment_pct,census,"Household ICT equipment is not published by commune. Replaced by the mobile_own_est_pct and computer_own_est_pct estimates","%","HCP RGPH 2024","","",""
+pop_growth_2014_24_pct,census,"Not computed: the 2014 census is excluded from the specification and the commune boundaries have changed since","%","","","",""
 mobile_dl_mbps_wmed,connectivity,"Population-weighted median mobile download speed (Ookla tiles, last 4 quarters)",Mbit/s,Ookla Open Data,tiles weighted by population,-,A
 mobile_ul_mbps_wmed,connectivity,Population-weighted median mobile upload speed,Mbit/s,Ookla Open Data,tiles weighted by population,-,A
 mobile_lat_ms_wmed,connectivity,Population-weighted median mobile latency,ms,Ookla Open Data,tiles weighted by population,+,A
 fixed_dl_mbps_wmed,connectivity,Population-weighted median fixed download speed. NaN where no fixed test exists (about 10% of communes),Mbit/s,Ookla Open Data,tiles weighted by population,-,A
-fixed_presence_pop_pct,connectivity,"Share of the population living in a tile with at least one fixed test. Measurement footprint, NOT coverage",%,Ookla + population grid,commune population,-,A
-mobile_measured_pop_pct,connectivity,"Share of the population living in a tile with at least one mobile test. Measurement footprint, NOT coverage",%,Ookla + population grid,commune population,-,A
+fixed_presence_pop_pct,connectivity,"Share of the population living in a tile with at least one fixed test. Measurement footprint, NOT coverage; context and data quality only",%,Ookla + population grid,commune population,-,
+mobile_measured_pop_pct,connectivity,"Share of the population living in a tile with at least one mobile test. Measurement footprint, NOT coverage; context and data quality only",%,Ookla + population grid,commune population,-,
 mobile_tests_per_1000,connectivity,Mobile tests per 1000 inhabitants over the last 4 quarters (usage and data quality),tests / 1000 inh.,Ookla Open Data,commune population,-,A
-mobile_dl_trend_pct,connectivity,"Change of the median mobile download speed, 2025 Q1-Q2 to 2026 Q2-Q3. NaN unless both periods have >= 30 tests and >= 10 devices",%,Ookla Open Data,early-period speed,-,A
-flag_mobile_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,A
-flag_fixed_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,A
-sites_per_1000,connectivity,"Cell sites recorded in OpenCellID (cells within 150 m merged) per 1000 inhabitants. NaN = no record, not 'no network'",sites / 1000 inh.,OpenCellID (MCC 604),commune population,-,A
-sites_4g_per_1000,connectivity,4G/5G sites recorded in OpenCellID per 1000 inhabitants. Lower bound of the real density,sites / 1000 inh.,OpenCellID (MCC 604),commune population,-,A
-share_4g_sites_pct,connectivity,Share of recorded sites that carry an LTE or NR cell,%,OpenCellID (MCC 604),recorded sites,-,A
-dist_4g_wmean_km,connectivity,Population-weighted mean distance to the nearest recorded 4G site. Left missing when too few 4G sites are recorded in the region,km,OpenCellID + population grid,grid cells weighted by population,+,A
-pop_far_4g_3km_pct,connectivity,Share of the population more than 3 km from a recorded 4G site (sensitivity),%,OpenCellID + population grid,commune population,+,A
-pop_far_4g_pct,connectivity,Share of the population more than 5 km from a recorded 4G site,%,OpenCellID + population grid,commune population,+,A
-pop_far_4g_10km_pct,connectivity,Share of the population more than 10 km from a recorded 4G site (sensitivity),%,OpenCellID + population grid,commune population,+,A
-n_network_codes_4g,connectivity,Number of distinct OpenCellID network codes (net) with a 4G cell. Codes are not validated operators,count,OpenCellID (MCC 604),,-,A
-flag_opencellid,connectivity,"observed (>= 1 recorded site) / missing (no record, which does not mean no coverage)",category,OpenCellID,,,A
-flag_4g_distance,connectivity,observed / missing (missing everywhere when the region has too few recorded 4G sites),category,OpenCellID,,,A
+mobile_dl_trend_pct,connectivity,"Change of the median mobile download speed, 2025 Q1-Q2 to 2026 Q2-Q3. NaN unless both periods have >= 30 tests and >= 10 devices. Context and dashboard only",%,Ookla Open Data,early-period speed,-,
+flag_mobile_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,
+flag_fixed_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,
