@@ -225,16 +225,6 @@ def clip_ookla_file(source, destination, zoom=CLIP_ZOOM):
     return table.num_rows
 
 
-def _read_token():
-    token = os.environ.get("OPENCELLID_TOKEN")
-    env_file = Path(".env")
-    if not token and env_file.exists():
-        for line in env_file.read_text(encoding="utf-8-sig").splitlines():
-            if line.strip().startswith("OPENCELLID_TOKEN="):
-                token = line.split("=", 1)[1].strip().strip('"').strip("'")
-    return token
-
-
 def _opencellid_file():
     """Per-country file, or the worldwide base if that is what was downloaded."""
     for name in (f"{OCID_MCC}.csv.gz", "cell_towers.csv.gz", "cell_towers.csv"):
@@ -243,11 +233,6 @@ def _opencellid_file():
             return path
     return None
 
-
-def download_opencellid():
-    """OpenCellID disabled: incomplete source; Ookla-only release."""
-    print("[opencellid] disabled: incomplete source")
-    return None
 
 def download():
     """Idempotent: download and clip every missing Ookla quarter."""
@@ -268,7 +253,6 @@ def download():
             print(f"[ookla] {kind} {year} Q{quarter}: {rows} rows kept")
             if downloaded_here:
                 raw.unlink()  # the global file is not needed any more
-  
 
 
 # --------------------------------------------------------------------------
@@ -427,6 +411,8 @@ def mobile_trend(tiles, codes):
           & (early["dl_mbps_wmed"] > 0))
     trend = (late["dl_mbps_wmed"] - early["dl_mbps_wmed"]) / early["dl_mbps_wmed"] * 100.0
     return trend.where(ok)
+
+
 def mobile_trend_flag(tiles, codes):
     """Quality flag for the mobile speed trend."""
     early = summarise(pool_tiles(tiles, TREND_EARLY), codes)
@@ -954,6 +940,9 @@ def provincial_validation(features, communes):
 # Dictionary
 # --------------------------------------------------------------------------
 _DL = "Mbit/s"
+# (column, description, unit, source, denominator, direction, axis)
+# axis "A" = index input; "" = context, quality or flag column (never read by
+# the index). Only the columns published in connectivity_communes.csv.
 DICTIONARY_ROWS = [
     ("mobile_dl_mbps_wmed", "Population-weighted median mobile download speed (Ookla tiles, last 4 quarters)", _DL, "Ookla Open Data", "tiles weighted by population", "-", "A"),
     ("mobile_ul_mbps_wmed", "Population-weighted median mobile upload speed", _DL, "Ookla Open Data", "tiles weighted by population", "-", "A"),
@@ -970,24 +959,36 @@ DICTIONARY_ROWS = [
 
 
 def write_dictionary():
-    """Append our rows to data/dictionary.csv, using its own header."""
+    """Append our missing rows to data/dictionary.csv.
+
+    Existing lines are never rewritten (other layers own them): new rows are
+    appended as text, in the file's own column order.
+    """
+    import csv
+    import io
+
     existing = pd.read_csv(DICTIONARY, dtype=str, encoding="utf-8-sig", keep_default_na=False)
-    lookup = {c.strip().lower(): c for c in existing.columns}
-    if "column" not in lookup:
-        raise ValueError(f"{DICTIONARY} has no 'column' column: {list(existing.columns)}")
-    done = set(existing[lookup["column"]])
-    new_rows = []
+    header = list(existing.columns)
+    if "column" not in header:
+        raise ValueError(f"{DICTIONARY} has no 'column' column: {header}")
+    done = set(existing["column"])
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    added = 0
     for name, description, unit, source, denominator, direction, axis in DICTIONARY_ROWS:
         if name in done:
             continue
         values = {"column": name, "layer": "connectivity", "description": description,
                   "unit": unit, "source": source, "denominator": denominator,
                   "direction": direction, "axis": axis}
-        new_rows.append({lookup[k]: v for k, v in values.items() if k in lookup})
-    if new_rows:
-        merged = pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True).fillna("")
-        merged.to_csv(DICTIONARY, index=False, encoding="utf-8")
-    print(f"[dictionary] {len(new_rows)} rows added")
+        writer.writerow([values.get(c, "") for c in header])
+        added += 1
+    if added:
+        text = DICTIONARY.read_text(encoding="utf-8")
+        prefix = "" if text.endswith("\n") else "\n"
+        with open(DICTIONARY, "a", encoding="utf-8", newline="") as handle:
+            handle.write(prefix + buffer.getvalue())
+    print(f"[dictionary] {added} rows added")
 
 
 # --------------------------------------------------------------------------

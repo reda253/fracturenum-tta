@@ -303,3 +303,9 @@ def test_every_column_is_in_the_dictionary():
     key = next((c for c in dico.columns if c.strip().lower() == "column"), None)
     assert key is not None
     assert set(cn.FEATURE_COLUMNS + cn.FLAG_COLUMNS) <= set(dico[key])
+
+def test_trend_flag_matches_the_trend_value():
+    df = _output()
+    observed = df["flag_mobile_dl_trend"] == "observed"
+    assert df.loc[observed, "mobile_dl_trend_pct"].notna().all()
+    assert df.loc[~observed, "mobile_dl_trend_pct"].isna().all()
