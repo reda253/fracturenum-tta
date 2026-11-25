@@ -15,6 +15,10 @@ docker compose run --rm pipeline                    # full pipeline
 docker compose run --rm pipeline make features      # a single step
 ```
 
+After pulling a change to `environment.yml` (for example `xlrd`, needed for the HCP poverty `.xls`), rebuild the image: `docker compose build`. If it fails with an `fs.read` permission error, run `docker build -t fracturenum-tta:latest .`.
+
+The Datathon files (`data/raw/datathon-data/`) are private and cannot be downloaded: without them `make features` keeps the committed `supplements_communes.csv`. Never share `data/interim/xy_*`.
+
 Without Docker (conda):
 
 ```bash

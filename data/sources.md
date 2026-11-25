@@ -12,6 +12,19 @@ Vérification d'accès effectuée le 2026-11-18.
 | Note régionale RGPH 2024 TTA (PDF, 54 p.) | https://m.hcp.ma/file/244113 | Téléchargement direct | Région / province | **Usage d'Internet, téléphone mobile, ordinateur** : par province (p. 23-25) et, au niveau régional, par sexe × milieu, âge, niveau d'études (p. 49-50) → base de l'estimation petits domaines |
 | Plateforme RGPH 2024 (Superset) | https://resultats2024.rgphapps.ma | API publique `/api/v1/chart/{id}/data/` sans authentification | Commune | Mêmes thèmes que le xlsx + **distance moyenne des logements à la route goudronnée (km)** par commune. Pas d'indicateur TIC |
 
+## Données transmises par les organisateurs du Datathon (25/11/2026)
+
+Reçues par e-mail, **non téléchargeables** : à placer dans `data/raw/datathon-data/` (ignoré par git et par Docker). Lues par `src/supplements.py` et `src/validate_xy.py`.
+
+| Fichier | Maille | Contenu | Usage |
+|---|---|---|---|
+| Indicateurs démographiques et socio-économiques RGPH 2024 | Commune | Identique au fichier hcp.ma/file/242671 | Déjà utilisé par `census` |
+| CEE 2023/2024, principaux résultats par commune | Commune | Identique au fichier hcp.ma/file/242672 | Déjà utilisé par `census` |
+| Population et ménages par douar | Douar (3 017) | 1re feuille identique au fichier hcp.ma ; **2e feuille : distances moyennes à la route goudronnée, à la route carrossable, à l'école primaire, au collège, au lycée et à l'établissement de santé** (2 430 douars renseignés, « X » sinon) | `dist_*_km` (moyennes pondérées par la population des douars, communes rurales) |
+| Cartographie de la pauvreté multidimensionnelle (mai 2025, .xls) | Commune, 2014 et 2024 | IPM, taux de pauvreté H, intensité A, vulnérabilité, privations par indicateur dont **« Actifs : moyens de communication »**. Tanger au niveau « préfecture d'arrondissement » | Seule mesure TIC **observée** par commune : validation de `internet_use_est_pct` (ρ de Spearman = −0,49) |
+| Indicateurs communaux du parc de logement urbain 2024 | Partie urbaine des communes (37) | Vacance, logement précaire, raccordement aux réseaux électricité / eau / assainissement, taux de déficit quantitatif | `urb_*` (contexte des communes urbaines) |
+| Coordonnées (X, Y) des douars de la préfecture de Tanger-Assilah | Douar (149) | WGS84 | **STRICTEMENT CONFIDENTIEL** : usage limité au Datathon, ne jamais partager, publier, committer ni cartographier point par point. Seules des statistiques agrégées sortent (`xy_validation_summary.csv`). Le fichier par douar `data/interim/xy_validation_douars.csv` n'a pas de coordonnées mais garde le code du douar : croisé avec le classeur des douars, il permet de les ré-identifier, donc il ne doit jamais figurer dans une archive de rendu. Extension possible à toute la région si l'application fonctionne |
+
 ## Limites administratives
 
 | Source | URL | Accès | Maille | Remarque |
