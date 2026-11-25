@@ -69,7 +69,10 @@ Put this in `src/config.py` as `INDEX_INDICATORS`, the single list the code read
 **Never** used as inputs:
 - any `*_est_pct` / `*_est_pts` column (internet, mobile, computer, gender gap): validation and dashboard only;
 - counts (`n_douars`, `n_settlements`);
-- the context columns `fixed_presence_pop_pct`, `mobile_measured_pop_pct`, `mobile_dl_trend_pct`, `mobile_ul_mbps_wmed`.
+- the context columns `fixed_presence_pop_pct`, `mobile_measured_pop_pct`, `mobile_dl_trend_pct`, `mobile_ul_mbps_wmed`;
+- the poverty columns from `supplements` (`mpi_2024`, `poverty_*`, `comm_deprived_*`): `comm_deprived_2024_pct` is the only *observed* commune-level ICT measure, so it is a second validation target (§5.9); MPI overlaps axis C.
+
+**Candidates for axis D** (layer `supplements`, HCP douar distances, rural-only like `dist_paved_road_km`): `dist_health_km`, `dist_college_km`, `dist_lycee_km`, `dist_primary_school_km`, `dist_drivable_road_km`. The XY check on the 149 douars of Tanger-Assilah (`xy_validation_summary.csv`) shows that OSM misses many rural health centres and primary schools: OSM puts the nearest health facility 13.8 km away (median) vs 5.9 km for HCP, Spearman ≈ 0. Collège and lycée distances agree (ρ 0.88 and 0.73). Consider replacing `tt_health_min_wmean` with `dist_health_km` for the rural communes, or adding it to the axis, and test both in notebook 03.
 
 Confirm the list in notebook 03 with Cronbach's α per axis (or the first-PC share). Drop an indicator if α goes *up* without it, and write the decision in the notebook.
 

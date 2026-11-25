@@ -32,13 +32,13 @@ import pandas as pd
 from scipy.optimize import brentq, linear_sum_assignment, minimize_scalar
 
 from src import config
-from src.utils import check_commune_table
+from src.utils import MISSING_TOKENS, check_commune_table, hcp_code, to_float
 
 # --- conventional signs (HCP "Signes_Conventionnels" sheet) ----------------
 #   "…" n'ayant pas lieu de figurer   -> not applicable, structural missing
 #   "." indisponible                  -> missing
 #   "-" néant                         -> zero/empty, treated as missing in rates
-MISSING_TOKENS = {"…", ".", "-", "", "nan", "none", "x"}
+# MISSING_TOKENS now lives in src.utils (imported above)
 
 PROVINCE_AR = {
     "الحسيمة": "Al Hoceima",
@@ -84,7 +84,7 @@ GROUPED_DOUAR = "دوار مجمع"
 DISPERSED_DOUARS = {"دوار مجزأ", "دوار مشتت"}
 
 # coverage below this share of the commune population is flagged ``low_sample``
-LOW_SAMPLE_COVERAGE = 90.0
+LOW_SAMPLE_COVERAGE = config.LOW_SAMPLE_COVERAGE
 
 # quality columns allowed to be missing for the 17 urban communes
 STRUCTURAL_MISSING = {
@@ -123,32 +123,9 @@ def _norm_ar(value) -> str:
     return text[2:] if text.startswith("ال") else text
 
 
-def _to_float(value) -> float:
-    """Spreadsheet cell -> float. HCP missing signs become NaN, never zero."""
-    if value is None:
-        return float("nan")
-    if isinstance(value, (int, float, np.integer, np.floating)):
-        return float("nan") if pd.isna(value) else float(value)
-    text = str(value).strip()
-    if text.lower() in MISSING_TOKENS:
-        return float("nan")
-    text = (
-        text.replace("\u00a0", "").replace("\u202f", "").replace(" ", "")
-        .replace(",", ".").replace("%", "")
-    )
-    try:
-        return float(text)
-    except ValueError:
-        return float("nan")
-
-
-def _code(value) -> str:
-    """HCP geographic code as text (the workbook stores it as a number)."""
-    if value is None or (isinstance(value, float) and pd.isna(value)):
-        return ""
-    if isinstance(value, (float, np.floating)):
-        value = int(value)
-    return re.sub(r"\s+", "", str(value))
+# moved to src.utils so other layers can share them; kept under the old names
+_to_float = to_float
+_code = hcp_code
 
 
 def _logit(p):

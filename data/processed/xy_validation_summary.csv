@@ -1,0 +1,8 @@
+measure,n_douars,spearman,median_hcp_km,median_osm_km,median_abs_diff_km,share_within_2km_pct
+paved_road,121,0.225,1.0,0.19,0.68,96.7
+drivable_road,121,0.03,0.81,0.04,0.63,98.3
+primary_school,121,0.07,1.44,3.29,2.0,50.4
+college,121,0.875,5.87,5.24,0.83,75.2
+lycee,121,0.729,7.05,5.24,1.48,60.3
+health,121,-0.012,5.9,13.8,9.16,15.7
+nearest_settlement,149,,,0.73,,90.6

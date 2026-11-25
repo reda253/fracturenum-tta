@@ -147,3 +147,22 @@ CANDIDATE_CLASSES = ("admin", "post", "youth_community", "library", "school_any"
 
 # --- misc ------------------------------------------------------------------
 RANDOM_SEED = 42
+
+# --- supplements: HCP files sent by the Datathon organizers (Nov 2026) ------
+# Received by e-mail, not downloadable: put them in data/raw/datathon-data/.
+# The demographic, CEE and douar workbooks duplicate the hcp.ma files above.
+DATATHON_DIR = RAW / "datathon-data"
+POVERTY_GLOB = "la_base_de_donnees_de_la_cartographie_de_la_pauvrete*.xls"
+URBAN_HOUSING_GLOB = "indicateurs_communaux_du_parc_logement_urbain*.xlsx"
+DOUARS_DATATHON_GLOB = "population_et_menages_par_douar*.xlsx"
+# STRICTLY CONFIDENTIAL (Datathon use only): never commit, publish or plot the points
+XY_DOUARS_GLOB = "XY_Douars*.xlsx"
+
+SUPPLEMENTS_OUT = PROCESSED / "supplements_communes.csv"
+LAYER_TABLES["supplements"] = SUPPLEMENTS_OUT
+ICT_POVERTY_VALIDATION = PROCESSED / "ict_poverty_validation.csv"
+ICT_POVERTY_FIG = PROCESSED / "fig_ict_poverty_validation.png"
+XY_VALIDATION_DOUARS = INTERIM / "xy_validation_douars.csv"  # git-ignored
+XY_VALIDATION_SUMMARY = PROCESSED / "xy_validation_summary.csv"  # aggregates only
+# douar-based features: coverage below this share of the population -> low_sample
+LOW_SAMPLE_COVERAGE = 90.0
