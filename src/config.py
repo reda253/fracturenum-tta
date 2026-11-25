@@ -164,3 +164,5 @@ ICT_POVERTY_VALIDATION = PROCESSED / "ict_poverty_validation.csv"
 ICT_POVERTY_FIG = PROCESSED / "fig_ict_poverty_validation.png"
 XY_VALIDATION_DOUARS = INTERIM / "xy_validation_douars.csv"  # git-ignored
 XY_VALIDATION_SUMMARY = PROCESSED / "xy_validation_summary.csv"  # aggregates only
+# douar-based features: coverage below this share of the population -> low_sample
+LOW_SAMPLE_COVERAGE = 90.0

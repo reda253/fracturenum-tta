@@ -8,6 +8,13 @@ committed, uploaded or mapped point by point. This script therefore
   (git-ignored and docker-ignored), without coordinates or douar names;
 * writes only aggregate metrics to ``data/processed/xy_validation_summary.csv``.
 
+The per-douar file has no coordinates, but it keeps the douar code: joined with
+the HCP douar workbook it re-identifies the douars. It must never travel in a
+submission archive, a shared folder or a notebook output.
+
+It reuses the road graph and service classes of ``src.accessibility`` on
+purpose: the point is to test *that* model, so the code must not be copied.
+
 It compares, for each douar, the distances published by HCP (douar workbook,
 2nd sheet) with the same distances measured on our OSM model:
 
@@ -31,8 +38,8 @@ from src import config
 from src.accessibility import (
     Snapper, _csr, build_graph, classify_pois, dedupe_pois, load_osm,
 )
-from src.census import _code, _to_float
 from src.population import SETTLEMENTS
+from src.utils import hcp_code as _code, to_float as _to_float
 
 PAVED = {
     "motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link",

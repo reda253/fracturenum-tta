@@ -93,6 +93,37 @@ def test_douar_distance_weighting(monkeypatch):
     assert out.loc["B", "dist_douar_coverage_pct"] == pytest.approx(0.0)
 
 
+def test_fresh_clone_keeps_committed_table(tmp_path, monkeypatch):
+    """No private files + committed output -> no crash, output untouched."""
+    out = tmp_path / "supplements_communes.csv"
+    out.write_text("code_commune\n1\n", encoding="utf-8")
+    monkeypatch.setattr(config, "DATATHON_DIR", tmp_path / "absent")
+    monkeypatch.setattr(config, "SUPPLEMENTS_OUT", out)
+    assert supplements.build_layer() is None
+    assert out.read_text(encoding="utf-8") == "code_commune\n1\n"
+
+
+def test_fresh_clone_without_output_fails_clearly(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATATHON_DIR", tmp_path / "absent")
+    monkeypatch.setattr(config, "SUPPLEMENTS_OUT", tmp_path / "none.csv")
+    with pytest.raises(FileNotFoundError, match="Datathon files"):
+        supplements.build_layer()
+
+
+def test_validate_needs_harmonised_table(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "FEATURES_CSV", tmp_path / "missing.csv")
+    with pytest.raises(FileNotFoundError, match="harmonize"):
+        supplements.main(["--validate"])
+
+
+def test_no_import_from_other_layers():
+    """supplements only depends on config and utils (team rule)."""
+    source = (config.ROOT / "src" / "supplements.py").read_text(encoding="utf-8")
+    for layer in ("census", "population", "accessibility", "connectivity", "referential"):
+        assert f"from src.{layer} import" not in source
+        assert f"from src import {layer}" not in source
+
+
 def test_validation_signs():
     frame = pd.DataFrame({
         "is_urban": [False] * 12,

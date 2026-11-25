@@ -9,6 +9,38 @@ from src import config
 
 _STRIP = re.compile(r"\b(commune|municipalite|de|d|el|al)\b")
 
+# HCP conventional signs ("Signes_Conventionnels" sheet): "…" not applicable,
+# "." unavailable, "-" nil; the douar workbook also writes "X" for unavailable
+MISSING_TOKENS = {"…", ".", "-", "", "nan", "none", "x"}
+
+
+def to_float(value) -> float:
+    """Spreadsheet cell -> float. HCP missing signs become NaN, never zero."""
+    if value is None:
+        return float("nan")
+    if isinstance(value, (int, float, np.integer, np.floating)):
+        return float("nan") if pd.isna(value) else float(value)
+    text = str(value).strip()
+    if text.lower() in MISSING_TOKENS:
+        return float("nan")
+    text = (
+        text.replace(" ", "").replace(" ", "").replace(" ", "")
+        .replace(",", ".").replace("%", "")
+    )
+    try:
+        return float(text)
+    except ValueError:
+        return float("nan")
+
+
+def hcp_code(value) -> str:
+    """HCP geographic code as text (the workbooks store it as a number)."""
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return ""
+    if isinstance(value, (float, np.floating)):
+        value = int(value)
+    return re.sub(r"\s+", "", str(value))
+
 
 def norm(s) -> str:
     """Accent-free, prefix-free lowercase key used for name matching."""

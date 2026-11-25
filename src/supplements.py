@@ -16,16 +16,25 @@ Three sources, all received by e-mail on 25 Nov 2026 (``data/raw/datathon-data``
 The XY coordinates of the douars are confidential and are not read here (see
 ``src/validate_xy.py``).
 
-Run: ``python -m src.supplements``
+The source files are private (not downloadable). Without them, ``main`` keeps
+the committed ``supplements_communes.csv`` so that ``make features`` still runs
+on a fresh clone.
+
+Run: ``python -m src.supplements`` (build, before ``harmonize``) and
+``python -m src.supplements --validate`` (after ``harmonize``).
 """
 from __future__ import annotations
+
+import argparse
 
 import numpy as np
 import pandas as pd
 
 from src import config
-from src.census import LOW_SAMPLE_COVERAGE, _code, _to_float, read_reference
-from src.utils import check_commune_table
+from src.utils import check_commune_table, hcp_code, to_float
+
+# committed reference written by ``make referential``: code, urban/rural status
+REFERENCE_CSV = config.INTERIM / "hcp_communes_2024.csv"
 
 # --- poverty database: column positions in the ``Ensemble`` sheet ------------
 POVERTY_SHEET = "Ensemble"
@@ -83,11 +92,11 @@ def _find(pattern: str):
 
 
 def _codes(series: pd.Series) -> pd.Series:
-    return series.map(_code)
+    return series.map(hcp_code)
 
 
 def _numeric(frame: pd.DataFrame, columns) -> pd.DataFrame:
-    return frame[list(columns)].apply(lambda s: s.map(_to_float))
+    return frame[list(columns)].apply(lambda s: s.map(to_float))
 
 
 # --- readers ----------------------------------------------------------------
@@ -189,7 +198,7 @@ def build(ref: pd.DataFrame, poverty: pd.DataFrame, housing: pd.DataFrame,
     coverage = out["dist_douar_coverage_pct"]
     out["flag_douar_distances"] = np.where(
         out["dist_health_km"].isna(), "missing",
-        np.where(coverage < LOW_SAMPLE_COVERAGE, "low_sample", "observed"),
+        np.where(coverage < config.LOW_SAMPLE_COVERAGE, "low_sample", "observed"),
     )
 
     for column in POVERTY_OUT + HOUSING_OUT + ["dist_douar_coverage_pct"]:
@@ -300,7 +309,39 @@ def run_validation() -> pd.DataFrame | None:
     return result
 
 
-def main() -> None:
+def read_reference(path=None) -> pd.DataFrame:
+    """Commune codes with their urban/rural status (no dependency on ``census``)."""
+    ref = pd.read_csv(path or REFERENCE_CSV, dtype={"code_commune": str})
+    if len(ref) != config.N_COMMUNES:
+        raise ValueError("run `make referential` first: reference table is incomplete")
+    return ref[["code_commune", "is_urban", "pop_urban_pct"]]
+
+
+def has_private_files() -> bool:
+    """True when the three Datathon workbooks read by this module are on disk."""
+    return all(any(config.DATATHON_DIR.glob(pattern)) for pattern in
+               (config.POVERTY_GLOB, config.URBAN_HOUSING_GLOB, config.DOUARS_DATATHON_GLOB))
+
+
+def build_layer() -> pd.DataFrame | None:
+    """Build and write the layer; keep the committed table when the files are absent."""
+    if not has_private_files():
+        if config.SUPPLEMENTS_OUT.exists():
+            print("supplements: Datathon files absent from data/raw/datathon-data, "
+                  "keeping the committed supplements_communes.csv")
+            return None
+        raise FileNotFoundError(
+            "supplements: no Datathon files in data/raw/datathon-data and no committed "
+            f"{config.SUPPLEMENTS_OUT.name}; ask the team for the files (e-mail of 25 Nov 2026)"
+        )
+    try:
+        import xlrd  # noqa: F401  (pandas needs it for the .xls poverty base)
+    except ImportError as exc:
+        raise ImportError(
+            "xlrd is missing: rebuild the image after pulling (`docker compose build`, or "
+            "`docker build -t fracturenum-tta:latest .`)"
+        ) from exc
+
     ref = read_reference()
     douars = pd.read_csv(config.DOUARS_OUT, dtype={"code_douar": str, "code_commune": str})
     table = build(ref, read_poverty(), read_urban_housing(), read_douar_distances(douars))
@@ -316,12 +357,26 @@ def main() -> None:
     print("douar distances         "
           f"{table['flag_douar_distances'].value_counts().to_dict()}")
     print(f"comm deprived 2024 med  {table['comm_deprived_2024_pct'].median():.2f}%")
+    return table
 
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--validate", action="store_true",
+                        help="validate the harmonised table (run after `harmonize`)")
+    args = parser.parse_args(argv)
+
+    if not args.validate:
+        build_layer()
+        return
+    # reads communes_features.csv, so it must run after harmonize (Makefile order)
     validation = run_validation()
-    if validation is not None:
-        print(validation[validation["group"] == "all"].to_string(index=False))
-    else:
-        print("validation skipped: run `python -m src.harmonize`, then this module again")
+    if validation is None:
+        raise FileNotFoundError(
+            "communes_features.csv missing or without the supplements columns: "
+            "run `python -m src.harmonize` first"
+        )
+    print(validation[validation["group"] == "all"].to_string(index=False))
 
 
 if __name__ == "__main__":
