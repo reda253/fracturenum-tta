@@ -21,7 +21,7 @@ Questions to settle: how the index is built (a "model", or by us), and the detai
 
 ## Data actually available (checked on main)
 
-The four layer tables join to 146 × 113. The dictionary already tags `axis` and `direction`.
+The four layer tables first joined to 146 × 113. That figure is out of date: the merged table on `main` is **146 × 127**, and **146 × 150** with the `supplements` layer (PR #8). Don't quote 113 in the report. The dictionary already tags `axis` and `direction`.
 
 | Axis | Tagged | Notes |
 |---|---|---|
