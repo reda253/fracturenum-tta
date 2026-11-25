@@ -7,3 +7,4 @@ data/processed
 .venv
 report/*.pdf
 pitch/*.pdf
+data/interim/xy_*

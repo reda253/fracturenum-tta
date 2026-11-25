@@ -11,6 +11,7 @@ features: referential
 	python -m src.census
 	python -m src.connectivity
 	python -m src.accessibility
+	python -m src.supplements
 	python -m src.harmonize
 
 analysis:

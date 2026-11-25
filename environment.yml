@@ -8,6 +8,7 @@ dependencies:
   - numpy=1.26.4
   - pyarrow=18.1.0
   - openpyxl=3.1.5
+  - xlrd=2.0.1
   # Geospatial
   - gdal=3.10
   - geopandas=1.0.1

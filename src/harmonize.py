@@ -33,6 +33,13 @@ SHARED_WITH_REF = {"name_fr": "exact", "pop_2024": "exact", "area_km2": 0.01}
 ALLOWED_SPARSE = {
     "fixed_dl_mbps_wmed": "no fixed Ookla test at all in 16 communes",
     "mobile_dl_trend_pct": "trend computed only when both periods pass the thresholds",
+    # supplements: HCP publishes urban housing only for the 37 communes with an
+    # urban part (17 urban communes + 20 rural communes with an urban centre)
+    **{column: "urban housing: only the 37 communes with an urban part" for column in (
+        "urb_vacant_housing_pct", "urb_precarious_housing_pct",
+        "urb_no_public_electricity_pct", "urb_no_public_water_pct",
+        "urb_no_public_sewer_pct", "urb_housing_deficit_rate",
+    )},
 }
 
 FLAG_VALUES = ("observed", "estimated", "low_sample", "missing")
