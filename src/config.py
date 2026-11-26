@@ -166,3 +166,23 @@ XY_VALIDATION_DOUARS = INTERIM / "xy_validation_douars.csv"  # git-ignored
 XY_VALIDATION_SUMMARY = PROCESSED / "xy_validation_summary.csv"  # aggregates only
 # douar-based features: coverage below this share of the population -> low_sample
 LOW_SAMPLE_COVERAGE = 90.0
+
+# --- cartography: the shared map standard (src/maps.py) ---------------------
+# Every module draws its maps through src/maps.py so the report, the notebook
+# and the dashboard look the same. Interface frozen in docs/plan_cartography.md.
+MAP_DPI = 200
+MAP_CLASSES = 5
+MAP_SCALE_KM = 20
+MAP_FIGSIZE = (9, 7)
+MISSING_COLOR = "#d9d9d9"
+# sequential orange, spec §15: light = less vulnerable, dark = most vulnerable
+VULN_PALETTE = ["#FDF1DE", "#F6C89A", "#E8935C", "#C25A2C", "#7E2A10"]
+LISA_COLORS = {
+    "HH": "#d7191c",
+    "LL": "#2c7bb6",
+    "HL": "#fdae61",
+    "LH": "#abd9e9",
+    "ns": "#eeeeee",
+}
+LISA_ORDER = ["HH", "LL", "HL", "LH", "ns"]
+SOURCE_LINE = "Source : HCP RGPH 2024, Ookla, OSM — calculs FractureNum"
