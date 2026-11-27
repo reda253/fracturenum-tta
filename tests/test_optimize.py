@@ -525,11 +525,14 @@ def test_capitals_start_with_every_province(inputs):
 
 @pytest.fixture(scope="module")
 def small_grid(inputs):
+    # pin one weighting: the two-weighting path has test_both_weightings_...
+    # and, once the index exists, available_weightings() returns two of them
     return optimize.scenario_grid(
         inputs,
         thresholds=(15,),
         n_max=3,
         candidate_sets=("restricted",),
+        weightings=("population",),
         workers=1,
     )
 
@@ -561,10 +564,12 @@ def test_scenario_grid_keeps_mclp_ahead_of_every_baseline(small_grid):
 
 def test_scenario_grid_is_deterministic_across_workers(inputs):
     serial = optimize.scenario_grid(
-        inputs, thresholds=(15,), n_max=3, candidate_sets=("restricted",), workers=1
+        inputs, thresholds=(15,), n_max=3, candidate_sets=("restricted",),
+        weightings=("population",), workers=1,
     )
     parallel = optimize.scenario_grid(
-        inputs, thresholds=(15,), n_max=3, candidate_sets=("restricted",), workers=3
+        inputs, thresholds=(15,), n_max=3, candidate_sets=("restricted",),
+        weightings=("population",), workers=3,
     )
 
     serial_exact = serial[serial["strategy"] == "mclp"].set_index("N")["coverage_pct"]
