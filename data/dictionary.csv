@@ -1,42 +1,42 @@
 column,layer,description,unit,source,denominator,direction,axis
-code_commune,referential,"HCP geographic code of the commune, stored as text","code","HCP RGPH 2024 (hcp.ma/file/242671)","","",""
-name_fr,referential,"Commune name as published by HCP, prefixes removed","text","HCP RGPH 2024","","",""
-name_hcp,referential,"Raw HCP label before prefix removal","text","HCP RGPH 2024","","",""
-name_ar,referential,"Arabic name, taken from OpenStreetMap because the HCP workbook has no Arabic column","text","OSM admin_level=8","","",""
-name_osm,referential,"Matched OSM polygon name, kept for traceability","text","OSM admin_level=8","","",""
-province,referential,"Province or prefecture the commune belongs to","text","HCP RGPH 2024","","",""
-province_code,referential,"HCP code of the province","code","HCP RGPH 2024","","",""
-is_urban,referential,"True when at least 50% of the commune population lives in the urban milieu","boolean","HCP Population_Urbaine / Population","","",""
-is_rural,harmonize,"not is_urban. The 129 rural communes are the population on which the rural-only indicators are normalised in the index","boolean","computed from is_urban","","",""
-pop_urban_pct,referential,"Share of the commune population living in the urban milieu","%","HCP Population_Urbaine / Population","pop_2024","",""
-area_km2,referential,"Polygon area in the metric CRS","km2","OSM admin_level=8","","-","context"
-pop_2024,census,"Total legal population of the commune, RGPH 2024","inhabitants","HCP RGPH 2024","","","context"
-match_score,referential,"rapidfuzz WRatio between normalised HCP and OSM names","score 0-100","computed","","",""
-match_method,referential,"auto (score >= 85) or manual (crosswalk file)","text","computed","","",""
-pop_grid_raw,population,"Uncalibrated WorldPop sum inside the commune polygon","inhabitants","WorldPop R2025A 2024 constrained","","",""
-calib_factor,population,"Census population divided by the uncalibrated grid sum; multiplies every cell of the commune","ratio","computed","","",""
-factor_out_of_range,population,"True when the calibration factor falls outside [0.5, 2]","boolean","computed","","",""
-flag_pop_grid,population,"estimated (calibrated model) or missing (no populated cell in the polygon)","text","computed","","",""
-density_hab_km2,population,"Census population divided by the commune area","hab/km2","computed","area_km2","-","context"
-elev_wmean_m,population,"Mean altitude weighted by the calibrated population","m","Copernicus DEM GLO-30","","+","D"
-slope_wmean_deg,population,"Mean slope in degrees weighted by the calibrated population","degrees","Copernicus DEM GLO-30","","+","D"
-tri_wmean,population,"Mean terrain ruggedness index (Riley 3x3) weighted by the calibrated population","index","Copernicus DEM GLO-30","","+","D"
-pop_above_800m_pct,population,"Share of the population living above 800 m","%","computed","pop_2024","+","D"
-pop_above_1200m_pct,population,"Share of the population living above 1200 m","%","computed","pop_2024","+","D"
-flag_elev_wmean_m,population,"observed or missing","text","computed","","",""
-flag_slope_wmean_deg,population,"observed or missing","text","computed","","",""
-flag_tri_wmean,population,"observed or missing","text","computed","","",""
-flag_pop_above_800m_pct,population,"observed or missing","text","computed","","",""
-flag_pop_above_1200m_pct,population,"observed or missing","text","computed","","",""
-n_settlements,population,"Number of settlement clusters (populated cells grouped with 8-connectivity, clusters under 50 inhabitants dropped)","count","computed","","+","D"
-settlements_per_1000,population,"Settlement clusters per 1000 inhabitants","per 1000","computed","pop_2024","+","D"
-settlement_nn_km_mean,population,"Mean distance from each of the commune's clusters to its nearest other cluster","km","computed","","+","D"
-flag_settlements_per_1000,population,"observed, or estimated when no cluster reached 50 inhabitants and the largest one was kept","text","computed","","",""
-flag_settlement_nn_km_mean,population,"observed or missing","text","computed","","",""
-rural_smod_pop_pct,population,"Share of the population living in GHSL rural classes: 11 very low density rural, 12 low density rural, 13 rural cluster (class 10 water excluded)","%","GHSL GHS-SMOD E2025 R2023A, 1 km","pop_2024","+","C/D"
-flag_rural_smod_pop_pct,population,"observed or missing","text","computed","","",""
-density_inhabited,population,"Census population divided by the area of the commune's populated 100 m cells","hab/km2","computed","","-","context"
-flag_density_inhabited,population,"observed or missing","text","computed","","",""
+code_commune,referential,"HCP geographic code of the commune, stored as text",code,HCP RGPH 2024 (hcp.ma/file/242671),,,
+name_fr,referential,"Commune name as published by HCP, prefixes removed",text,HCP RGPH 2024,,,
+name_hcp,referential,Raw HCP label before prefix removal,text,HCP RGPH 2024,,,
+name_ar,referential,"Arabic name, taken from OpenStreetMap because the HCP workbook has no Arabic column",text,OSM admin_level=8,,,
+name_osm,referential,"Matched OSM polygon name, kept for traceability",text,OSM admin_level=8,,,
+province,referential,Province or prefecture the commune belongs to,text,HCP RGPH 2024,,,
+province_code,referential,HCP code of the province,code,HCP RGPH 2024,,,
+is_urban,referential,True when at least 50% of the commune population lives in the urban milieu,boolean,HCP Population_Urbaine / Population,,,
+is_rural,harmonize,not is_urban. The 129 rural communes are the population on which the rural-only indicators are normalised in the index,boolean,computed from is_urban,,,
+pop_urban_pct,referential,Share of the commune population living in the urban milieu,%,HCP Population_Urbaine / Population,pop_2024,,
+area_km2,referential,Polygon area in the metric CRS,km2,OSM admin_level=8,,-,context
+pop_2024,census,"Total legal population of the commune, RGPH 2024",inhabitants,HCP RGPH 2024,,,context
+match_score,referential,rapidfuzz WRatio between normalised HCP and OSM names,score 0-100,computed,,,
+match_method,referential,auto (score >= 85) or manual (crosswalk file),text,computed,,,
+pop_grid_raw,population,Uncalibrated WorldPop sum inside the commune polygon,inhabitants,WorldPop R2025A 2024 constrained,,,
+calib_factor,population,Census population divided by the uncalibrated grid sum; multiplies every cell of the commune,ratio,computed,,,
+factor_out_of_range,population,"True when the calibration factor falls outside [0.5, 2]",boolean,computed,,,
+flag_pop_grid,population,estimated (calibrated model) or missing (no populated cell in the polygon),text,computed,,,
+density_hab_km2,population,Census population divided by the commune area,hab/km2,computed,area_km2,-,context
+elev_wmean_m,population,Mean altitude weighted by the calibrated population,m,Copernicus DEM GLO-30,,+,D
+slope_wmean_deg,population,Mean slope in degrees weighted by the calibrated population,degrees,Copernicus DEM GLO-30,,+,D
+tri_wmean,population,Mean terrain ruggedness index (Riley 3x3) weighted by the calibrated population,index,Copernicus DEM GLO-30,,+,D
+pop_above_800m_pct,population,Share of the population living above 800 m,%,computed,pop_2024,+,D
+pop_above_1200m_pct,population,Share of the population living above 1200 m,%,computed,pop_2024,+,D
+flag_elev_wmean_m,population,observed or missing,text,computed,,,
+flag_slope_wmean_deg,population,observed or missing,text,computed,,,
+flag_tri_wmean,population,observed or missing,text,computed,,,
+flag_pop_above_800m_pct,population,observed or missing,text,computed,,,
+flag_pop_above_1200m_pct,population,observed or missing,text,computed,,,
+n_settlements,population,"Number of settlement clusters (populated cells grouped with 8-connectivity, clusters under 50 inhabitants dropped)",count,computed,,+,D
+settlements_per_1000,population,Settlement clusters per 1000 inhabitants,per 1000,computed,pop_2024,+,D
+settlement_nn_km_mean,population,Mean distance from each of the commune's clusters to its nearest other cluster,km,computed,,+,D
+flag_settlements_per_1000,population,"observed, or estimated when no cluster reached 50 inhabitants and the largest one was kept",text,computed,,,
+flag_settlement_nn_km_mean,population,observed or missing,text,computed,,,
+rural_smod_pop_pct,population,"Share of the population living in GHSL rural classes: 11 very low density rural, 12 low density rural, 13 rural cluster (class 10 water excluded)",%,"GHSL GHS-SMOD E2025 R2023A, 1 km",pop_2024,+,C/D
+flag_rural_smod_pop_pct,population,observed or missing,text,computed,,,
+density_inhabited,population,Census population divided by the area of the commune's populated 100 m cells,hab/km2,computed,,-,context
+flag_density_inhabited,population,observed or missing,text,computed,,,
 households_2024,census,"Households, RGPH 2024",households,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
 hh_size,census,"Mean household size (published by the HCP, not recomputed as households / population)",persons/household,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,,context
 pop_15_29_pct,census,Share of the population aged 15-29 (target group of the digital centres),%,"HCP RGPH 2024, Population sheet (hcp.ma/file/242671)",pop_2024,,context
@@ -66,8 +66,8 @@ establishments_per_1000,census,Georeferenced economic establishments per 1000 in
 dist_paved_road_km,census,"Mean distance from dwellings to the nearest paved road. NaN for the 17 urban communes: the HCP does not publish this value for urban areas (not applicable, never set to 0). Rural indicator only: normalise on the 129 rural communes",km,"HCP RGPH 2024, Ménages sheet (hcp.ma/file/242671)",,+,D
 n_douars,census,Number of douars recorded by the HCP (rural communes only; missing for the 17 urban communes),count,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,,D
 pop_per_douar_mean,census,Mean population per douar (rural communes only),inhabitants,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",,-,D
-dispersed_douar_pop_pct,census,"Share of scattered or dispersed douars in the population of the commune's douars as listed by the HCP (rural communes only). Numerator and denominator share the same source and coverage; flag is low_sample when douar_pop_coverage_pct < 90",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",population of the commune's listed douars,+,D
-douar_pop_coverage_pct,census,"Quality column: population listed by the douars divided by the census population (rural communes only). Below 90 the douar features carry the low_sample flag",%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,,
+dispersed_douar_pop_pct,census,Share of scattered or dispersed douars in the population of the commune's douars as listed by the HCP (rural communes only). Numerator and denominator share the same source and coverage; flag is low_sample when douar_pop_coverage_pct < 90,%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",population of the commune's listed douars,+,D
+douar_pop_coverage_pct,census,Quality column: population listed by the douars divided by the census population (rural communes only). Below 90 the douar features carry the low_sample flag,%,"HCP RGPH 2024, population by douar (hcp.ma/region-tanger/attachment/2814273)",pop_2024,,
 douar_match_rate_pct,census,"Quality column: share of the commune's douars matched to an HCP code (129/129 rural communes, 100%; missing for urban communes)",%,Computed,,,
 internet_use_est_pct,census,"Estimated share of the population aged 5+ who used internet in the three months before the census; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",population aged 5+,-,
 internet_use_f_est_pct,census,"Estimated female internet use, population aged 5+; validation target, not an index input",%,"Computed: small-area estimate calibrated on the 8 provincial rates (HCP note, p. 25 and 49)",female population aged 5+,-,
@@ -107,26 +107,26 @@ flag_dispersed_douar_pop_pct,census,"Quality flag for dispersed_douar_pop_pct: o
 flag_douar_pop_coverage_pct,census,"Quality flag for douar_pop_coverage_pct: observed, estimated, low_sample or missing",flag,Computed,,,
 flag_douar_match_rate_pct,census,"Quality flag for douar_match_rate_pct: observed, estimated, low_sample or missing",flag,Computed,,,
 flag_internet_use,census,Quality flag for the internet-use estimate: estimated,flag,Computed,,,
-tt_admin_min_wmean,accessibility,"Travel time from each populated 100 m cell to the seat of its own commune (walk to the road with Tobler's slope penalty, then drive on OSM roads), population-weighted mean. Undirected graph. OSM maps only 9 administrations in TTA (bare office=government is mostly mistagged shops), so other seats are OSM places named like the commune (flag estimated_place) or the largest settlement cluster (flag estimated_cluster); see data/processed/commune_seats.csv","min","OpenStreetMap (Geofabrik) + WorldPop calibrated grid + Copernicus DEM","pop_2024","+","D"
-tt_post_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest post office (Barid Al-Maghrib)","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
-tt_health_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest hospital, health centre, clinic or doctor (pharmacies excluded)","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
-tt_secondary_school_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest collège or lycée","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
-tt_city_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest centre of a municipality of 50,000+ inhabitants (its largest settlement cluster)","min","OpenStreetMap + WorldPop + HCP RGPH 2024","pop_2024","+","D"
-pop_over_30min_any_public_pct,accessibility,"Share of the population more than 30 min from every public service (admin, post, health, any school, youth/community centre, library); unreachable cells count as over","%","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
-pop_over_60min_admin_pct,accessibility,"Share of the population more than 60 min from the seat of its own commune","%","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
-services_per_10k,accessibility,"Public points of interest in OSM (same classes as above, deduplicated within 50 m) per 10,000 inhabitants. OSM is incomplete in the rural Rif: a low value can mean unmapped, not absent","per 10,000 inhabitants","OpenStreetMap","pop_2024","-","D"
-internet_cafe_per_10k,accessibility,"Internet cafés (amenity=internet_cafe or name 'cyber') per 10,000 inhabitants","per 10,000 inhabitants","OpenStreetMap","pop_2024","-","A"
-road_density_km_km2,accessibility,"Length of drivable OSM roads and tracks per km² of commune area (each segment assigned by its midpoint)","km/km²","OpenStreetMap","area_km2","-","D"
-track_share_pct,accessibility,"Share of road length tagged highway=track","%","OpenStreetMap","road length","+","D"
-tt_admin_min_wmean_winter,accessibility,"tt_admin_min_wmean in the winter scenario: tracks at 5 km/h, unclassified roads above 800 m at 20 km/h, same own-commune seats. For the sensitivity analysis","min","OpenStreetMap + WorldPop + Copernicus DEM","pop_2024","+","D"
-flag_tt_admin,accessibility,"How the commune seat was located: observed (administration mapped in OSM), estimated_place (OSM place named like the commune), estimated_cluster (largest settlement cluster)","category","computed","","",""
-flag_services,accessibility,"observed, or low_sample when the commune has no public point of interest in OSM","category","computed","","",""
-mobile_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal mobile phone. Context and dashboard only, never an index input (same circularity rule as the internet estimate)","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
-computer_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal computer. Context and dashboard only, never an index input. Least reliable of the three estimates: the regional base is 6.6% and the leave-one-province-out MAE is 23% of that level","%","Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)","population aged 5+","+",""
-flag_ict_own,census,"Quality flag for mobile_own_est_pct and computer_own_est_pct: estimated","flag","Computed","","",""
-youth_unemployment_pct,census,"Not available at commune level: the HCP only publishes unemployment for the population aged 15+. Not computed","%","HCP RGPH 2024","","",""
-household_ict_equipment_pct,census,"Household ICT equipment is not published by commune. Replaced by the mobile_own_est_pct and computer_own_est_pct estimates","%","HCP RGPH 2024","","",""
-pop_growth_2014_24_pct,census,"Not computed: the 2014 census is excluded from the specification and the commune boundaries have changed since","%","","","",""
+tt_admin_min_wmean,accessibility,"Travel time from each populated 100 m cell to the seat of its own commune (walk to the road with Tobler's slope penalty, then drive on OSM roads), population-weighted mean. Undirected graph. OSM maps only 9 administrations in TTA (bare office=government is mostly mistagged shops), so other seats are OSM places named like the commune (flag estimated_place) or the largest settlement cluster (flag estimated_cluster); see data/processed/commune_seats.csv",min,OpenStreetMap (Geofabrik) + WorldPop calibrated grid + Copernicus DEM,pop_2024,+,D
+tt_post_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest post office (Barid Al-Maghrib)",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
+tt_health_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest hospital, health centre, clinic or doctor (pharmacies excluded)",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
+tt_secondary_school_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest collège or lycée",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
+tt_city_min_wmean,accessibility,"Same as tt_admin_min_wmean, nearest centre of a municipality of 50,000+ inhabitants (its largest settlement cluster)",min,OpenStreetMap + WorldPop + HCP RGPH 2024,pop_2024,+,D
+pop_over_30min_any_public_pct,accessibility,"Share of the population more than 30 min from every public service (admin, post, health, any school, youth/community centre, library); unreachable cells count as over",%,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
+pop_over_60min_admin_pct,accessibility,Share of the population more than 60 min from the seat of its own commune,%,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
+services_per_10k,accessibility,"Public points of interest in OSM (same classes as above, deduplicated within 50 m) per 10,000 inhabitants. OSM is incomplete in the rural Rif: a low value can mean unmapped, not absent","per 10,000 inhabitants",OpenStreetMap,pop_2024,-,D
+internet_cafe_per_10k,accessibility,"Internet cafés (amenity=internet_cafe or name 'cyber') per 10,000 inhabitants","per 10,000 inhabitants",OpenStreetMap,pop_2024,-,A
+road_density_km_km2,accessibility,Length of drivable OSM roads and tracks per km² of commune area (each segment assigned by its midpoint),km/km²,OpenStreetMap,area_km2,-,D
+track_share_pct,accessibility,Share of road length tagged highway=track,%,OpenStreetMap,road length,+,D
+tt_admin_min_wmean_winter,accessibility,"tt_admin_min_wmean in the winter scenario: tracks at 5 km/h, unclassified roads above 800 m at 20 km/h, same own-commune seats. For the sensitivity analysis",min,OpenStreetMap + WorldPop + Copernicus DEM,pop_2024,+,D
+flag_tt_admin,accessibility,"How the commune seat was located: observed (administration mapped in OSM), estimated_place (OSM place named like the commune), estimated_cluster (largest settlement cluster)",category,computed,,,
+flag_services,accessibility,"observed, or low_sample when the commune has no public point of interest in OSM",category,computed,,,
+mobile_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal mobile phone. Context and dashboard only, never an index input (same circularity rule as the internet estimate)",%,"Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)",population aged 5+,+,
+computer_own_est_pct,census,"Estimated share of the population aged 5+ owning a personal computer. Context and dashboard only, never an index input. Least reliable of the three estimates: the regional base is 6.6% and the leave-one-province-out MAE is 23% of that level",%,"Computed: same small-area estimator as internet_use_est_pct (HCP note, p. 49-50)",population aged 5+,+,
+flag_ict_own,census,Quality flag for mobile_own_est_pct and computer_own_est_pct: estimated,flag,Computed,,,
+youth_unemployment_pct,census,Not available at commune level: the HCP only publishes unemployment for the population aged 15+. Not computed,%,HCP RGPH 2024,,,
+household_ict_equipment_pct,census,Household ICT equipment is not published by commune. Replaced by the mobile_own_est_pct and computer_own_est_pct estimates,%,HCP RGPH 2024,,,
+pop_growth_2014_24_pct,census,Not computed: the 2014 census is excluded from the specification and the commune boundaries have changed since,%,,,,
 mobile_dl_mbps_wmed,connectivity,"Population-weighted median mobile download speed (Ookla tiles, last 4 quarters)",Mbit/s,Ookla Open Data,tiles weighted by population,-,A
 mobile_ul_mbps_wmed,connectivity,Population-weighted median mobile upload speed,Mbit/s,Ookla Open Data,tiles weighted by population,-,A
 mobile_lat_ms_wmed,connectivity,Population-weighted median mobile latency,ms,Ookla Open Data,tiles weighted by population,+,A
@@ -138,59 +138,77 @@ mobile_dl_trend_pct,connectivity,"Change of the median mobile download speed, 20
 flag_mobile_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,
 flag_fixed_speed,connectivity,observed / low_sample (<30 tests or <10 devices) / missing,category,Ookla Open Data,,,
 flag_mobile_dl_trend,connectivity,observed / low_sample (one or both periods fail thresholds) / missing (no data in both periods),category,Ookla Open Data,,,
-mpi_2024,supplements,"Multidimensional poverty index MPI = H x A, 2024 (0 to 1); context only, overlaps axis C","index","HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
+mpi_2024,supplements,"Multidimensional poverty index MPI = H x A, 2024 (0 to 1); context only, overlaps axis C",index,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
 poverty_2024_pct,supplements,"Share of the population in multidimensional poverty (H), 2024; context only",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
 poverty_intensity_2024_pct,supplements,"Intensity of poverty (A): mean share of deprivations among the poor, 2024",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",poor population,+,
 poverty_vuln_2024_pct,supplements,"Share of the population vulnerable to multidimensional poverty, 2024",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
 poverty_2014_pct,supplements,"Share of the population in multidimensional poverty (H), 2014",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
 comm_deprived_2024_pct,supplements,"Share of the population deprived on the MPI indicator 'Actifs : moyens de communication', 2024. Only observed commune-level ICT measure: validation target for internet_use_est_pct, not an index input",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
 comm_deprived_2014_pct,supplements,"Same as comm_deprived_2024_pct, 2014",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
-comm_deprived_change_pts,supplements,"comm_deprived_2024_pct minus comm_deprived_2014_pct (negative = improvement)",points,Computed,,+,
-urb_vacant_housing_pct,supplements,"Vacant dwellings in the urban housing stock. Only the 37 communes with an urban part (NaN elsewhere); for a rural commune it describes its urban centre only",%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
+comm_deprived_change_pts,supplements,comm_deprived_2024_pct minus comm_deprived_2014_pct (negative = improvement),points,Computed,,+,
+urb_vacant_housing_pct,supplements,Vacant dwellings in the urban housing stock. Only the 37 communes with an urban part (NaN elsewhere); for a rural commune it describes its urban centre only,%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
 urb_precarious_housing_pct,supplements,"Precarious urban dwellings (shack/bidonville, rural-type, other). Only the 37 communes with an urban part",%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
-urb_no_public_electricity_pct,supplements,"Urban dwellings not connected to the public electricity network (100 - connected). Only the 37 communes with an urban part",%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
-urb_no_public_water_pct,supplements,"Urban dwellings not connected to the public water network. Only the 37 communes with an urban part",%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
-urb_no_public_sewer_pct,supplements,"Urban dwellings not connected to the public sewer network. Only the 37 communes with an urban part",%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
+urb_no_public_electricity_pct,supplements,Urban dwellings not connected to the public electricity network (100 - connected). Only the 37 communes with an urban part,%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
+urb_no_public_water_pct,supplements,Urban dwellings not connected to the public water network. Only the 37 communes with an urban part,%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
+urb_no_public_sewer_pct,supplements,Urban dwellings not connected to the public sewer network. Only the 37 communes with an urban part,%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
 urb_housing_deficit_rate,supplements,"Quantitative housing deficit rate as published by HCP (missing units relative to the stock): not a share, can exceed 100 in small urban centres. Only the 37 communes with an urban part",%,"HCP, Indicateurs communaux du parc logement urbain 2024 (données Datathon 2026)",urban dwellings,+,
 dist_drivable_road_km,supplements,"Mean distance from dwellings to the nearest drivable road, douar values weighted by douar population. Rural indicator only: NaN for the 17 urban communes",km,"HCP RGPH 2024, population et ménages par douar, 2nd sheet (données Datathon 2026)",douar population,+,D
 dist_primary_school_km,supplements,"Mean distance from dwellings to the nearest primary school, weighted by douar population. Rural only",km,"HCP RGPH 2024, population et ménages par douar, 2nd sheet (données Datathon 2026)",douar population,+,D
 dist_college_km,supplements,"Mean distance from dwellings to the nearest collège (lower secondary), weighted by douar population. Rural only",km,"HCP RGPH 2024, population et ménages par douar, 2nd sheet (données Datathon 2026)",douar population,+,D
 dist_lycee_km,supplements,"Mean distance from dwellings to the nearest lycée (upper secondary), weighted by douar population. Rural only",km,"HCP RGPH 2024, population et ménages par douar, 2nd sheet (données Datathon 2026)",douar population,+,D
 dist_health_km,supplements,"Mean distance from dwellings to the nearest health centre or hospital, weighted by douar population. Rural only; candidate for axis D, also checks tt_health_min_wmean",km,"HCP RGPH 2024, population et ménages par douar, 2nd sheet (données Datathon 2026)",douar population,+,D
-dist_douar_coverage_pct,supplements,"Share of the commune's douar population whose douar has published distances (HCP marks the others X). Rural only",%,Computed,douar population,,
-flag_poverty,supplements,"Quality flag for the poverty columns: observed or missing",flag,Computed,,,
+dist_douar_coverage_pct,supplements,Share of the commune's douar population whose douar has published distances (HCP marks the others X). Rural only,%,Computed,douar population,,
+flag_poverty,supplements,Quality flag for the poverty columns: observed or missing,flag,Computed,,,
 flag_urb_housing,supplements,"Quality flag for the urb_* columns: observed, or missing when the commune has no urban part",flag,Computed,,,
 flag_douar_distances,supplements,"Quality flag for the dist_*_km douar columns: observed, low_sample (coverage below 90%) or missing (urban commune)",flag,Computed,,,
-type,clustering,"Commune type 1..k, ordered by mean IVNC so that type 1 is always the least vulnerable",category,"Computed: Ward then K-means on the four IVNC axes (src.clustering)",,,
-type_label,clustering,"Short French name of the type (Urbain connecté, Rural sous-équipé, Enclavé et sous-équipé, ...). Read it with the policy in typology_profiles.csv",text,"Computed: named from the mean axis profile (src.clustering)",,,
-transitional,clustering,"True when the commune keeps its type in fewer than 70% of the 500 bootstrap runs",bool,"Computed: bootstrap stability (src.clustering)",,,
-type_stability,clustering,"Share of the 500 bootstrap runs in which the commune keeps its assigned type",share 0-1,"Computed: bootstrap stability (src.clustering)",,,
-n_communes,clustering,"Number of communes in the type (typology_profiles.csv)",communes,"Computed: src.clustering",,,
-province_main,clustering,"Province with the most communes in the type (typology_profiles.csv; a count, not a population weight)",province,"Computed: src.clustering",,,
+axis_A,index,"Infrastructure and digital connectivity vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS A,Available indicator weights,+,A
+n_indicators_A,index,Number of non-missing indicators used to calculate axis A.,count,Computed,,+,A
+axis_B,index,"Human vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS B,Available indicator weights,+,B
+n_indicators_B,index,Number of non-missing indicators used to calculate axis B.,count,Computed,,+,B
+axis_C,index,"Socio-economic vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS C,Available indicator weights,+,C
+n_indicators_C,index,Number of non-missing indicators used to calculate axis C.,count,Computed,,+,C
+axis_D,index,"Territorial isolation and accessibility vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS D,Available indicator weights,+,D
+n_indicators_D,index,Number of non-missing indicators used to calculate axis D.,count,Computed,,+,D
+ivnc,index,"Main IVNC: arithmetic mean of the four axis scores multiplied by 100, clipped to the 0-100 range.",index (0-100),Computed from axes A-D,Equal weight for four axes,+,A/B/C/D
+ivnc_participative,index,"Participatory IVNC variant; not yet calculated, therefore intentionally missing.",index (0-100),Not available,,+,context
+ivnc_pca,index,Alternative IVNC calculated using weights derived from the first principal component.,index (0-100),Computed from PCA of axes A-D,PCA squared loadings,+,A/B/C/D
+ivnc_class,index,"Quintile class of the main IVNC, from class 1 to class 5.",class (1-5),Computed from IVNC ranks,146 communes,+,context
+rank,index,Descending rank of the main IVNC; rank 1 indicates the most vulnerable commune.,rank,Computed from IVNC,146 communes,-,context
+profile,index,"Dominant vulnerability dimension based on the highest standardized Z-score among Infrastructure, Human and Enclavement.",category,Computed from axis scores,,-,context
+rank_median,index,Median commune rank across Monte Carlo simulations.,rank,Monte Carlo simulations,"10,000 simulations",-,context
+rank_p05,index,Fifth percentile of the commune rank across Monte Carlo simulations.,rank,Monte Carlo simulations,"10,000 simulations",-,context
+rank_p95,index,Ninety-fifth percentile of the commune rank across Monte Carlo simulations.,rank,Monte Carlo simulations,"10,000 simulations",-,context
+top20_probability,index,Share of Monte Carlo simulations in which the commune belongs to the 20 percent most vulnerable communes.,probability (0-1),Monte Carlo simulations,"10,000 simulations",+,context
+robust_top20,index,True when the commune belongs to the most vulnerable 20 percent in at least 80 percent of Monte Carlo simulations.,boolean,Monte Carlo simulations,"10,000 simulations",+,context
+type,clustering,"Commune type 1..k, ordered by mean IVNC so that type 1 is always the least vulnerable",category,Computed: Ward then K-means on the four IVNC axes (src.clustering),,,
+type_label,clustering,"Short French name of the type (Urbain connecté, Rural sous-équipé, Enclavé et sous-équipé, ...). Read it with the policy in typology_profiles.csv",text,Computed: named from the mean axis profile (src.clustering),,,
+transitional,clustering,True when the commune keeps its type in fewer than 70% of the 500 bootstrap runs,bool,Computed: bootstrap stability (src.clustering),,,
+type_stability,clustering,Share of the 500 bootstrap runs in which the commune keeps its assigned type,share 0-1,Computed: bootstrap stability (src.clustering),,,
+n_communes,clustering,Number of communes in the type (typology_profiles.csv),communes,Computed: src.clustering,,,
+province_main,clustering,"Province with the most communes in the type (typology_profiles.csv; a count, not a population weight)",province,Computed: src.clustering,,,
 policy,clustering,"Recommended public action for the type, in French (typology_profiles.csv)",text,"Spec section 13, attached in src.clustering",,,
-lisa_class,spatial,"Local Moran (LISA) quadrant after Benjamini-Hochberg FDR: HH, LH, LL, HL, or ns (not significant)",category,"Computed: esda Moran_Local on Queen contiguity (src.spatial)",,,
-lisa_p,spatial,"Permutation p-value of the local Moran statistic (9 999 permutations, seed 42)",p-value,"Computed: esda Moran_Local (src.spatial)",,,
-lisa_p_fdr,spatial,"True when the commune stays significant after Benjamini-Hochberg FDR at alpha 0.05",bool,"Computed: esda.fdr (src.spatial)",,,
+lisa_class,spatial,"Local Moran (LISA) quadrant after Benjamini-Hochberg FDR: HH, LH, LL, HL, or ns (not significant)",category,Computed: esda Moran_Local on Queen contiguity (src.spatial),,,
+lisa_p,spatial,"Permutation p-value of the local Moran statistic (9 999 permutations, seed 42)",p-value,Computed: esda Moran_Local (src.spatial),,,
+lisa_p_fdr,spatial,True when the commune stays significant after Benjamini-Hochberg FDR at alpha 0.05,bool,Computed: esda.fdr (src.spatial),,,
 gi_z,spatial,"Getis-Ord Gi* z-score of the IVNC, used as a control of the HH clusters",z-score,"Computed: esda G_Local, binary weights with self-weight (src.spatial)",,,
-lisa_class_A,spatial,"LISA class of axis A (infrastructure), same FDR rule as lisa_class",category,"Computed: esda Moran_Local (src.spatial)",,,
-lisa_class_B,spatial,"LISA class of axis B (competences), same FDR rule as lisa_class",category,"Computed: esda Moran_Local (src.spatial)",,,
-lisa_class_C,spatial,"LISA class of axis C (socio-economic), same FDR rule as lisa_class",category,"Computed: esda Moran_Local (src.spatial)",,,
-lisa_class_D,spatial,"LISA class of axis D (enclavement), same FDR rule as lisa_class",category,"Computed: esda Moran_Local (src.spatial)",,,
-lisa_class_bv,spatial,"Bivariate LISA class of the IVNC against the estimated internet use (context, never an index input)",category,"Computed: esda Moran_Local_BV (src.spatial)",,,
-variable,spatial,"Variable analysed in the row (hotspots_global.csv): ivnc, axis_A..D, or a context column",text,"Computed: src.spatial",,,
-moran_i,spatial,"Global Moran's I of the variable (hotspots_global.csv)",index -1 to 1,"Computed: esda Moran, 9 999 permutations (src.spatial)",,,
-moran_p,spatial,"Permutation p-value of the global Moran's I (hotspots_global.csv)",p-value,"Computed: esda Moran (src.spatial)",,,
-moran_z,spatial,"z-score of the global Moran's I (hotspots_global.csv)",z-score,"Computed: esda Moran (src.spatial)",,,
-fdr_threshold,spatial,"Benjamini-Hochberg p-value threshold applied to that variable (hotspots_global.csv)",p-value,"Computed: esda.fdr (src.spatial)",,,
-n_significant,spatial,"Number of communes significant after FDR for that variable (hotspots_global.csv)","communes","Computed: src.spatial",,,
-n_hh,spatial,"Number of HH communes for that variable (hotspots_global.csv)","communes","Computed: src.spatial",,,
-n_lh,spatial,"Number of LH communes for that variable (hotspots_global.csv)","communes","Computed: src.spatial",,,
-n_ll,spatial,"Number of LL communes for that variable (hotspots_global.csv)","communes","Computed: src.spatial",,,
-n_hl,spatial,"Number of HL communes for that variable (hotspots_global.csv)","communes","Computed: src.spatial",,,
-n_ns,spatial,"Number of non-significant communes for that variable (hotspots_global.csv)","communes","Computed: src.spatial",,,
-hh_confirmed_by_gi,spatial,"HH communes also significant positive under Getis-Ord Gi* (hotspots_global.csv)","communes","Computed: src.spatial",,,
-knn6_changed,spatial,"Communes whose LISA class changes when using 6 nearest neighbours instead of Queen contiguity (IVNC only)","communes","Computed: src.spatial",,,
-knn6_lost,spatial,"Communes significant with Queen but not significant with KNN-6 (hotspots_global.csv)","communes","Computed: src.spatial",,,
-knn6_gained,spatial,"Communes significant with KNN-6 but not with Queen (hotspots_global.csv)","communes","Computed: src.spatial",,,
-knn6_switched,spatial,"Communes significant under both but in a different LISA class (hotspots_global.csv)","communes","Computed: src.spatial",,,
-
+lisa_class_A,spatial,"LISA class of axis A (infrastructure), same FDR rule as lisa_class",category,Computed: esda Moran_Local (src.spatial),,,
+lisa_class_B,spatial,"LISA class of axis B (competences), same FDR rule as lisa_class",category,Computed: esda Moran_Local (src.spatial),,,
+lisa_class_C,spatial,"LISA class of axis C (socio-economic), same FDR rule as lisa_class",category,Computed: esda Moran_Local (src.spatial),,,
+lisa_class_D,spatial,"LISA class of axis D (enclavement), same FDR rule as lisa_class",category,Computed: esda Moran_Local (src.spatial),,,
+lisa_class_bv,spatial,"Bivariate LISA class of the IVNC against the estimated internet use (context, never an index input)",category,Computed: esda Moran_Local_BV (src.spatial),,,
+variable,spatial,"Variable analysed in the row (hotspots_global.csv): ivnc, axis_A..D, or a context column",text,Computed: src.spatial,,,
+moran_i,spatial,Global Moran's I of the variable (hotspots_global.csv),index -1 to 1,"Computed: esda Moran, 9 999 permutations (src.spatial)",,,
+moran_p,spatial,Permutation p-value of the global Moran's I (hotspots_global.csv),p-value,Computed: esda Moran (src.spatial),,,
+moran_z,spatial,z-score of the global Moran's I (hotspots_global.csv),z-score,Computed: esda Moran (src.spatial),,,
+fdr_threshold,spatial,Benjamini-Hochberg p-value threshold applied to that variable (hotspots_global.csv),p-value,Computed: esda.fdr (src.spatial),,,
+n_significant,spatial,Number of communes significant after FDR for that variable (hotspots_global.csv),communes,Computed: src.spatial,,,
+n_hh,spatial,Number of HH communes for that variable (hotspots_global.csv),communes,Computed: src.spatial,,,
+n_lh,spatial,Number of LH communes for that variable (hotspots_global.csv),communes,Computed: src.spatial,,,
+n_ll,spatial,Number of LL communes for that variable (hotspots_global.csv),communes,Computed: src.spatial,,,
+n_hl,spatial,Number of HL communes for that variable (hotspots_global.csv),communes,Computed: src.spatial,,,
+n_ns,spatial,Number of non-significant communes for that variable (hotspots_global.csv),communes,Computed: src.spatial,,,
+hh_confirmed_by_gi,spatial,HH communes also significant positive under Getis-Ord Gi* (hotspots_global.csv),communes,Computed: src.spatial,,,
+knn6_changed,spatial,Communes whose LISA class changes when using 6 nearest neighbours instead of Queen contiguity (IVNC only),communes,Computed: src.spatial,,,
+knn6_lost,spatial,Communes significant with Queen but not significant with KNN-6 (hotspots_global.csv),communes,Computed: src.spatial,,,
+knn6_gained,spatial,Communes significant with KNN-6 but not with Queen (hotspots_global.csv),communes,Computed: src.spatial,,,
+knn6_switched,spatial,Communes significant under both but in a different LISA class (hotspots_global.csv),communes,Computed: src.spatial,,,

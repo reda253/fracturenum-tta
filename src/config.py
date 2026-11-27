@@ -166,6 +166,57 @@ XY_VALIDATION_DOUARS = INTERIM / "xy_validation_douars.csv"  # git-ignored
 XY_VALIDATION_SUMMARY = PROCESSED / "xy_validation_summary.csv"  # aggregates only
 # douar-based features: coverage below this share of the population -> low_sample
 LOW_SAMPLE_COVERAGE = 90.0
+# ------------------------------------------------------------------
+# IVNC - Indicateurs utilisés pour construire l'indice
+# ------------------------------------------------------------------
+
+INDEX_SEED = 42
+MC_DRAWS = 10_000
+IVNC_OUT = PROCESSED / "ivnc_results.csv"
+
+INDEX_INDICATORS = {
+    "A": [
+        {"column": "mobile_dl_mbps_wmed", "transform": None},
+        {"column": "mobile_lat_ms_wmed", "transform": "log1p"},
+        {"column": "fixed_dl_mbps_wmed", "transform": None},
+        {"column": "mobile_tests_per_1000", "transform": "log1p"},
+        {"column": "internet_cafe_per_10k", "transform": "log1p"},
+    ],
+    "B": [
+        {"column": "illiteracy_10p_f_pct", "transform": None},
+        {"column": "primary_or_less_pct", "transform": None},
+        {"column": "reads_french_pct", "transform": None},
+        {"column": "pop_60p_pct", "transform": None},
+    ],
+    "C": [
+        {"column": "unemployment_pct", "transform": None},
+        {"column": "activity_f_pct", "transform": None},
+        {"column": "no_running_water_pct", "transform": None},
+        {"column": "wood_fuel_pct", "transform": "log1p"},
+        {"column": "establishments_per_1000", "transform": None},
+        {"column": "rural_smod_pop_pct", "transform": None},
+    ],
+    "D": [
+        {"column": "tt_admin_min_wmean", "transform": None},
+        {"column": "tt_health_min_wmean", "transform": None},
+        {"column": "pop_over_30min_any_public_pct", "transform": "log1p"},
+        {"column": "slope_wmean_deg", "transform": None},
+        {"column": "dist_paved_road_km", "transform": None},
+        {"column": "dispersed_douar_pop_pct", "transform": None},
+    ],
+}
+
+INDEX_RURAL_ONLY = [
+    "dist_paved_road_km",
+    "dispersed_douar_pop_pct",
+]
+
+INDEX_LOW_SAMPLE_FLAGS = {
+    "mobile_dl_mbps_wmed": "flag_mobile_speed",
+    "mobile_lat_ms_wmed": "flag_mobile_speed",
+    "fixed_dl_mbps_wmed": "flag_fixed_speed",
+    "dispersed_douar_pop_pct": "flag_dispersed_douar_pop_pct",
+}
 
 # --- cartography: the shared map standard (src/maps.py) ---------------------
 # Every module draws its maps through src/maps.py so the report, the notebook
@@ -188,8 +239,7 @@ LISA_ORDER = ["HH", "LL", "HL", "LH", "ns"]
 SOURCE_LINE = "Source : HCP RGPH 2024, Ookla, OSM — calculs FractureNum"
 
 # --- analysis: typology and hotspots ----------------------------------------
-# Written by src.index (Alae); clustering and spatial read it when it exists.
-IVNC_OUT = PROCESSED / "ivnc_results.csv"
+# Read from IVNC_OUT (defined in the index block above, written by src.index).
 
 TYPOLOGY_OUT = PROCESSED / "typology.csv"
 TYPOLOGY_PROFILES_OUT = PROCESSED / "typology_profiles.csv"

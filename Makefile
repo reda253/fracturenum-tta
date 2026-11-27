@@ -1,4 +1,4 @@
-.PHONY: data referential features analysis app test
+.PHONY: data referential features features-cached analysis app test
 
 data:
 	python -m src.collect
@@ -13,6 +13,20 @@ features: referential
 	python -m src.accessibility
 	python -m src.supplements
 	python -m src.harmonize
+	python -m src.supplements --validate
+
+# Chemins des tables de couches commises (data/processed/)
+P = data/processed
+# $(call run,<table>,<module>) : lance le module seulement si la table manque
+run = $(if $(wildcard $(P)/$(1)),@echo [cached] $(1) present - skip $(2),python -m $(2))
+features-cached:
+	$(call run,communes_ref.gpkg,src.referential)
+	$(call run,population_communes.csv,src.population)
+	$(call run,census_communes.csv,src.census)
+	$(call run,connectivity_communes.csv,src.connectivity)
+	$(call run,accessibility_communes.csv,src.accessibility)
+	$(call run,supplements_communes.csv,src.supplements)
+	$(call run,communes_features.csv,src.harmonize)
 	python -m src.supplements --validate
 
 analysis:
