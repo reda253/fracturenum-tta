@@ -221,6 +221,16 @@ def choropleth(gdf: gpd.GeoDataFrame, column: str, *, scheme: str = "quintiles",
     return ax
 
 
+def _legend_title(column: str) -> str:
+    """Human, French legend title; the column name alone is not readable."""
+    known = {
+        "lisa_class": "Classe LISA",
+        "type_label": "Type de commune",
+        "province": "Province",
+    }
+    return known.get(column, column.replace("_", " "))
+
+
 def categorical(gdf: gpd.GeoDataFrame, column: str, *, colors=None,
                 title: str = "", ax=None):
     """Categorical map (commune types, LISA classes); returns the ``Axes``.
@@ -257,7 +267,7 @@ def categorical(gdf: gpd.GeoDataFrame, column: str, *, colors=None,
     if handles:
         ax.legend(
             handles=handles, loc="lower right", frameon=False,
-            fontsize=8, title=column, title_fontsize=9,
+            fontsize=8, title=_legend_title(column), title_fontsize=9,
         )
 
     if "province" in data.columns:
