@@ -1,0 +1,5 @@
+axis_A,axis_B,axis_C,axis_D,type,n_communes,population,mean_ivnc,province_main,provinces,type_label,policy
+0.4502,0.2442,0.2439,0.0937,1,18,2577691,25.8008,Al Hoceima,"Al Hoceima (4), Tanger-Assilah (4), M'diq-Fnideq (3), Larache (2), Tétouan (2), Chefchaouen (1), Fahs-Anjra (1), Ouezzane (1)",Urbain connecté,"Maintenir l'infrastructure, développer les e-services avancés"
+0.5918,0.5064,0.5038,0.2489,2,34,486730,46.2737,Tétouan,"Tétouan (9), Tanger-Assilah (6), Al Hoceima (5), Fahs-Anjra (5), Chefchaouen (5), Larache (3), M'diq-Fnideq (1)",Rural moyennement équipé,Renforcer la couverture et l'accompagnement de proximité
+0.6855,0.6941,0.646,0.3492,3,54,505934,59.3699,Larache,"Larache (12), Ouezzane (12), Al Hoceima (10), Tétouan (9), Chefchaouen (7), Tanger-Assilah (2), Fahs-Anjra (1), M'diq-Fnideq (1)","Rural sous-équipé, compétences fragiles","Médiation numérique et formation, en plus de la couverture"
+0.7742,0.6326,0.7012,0.5931,4,40,459867,67.53,Al Hoceima,"Al Hoceima (17), Chefchaouen (15), Ouezzane (4), Larache (2), Tétouan (2)",Enclavé et sous-équipé,Unités mobiles et centres de proximité

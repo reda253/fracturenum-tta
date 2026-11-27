@@ -161,3 +161,11 @@ dist_douar_coverage_pct,supplements,"Share of the commune's douar population who
 flag_poverty,supplements,"Quality flag for the poverty columns: observed or missing",flag,Computed,,,
 flag_urb_housing,supplements,"Quality flag for the urb_* columns: observed, or missing when the commune has no urban part",flag,Computed,,,
 flag_douar_distances,supplements,"Quality flag for the dist_*_km douar columns: observed, low_sample (coverage below 90%) or missing (urban commune)",flag,Computed,,,
+type,clustering,"Commune type 1..k, ordered by mean IVNC so that type 1 is always the least vulnerable",category,"Computed: Ward then K-means on the four IVNC axes (src.clustering)",,,
+type_label,clustering,"Short French name of the type (Urbain connecté, Rural sous-équipé, Enclavé et sous-équipé, ...). Read it with the policy in typology_profiles.csv",text,"Computed: named from the mean axis profile (src.clustering)",,,
+transitional,clustering,"True when the commune keeps its type in fewer than 70% of the 500 bootstrap runs",bool,"Computed: bootstrap stability (src.clustering)",,,
+type_stability,clustering,"Share of the 500 bootstrap runs in which the commune keeps its assigned type",share 0-1,"Computed: bootstrap stability (src.clustering)",,,
+n_communes,clustering,"Number of communes in the type (typology_profiles.csv)",communes,"Computed: src.clustering",,,
+province_main,clustering,"Province with the most communes in the type (typology_profiles.csv; a count, not a population weight)",province,"Computed: src.clustering",,,
+policy,clustering,"Recommended public action for the type, in French (typology_profiles.csv)",text,"Spec section 13, attached in src.clustering",,,
+

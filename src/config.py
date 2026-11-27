@@ -186,3 +186,22 @@ LISA_COLORS = {
 }
 LISA_ORDER = ["HH", "LL", "HL", "LH", "ns"]
 SOURCE_LINE = "Source : HCP RGPH 2024, Ookla, OSM — calculs FractureNum"
+
+# --- analysis: typology and hotspots ----------------------------------------
+# Written by src.index (Alae); clustering and spatial read it when it exists.
+IVNC_OUT = PROCESSED / "ivnc_results.csv"
+
+TYPOLOGY_OUT = PROCESSED / "typology.csv"
+TYPOLOGY_PROFILES_OUT = PROCESSED / "typology_profiles.csv"
+TYPOLOGY_K = 4                    # chosen after the scan in notebook 04
+TYPOLOGY_K_RANGE = (3, 7)         # inclusive bounds of the k scan
+CLUSTER_SEED = 42
+CLUSTER_BOOTSTRAP = 500
+TRANSITIONAL_THRESHOLD = 0.7      # a commune below this stability is transitional
+MIN_TYPE_SIZE = 8                 # a smaller type is not a policy group
+
+HOTSPOTS_OUT = PROCESSED / "hotspots.csv"
+HOTSPOTS_GLOBAL_OUT = PROCESSED / "hotspots_global.csv"
+SPATIAL_SEED = 42
+SPATIAL_PERMUTATIONS = 999
+LISA_ALPHA = 0.05

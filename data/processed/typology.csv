@@ -1,0 +1,147 @@
+code_commune,type,type_label,transitional,type_stability
+10510101,1,Urbain connecté,False,1.0
+10510103,2,Rural moyennement équipé,False,0.73
+10510105,1,Urbain connecté,False,0.98
+10510107,1,Urbain connecté,False,1.0
+10510109,1,Urbain connecté,False,1.0
+10510301,3,"Rural sous-équipé, compétences fragiles",False,0.976
+10510303,3,"Rural sous-équipé, compétences fragiles",False,0.91
+10510305,4,Enclavé et sous-équipé,False,0.978
+10510307,4,Enclavé et sous-équipé,True,0.576
+10510703,4,Enclavé et sous-équipé,False,0.996
+10510705,4,Enclavé et sous-équipé,False,0.992
+10510707,4,Enclavé et sous-équipé,False,0.996
+10510711,4,Enclavé et sous-équipé,False,0.994
+10510719,3,"Rural sous-équipé, compétences fragiles",False,0.768
+10510721,4,Enclavé et sous-équipé,False,0.982
+10510727,4,Enclavé et sous-équipé,True,0.66
+10510901,4,Enclavé et sous-équipé,False,0.998
+10510909,4,Enclavé et sous-équipé,False,0.996
+10510913,4,Enclavé et sous-équipé,False,0.844
+10510915,4,Enclavé et sous-équipé,False,0.972
+10510917,4,Enclavé et sous-équipé,False,0.954
+10510923,4,Enclavé et sous-équipé,True,0.534
+10510925,4,Enclavé et sous-équipé,False,0.996
+10511101,2,Rural moyennement équipé,False,0.976
+10511107,3,"Rural sous-équipé, compétences fragiles",False,0.942
+10511109,2,Rural moyennement équipé,False,0.966
+10511115,2,Rural moyennement équipé,False,0.974
+10511121,3,"Rural sous-équipé, compétences fragiles",False,0.968
+10511125,3,"Rural sous-équipé, compétences fragiles",False,0.818
+10511303,2,Rural moyennement équipé,False,0.924
+10511305,4,Enclavé et sous-équipé,False,0.852
+10511311,4,Enclavé et sous-équipé,False,0.968
+10511313,3,"Rural sous-équipé, compétences fragiles",False,0.948
+10511317,3,"Rural sous-équipé, compétences fragiles",False,0.884
+10511319,3,"Rural sous-équipé, compétences fragiles",False,0.986
+10511323,3,"Rural sous-équipé, compétences fragiles",False,0.762
+11510101,1,Urbain connecté,False,1.0
+11510303,2,Rural moyennement équipé,False,0.936
+11510313,4,Enclavé et sous-équipé,False,0.996
+11510323,4,Enclavé et sous-équipé,False,0.996
+11510501,2,Rural moyennement équipé,True,0.484
+11510503,2,Rural moyennement équipé,True,0.632
+11510505,4,Enclavé et sous-équipé,False,0.964
+11510507,3,"Rural sous-équipé, compétences fragiles",False,0.816
+11510509,3,"Rural sous-équipé, compétences fragiles",False,0.914
+11510511,3,"Rural sous-équipé, compétences fragiles",False,0.842
+11510513,4,Enclavé et sous-équipé,False,0.806
+11510515,3,"Rural sous-équipé, compétences fragiles",False,0.908
+11510605,3,"Rural sous-équipé, compétences fragiles",False,0.772
+11510607,4,Enclavé et sous-équipé,False,0.714
+11510615,4,Enclavé et sous-équipé,False,0.994
+11510621,4,Enclavé et sous-équipé,False,0.96
+11510701,3,"Rural sous-équipé, compétences fragiles",True,0.52
+11510707,2,Rural moyennement équipé,True,0.6
+11510709,4,Enclavé et sous-équipé,False,0.91
+11510711,3,"Rural sous-équipé, compétences fragiles",False,0.89
+11510713,2,Rural moyennement équipé,False,0.756
+11510901,4,Enclavé et sous-équipé,False,0.872
+11510909,4,Enclavé et sous-équipé,False,0.994
+11510911,4,Enclavé et sous-équipé,False,0.998
+11510917,4,Enclavé et sous-équipé,False,0.98
+11510919,4,Enclavé et sous-équipé,False,0.998
+11511103,4,Enclavé et sous-équipé,False,0.994
+11511105,4,Enclavé et sous-équipé,False,0.96
+12270305,2,Rural moyennement équipé,False,0.97
+12270311,2,Rural moyennement équipé,False,0.926
+12270313,2,Rural moyennement équipé,True,0.604
+12270321,3,"Rural sous-équipé, compétences fragiles",True,0.674
+12270501,1,Urbain connecté,True,0.614
+12270505,2,Rural moyennement équipé,False,0.93
+12270509,2,Rural moyennement équipé,False,0.97
+13310101,1,Urbain connecté,False,1.0
+13310103,1,Urbain connecté,False,1.0
+13310701,3,"Rural sous-équipé, compétences fragiles",False,0.726
+13310703,3,"Rural sous-équipé, compétences fragiles",True,0.686
+13310705,2,Rural moyennement équipé,True,0.67
+13310711,4,Enclavé et sous-équipé,True,0.586
+13310715,3,"Rural sous-équipé, compétences fragiles",False,0.976
+13310717,2,Rural moyennement équipé,True,0.53
+13310901,3,"Rural sous-équipé, compétences fragiles",False,0.936
+13310903,3,"Rural sous-équipé, compétences fragiles",False,0.938
+13310905,3,"Rural sous-équipé, compétences fragiles",False,0.908
+13310913,3,"Rural sous-équipé, compétences fragiles",False,0.974
+13310915,4,Enclavé et sous-équipé,True,0.614
+13311103,3,"Rural sous-équipé, compétences fragiles",False,0.742
+13311107,3,"Rural sous-équipé, compétences fragiles",False,0.718
+13311109,3,"Rural sous-équipé, compétences fragiles",False,0.916
+13311111,2,Rural moyennement équipé,False,0.88
+13311112,3,"Rural sous-équipé, compétences fragiles",False,0.71
+13311113,3,"Rural sous-équipé, compétences fragiles",False,0.804
+14050109,1,Urbain connecté,False,1.0
+14050701,3,"Rural sous-équipé, compétences fragiles",False,0.99
+14050705,3,"Rural sous-équipé, compétences fragiles",False,0.99
+14050707,3,"Rural sous-équipé, compétences fragiles",False,0.926
+14050715,3,"Rural sous-équipé, compétences fragiles",True,0.652
+14050901,4,Enclavé et sous-équipé,False,0.966
+14050903,3,"Rural sous-équipé, compétences fragiles",False,0.974
+14050905,3,"Rural sous-équipé, compétences fragiles",False,0.984
+14050909,4,Enclavé et sous-équipé,False,0.806
+14051107,4,Enclavé et sous-équipé,False,0.974
+14051111,4,Enclavé et sous-équipé,False,0.904
+14051303,3,"Rural sous-équipé, compétences fragiles",False,0.71
+14051309,3,"Rural sous-équipé, compétences fragiles",False,0.988
+14051311,3,"Rural sous-équipé, compétences fragiles",False,0.934
+14051313,3,"Rural sous-équipé, compétences fragiles",False,0.978
+14051317,3,"Rural sous-équipé, compétences fragiles",False,0.948
+14051319,3,"Rural sous-équipé, compétences fragiles",False,0.956
+1511010,1,Urbain connecté,False,1.0
+15110101,1,Urbain connecté,False,1.0
+15110109,1,Urbain connecté,False,1.0
+15110303,2,Rural moyennement équipé,False,0.956
+15110311,2,Rural moyennement équipé,False,0.97
+15110313,2,Rural moyennement équipé,False,0.974
+15110315,2,Rural moyennement équipé,False,0.866
+15110501,3,"Rural sous-équipé, compétences fragiles",False,0.936
+15110505,2,Rural moyennement équipé,False,0.972
+15110507,3,"Rural sous-équipé, compétences fragiles",True,0.596
+15110517,1,Urbain connecté,False,0.946
+15110519,2,Rural moyennement équipé,True,0.698
+15710107,1,Urbain connecté,False,0.814
+15710111,1,Urbain connecté,False,1.0
+15710301,3,"Rural sous-équipé, compétences fragiles",True,0.698
+15710303,3,"Rural sous-équipé, compétences fragiles",False,0.914
+15710305,3,"Rural sous-équipé, compétences fragiles",False,0.896
+15710307,3,"Rural sous-équipé, compétences fragiles",False,0.98
+15710309,2,Rural moyennement équipé,False,0.972
+15710311,3,"Rural sous-équipé, compétences fragiles",False,0.786
+15710315,2,Rural moyennement équipé,False,0.902
+15710317,2,Rural moyennement équipé,False,0.974
+15710319,2,Rural moyennement équipé,True,0.636
+15710321,4,Enclavé et sous-équipé,True,0.51
+15710501,2,Rural moyennement équipé,True,0.526
+15710505,3,"Rural sous-équipé, compétences fragiles",True,0.662
+15710507,2,Rural moyennement équipé,False,0.97
+15710513,3,"Rural sous-équipé, compétences fragiles",True,0.576
+15710515,2,Rural moyennement équipé,False,0.972
+15710517,2,Rural moyennement équipé,False,0.92
+15710519,4,Enclavé et sous-équipé,False,0.998
+15710523,2,Rural moyennement équipé,False,0.972
+15710525,3,"Rural sous-équipé, compétences fragiles",False,0.774
+15710527,3,"Rural sous-équipé, compétences fragiles",False,0.962
+15730101,1,Urbain connecté,False,1.0
+15730103,1,Urbain connecté,False,1.0
+15730105,1,Urbain connecté,False,1.0
+15730107,3,"Rural sous-équipé, compétences fragiles",False,0.86
+15730109,2,Rural moyennement équipé,False,0.976
