@@ -206,7 +206,7 @@ def axis_scores(df, normalized):
         score = numerator / denominator.replace(0, np.nan)
 
         results[f"axis_{axis}"] = score
-        results[f"n_indicators_{axis}"] = values.notna().sum(axis=1)
+        results[f"n_indicators_{axis}"] = df[columns].notna().sum(axis=1)
 
     return results
 
@@ -519,11 +519,10 @@ def main():
 
     results["ivnc"] = ivnc
     results["ivnc_pca"] = ivnc_pca
-    # Indice participatif non disponible à ce stade.
-    results["ivnc_participative"] = np.nan
     results["ivnc_class"] = ivnc_class
     results["rank"] = rank
     results["profile"] = commune_profile
+    results["ivnc_participative"] = np.nan
     results = pd.concat(
         [results.reset_index(drop=True),
          mc_results.reset_index(drop=True)],
@@ -533,11 +532,14 @@ def main():
     results = results.sort_values("code_commune").reset_index(drop=True)
 
     # Enregistrement avec les contrôles du projet.
-    output_path = save_processed(results, "ivnc_results", allowed_missing=("ivnc_participative",))
-    # Validation externe avec les taux HCP
-    validate(results)
-
+    output_path = save_processed(
+        results,
+        "ivnc_results",
+        allowed_missing=("ivnc_participative",),
+    )
     print("\n=== RÉSULTATS ===")
+    # Validation indépendante avec les données HCP.
+    validation = validate(results)
     print(f"Fichier créé : {output_path}")
     print(f"Nombre de communes : {len(results)}")
     print(f"IVNC moyen : {results['ivnc'].mean():.2f}")
