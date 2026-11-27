@@ -97,6 +97,26 @@ def global_moran(y, w, seed: int = config.SPATIAL_SEED) -> dict:
     }
 
 
+def _check_permutation_floor(threshold: float, n: int,
+                             alpha: float = config.LISA_ALPHA) -> float:
+    """Guard against an unreachable FDR threshold.
+
+    With P permutations the smallest p-value esda can return is 1/(P+1). The
+    Benjamini-Hochberg threshold cannot exceed alpha/n, so when
+    alpha/n < 1/(P+1) no commune can ever be declared significant, whatever
+    the signal. That is a design error, not a result: fail loudly.
+    """
+    floor = 1.0 / (config.SPATIAL_PERMUTATIONS + 1)
+    if threshold < floor:
+        needed = int(np.ceil(n / alpha))
+        raise ValueError(
+            f"FDR threshold {threshold:.5f} is below the permutation floor "
+            f"{floor:.5f}: no commune can be significant. Raise "
+            f"SPATIAL_PERMUTATIONS above {needed} (alpha={alpha}, n={n})."
+        )
+    return threshold
+
+
 def local_moran(y, w, seed: int = config.SPATIAL_SEED,
                 alpha: float = config.LISA_ALPHA) -> tuple[pd.DataFrame, float]:
     """LISA quadrants, permutation p-values and Benjamini-Hochberg FDR."""
@@ -104,7 +124,9 @@ def local_moran(y, w, seed: int = config.SPATIAL_SEED,
         np.asarray(y, dtype="float64"), w,
         permutations=config.SPATIAL_PERMUTATIONS, seed=seed,
     )
-    threshold = float(fdr(statistic.p_sim, alpha))
+    threshold = _check_permutation_floor(
+        float(fdr(statistic.p_sim, alpha)), len(statistic.p_sim), alpha
+    )
     significant = statistic.p_sim <= threshold
     classes = np.select(
         [statistic.q == 1, statistic.q == 2, statistic.q == 3, statistic.q == 4],
@@ -146,7 +168,9 @@ def bivariate(x, y, w, seed: int = config.SPATIAL_SEED,
     statistic = Moran_Local_BV(
         x, y, w, permutations=config.SPATIAL_PERMUTATIONS, seed=seed,
     )
-    threshold = float(fdr(statistic.p_sim, alpha))
+    threshold = _check_permutation_floor(
+        float(fdr(statistic.p_sim, alpha)), len(statistic.p_sim), alpha
+    )
     significant = statistic.p_sim <= threshold
     quadrant = getattr(statistic, "q", None)
     if quadrant is None:  # older esda builds: derive the quadrant from the signs

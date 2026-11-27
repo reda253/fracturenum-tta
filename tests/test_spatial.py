@@ -103,3 +103,24 @@ def test_global_table_reports_moran_for_the_ivnc():
     assert 0 <= row["moran_p"] <= 1
     assert row["n_hh"] + row["n_lh"] + row["n_ll"] + row["n_hl"] + row["n_ns"] == 146
     assert not np.isnan(row["knn6_changed"])
+
+
+def test_permutation_floor_is_reachable():
+    """999 permutations cannot reach a BH threshold of alpha/146 = 0.00034."""
+    n = config.N_COMMUNES
+    floor = 1.0 / (config.SPATIAL_PERMUTATIONS + 1)
+    smallest_possible_threshold = config.LISA_ALPHA / n
+    assert floor < smallest_possible_threshold, (
+        f"{config.SPATIAL_PERMUTATIONS} permutations give a floor of {floor:.5f}, "
+        f"above the smallest BH threshold {smallest_possible_threshold:.5f}"
+    )
+
+
+def test_unreachable_threshold_raises():
+    """The guard turns a silent impossible result into a loud failure."""
+    with pytest.raises(ValueError, match="below the permutation floor"):
+        spatial._check_permutation_floor(1e-6, config.N_COMMUNES)
+
+
+def test_reachable_threshold_passes_through():
+    assert spatial._check_permutation_floor(0.01, config.N_COMMUNES) == 0.01

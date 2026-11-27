@@ -203,5 +203,9 @@ MIN_TYPE_SIZE = 8                 # a smaller type is not a policy group
 HOTSPOTS_OUT = PROCESSED / "hotspots.csv"
 HOTSPOTS_GLOBAL_OUT = PROCESSED / "hotspots_global.csv"
 SPATIAL_SEED = 42
-SPATIAL_PERMUTATIONS = 999
+# 9 999, not 999: with 999 permutations the smallest reachable p-value is
+# 1/(999+1) = 0.001, while the Benjamini-Hochberg threshold can fall to
+# alpha/146 = 0.00034. Below that floor no commune can ever be significant,
+# whatever the signal. 9 999 puts the floor at 0.0001, safely below.
+SPATIAL_PERMUTATIONS = 9_999
 LISA_ALPHA = 0.05
