@@ -128,13 +128,19 @@ def test_axis_scores_weighted_mean(monkeypatch):
 
     monkeypatch.setattr(config, "INDEX_LOW_SAMPLE_FLAGS", {})
 
-    df = pd.DataFrame(index=[0, 1])
+    df = pd.DataFrame({
+    "a1": [0.2, 0.4],
+    "a2": [0.6, np.nan],
+    "b1": [0.5, 0.5],
+    "c1": [0.3, 0.3],
+    "d1": [0.8, 0.8],
+    })
     normalized = pd.DataFrame({
-        "a1": [0.2, 0.4],
-        "a2": [0.6, np.nan],
-        "b1": [0.5, 0.5],
-        "c1": [0.3, 0.3],
-        "d1": [0.8, 0.8],
+    "a1": [0.2, 0.4],
+    "a2": [0.6, 0.4],
+    "b1": [0.5, 0.5],
+    "c1": [0.3, 0.3],
+    "d1": [0.8, 0.8],
     })
 
     result = index.axis_scores(df, normalized)
