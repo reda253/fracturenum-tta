@@ -217,3 +217,23 @@ INDEX_LOW_SAMPLE_FLAGS = {
     "fixed_dl_mbps_wmed": "flag_fixed_speed",
     "dispersed_douar_pop_pct": "flag_dispersed_douar_pop_pct",
 }
+
+# --- cartography: the shared map standard (src/maps.py) ---------------------
+# Every module draws its maps through src/maps.py so the report, the notebook
+# and the dashboard look the same. Interface frozen in docs/plan_cartography.md.
+MAP_DPI = 200
+MAP_CLASSES = 5
+MAP_SCALE_KM = 20
+MAP_FIGSIZE = (9, 7)
+MISSING_COLOR = "#d9d9d9"
+# sequential orange, spec §15: light = less vulnerable, dark = most vulnerable
+VULN_PALETTE = ["#FDF1DE", "#F6C89A", "#E8935C", "#C25A2C", "#7E2A10"]
+LISA_COLORS = {
+    "HH": "#d7191c",
+    "LL": "#2c7bb6",
+    "HL": "#fdae61",
+    "LH": "#abd9e9",
+    "ns": "#eeeeee",
+}
+LISA_ORDER = ["HH", "LL", "HL", "LH", "ns"]
+SOURCE_LINE = "Source : HCP RGPH 2024, Ookla, OSM — calculs FractureNum"
