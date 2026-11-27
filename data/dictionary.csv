@@ -161,3 +161,22 @@ dist_douar_coverage_pct,supplements,"Share of the commune's douar population who
 flag_poverty,supplements,"Quality flag for the poverty columns: observed or missing",flag,Computed,,,
 flag_urb_housing,supplements,"Quality flag for the urb_* columns: observed, or missing when the commune has no urban part",flag,Computed,,,
 flag_douar_distances,supplements,"Quality flag for the dist_*_km douar columns: observed, low_sample (coverage below 90%) or missing (urban commune)",flag,Computed,,,
+axis_A,index,"Infrastructure and digital connectivity vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS A,Available indicator weights,+,A
+n_indicators_A,index,Number of non-missing indicators used to calculate axis A.,count,Computed,,+,A
+axis_B,index,"Human vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS B,Available indicator weights,+,B
+n_indicators_B,index,Number of non-missing indicators used to calculate axis B.,count,Computed,,+,B
+axis_C,index,"Socio-economic vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS C,Available indicator weights,+,C
+n_indicators_C,index,Number of non-missing indicators used to calculate axis C.,count,Computed,,+,C
+axis_D,index,"Territorial isolation and accessibility vulnerability score, calculated from the available normalized indicators.",score (0-1),Computed from INDEX_INDICATORS D,Available indicator weights,+,D
+n_indicators_D,index,Number of non-missing indicators used to calculate axis D.,count,Computed,,+,D
+ivnc,index,"Main IVNC: arithmetic mean of the four axis scores multiplied by 100, clipped to the 0-100 range.",index (0-100),Computed from axes A-D,Equal weight for four axes,+,A/B/C/D
+ivnc_participative,index,"Participatory IVNC variant; not yet calculated, therefore intentionally missing.",index (0-100),Not available,,+,context
+ivnc_pca,index,Alternative IVNC calculated using weights derived from the first principal component.,index (0-100),Computed from PCA of axes A-D,PCA squared loadings,+,A/B/C/D
+ivnc_class,index,"Quintile class of the main IVNC, from class 1 to class 5.",class (1-5),Computed from IVNC ranks,146 communes,+,context
+rank,index,Descending rank of the main IVNC; rank 1 indicates the most vulnerable commune.,rank,Computed from IVNC,146 communes,-,context
+profile,index,"Dominant vulnerability dimension based on the highest standardized Z-score among Infrastructure, Human and Enclavement.",category,Computed from axis scores,,-,context
+rank_median,index,Median commune rank across Monte Carlo simulations.,rank,Monte Carlo simulations,"10,000 simulations",-,context
+rank_p05,index,Fifth percentile of the commune rank across Monte Carlo simulations.,rank,Monte Carlo simulations,"10,000 simulations",-,context
+rank_p95,index,Ninety-fifth percentile of the commune rank across Monte Carlo simulations.,rank,Monte Carlo simulations,"10,000 simulations",-,context
+top20_probability,index,Share of Monte Carlo simulations in which the commune belongs to the 20 percent most vulnerable communes.,probability (0-1),Monte Carlo simulations,"10,000 simulations",+,context
+robust_top20,index,True when the commune belongs to the most vulnerable 20 percent in at least 80 percent of Monte Carlo simulations.,boolean,Monte Carlo simulations,"10,000 simulations",+,context
