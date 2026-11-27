@@ -171,6 +171,12 @@ def name_types(profiles: pd.DataFrame) -> list[str]:
     that, and the four groups still carry distinct policies.
     """
     order = profiles.sort_values("mean_ivnc").index.tolist()
+    middle = order[1:-1]
+    # skills versus equipment is judged *relatively*: axis A sits above axis B
+    # in every type, so an absolute ``b >= a`` cannot separate the middle
+    # groups. The middle type with the largest B - A gap is the skills one.
+    gap = {i: float(profiles.loc[i, "axis_B"] - profiles.loc[i, "axis_A"]) for i in middle}
+    skills = max(gap, key=gap.get) if len(middle) > 1 else None
     names: dict = {}
     for position, index in enumerate(order):
         row = profiles.loc[index]
@@ -179,7 +185,7 @@ def name_types(profiles: pd.DataFrame) -> list[str]:
             name = "Urbain connecté"
         elif position == len(order) - 1:
             name = "Enclavé et sous-équipé" if d >= 0.45 else "Rural sous-équipé"
-        elif b >= a:
+        elif index == skills or (skills is None and b >= a):
             name = "Rural sous-équipé, compétences fragiles"
         else:
             name = "Rural moyennement équipé"
@@ -208,7 +214,10 @@ def describe(labels: np.ndarray, ivnc: pd.Series, axes: pd.DataFrame,
     frame = features[["code_commune", "province", "pop_2024"]].merge(
         axes, on="code_commune", validate="one_to_one"
     )
-    frame["type"] = labels
+    # ``labels`` follow the row order of ``axes``, but the merge returns the
+    # order of ``features``: attach them by commune code, never by position
+    by_code = pd.Series(np.asarray(labels), index=axes["code_commune"].to_numpy())
+    frame["type"] = frame["code_commune"].map(by_code).to_numpy()
     frame["ivnc"] = frame["code_commune"].map(ivnc)
 
     rows = []
@@ -330,10 +339,16 @@ def main() -> None:
     median_ari = float(np.median(aris))
     if median_ari < config.TRANSITIONAL_THRESHOLD and k > low:
         print(f"ARI median {median_ari:.3f} < {config.TRANSITIONAL_THRESHOLD}: trying k = {k - 1}")
-        k -= 1
-        labels = order_types(fit(X, k), target)
-        aris, stability = bootstrap(X, labels, k)
-        median_ari = float(np.median(aris))
+        fewer_labels = order_types(fit(X, k - 1), target)
+        fewer_aris, fewer_stability = bootstrap(X, fewer_labels, k - 1)
+        fewer_median = float(np.median(fewer_aris))
+        # only switch when the smaller k is actually more stable
+        if fewer_median > median_ari:
+            k, labels, aris, stability, median_ari = (
+                k - 1, fewer_labels, fewer_aris, fewer_stability, fewer_median
+            )
+        else:
+            print(f"k = {k - 1} is less stable (ARI {fewer_median:.3f}): keeping k = {k}")
 
     profiles = describe(labels, ivnc, axes, features)
 

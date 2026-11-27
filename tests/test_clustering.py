@@ -63,6 +63,21 @@ def test_name_types_follows_the_ivnc_order_and_stays_unique():
     assert len(set(names)) == 4
 
 
+def test_middle_types_get_distinct_names_when_a_dominates_b():
+    """Real IVNC case: axis A above axis B everywhere, middle types still differ."""
+    profiles = pd.DataFrame({
+        "mean_ivnc": [27.0, 48.0, 63.0, 67.0],
+        "axis_A": [0.45, 0.62, 0.76, 0.78],
+        "axis_B": [0.26, 0.53, 0.72, 0.61],
+        "axis_C": [0.26, 0.52, 0.67, 0.68],
+        "axis_D": [0.11, 0.25, 0.36, 0.62],
+    }, index=[0, 1, 2, 3])
+    names = clustering.name_types(profiles)
+    assert names[1] == "Rural moyennement équipé"
+    assert names[2] == "Rural sous-équipé, compétences fragiles"   # largest B - A
+    assert len(set(names)) == 4 and not any("(" in n for n in names)
+
+
 # --- outputs ----------------------------------------------------------------
 @needs_typology
 def test_typology_table():
@@ -90,3 +105,36 @@ def test_every_type_has_a_label_and_a_policy():
     assert set(profiles["type"]) == set(table["type"])
     for axis in "ABCD":
         assert profiles[f"axis_{axis}"].between(0, 1).all()
+
+
+def test_describe_attaches_types_by_code_not_by_position():
+    """axes and features in different row orders must give the same profile."""
+    axes = pd.DataFrame({
+        "code_commune": ["b", "a"],
+        "axis_A": [0.9, 0.1], "axis_B": [0.9, 0.1],
+        "axis_C": [0.9, 0.1], "axis_D": [0.9, 0.1],
+    })
+    features = pd.DataFrame({
+        "code_commune": ["a", "b"],
+        "province": ["P1", "P2"],
+        "pop_2024": [1000, 10],
+    })
+    ivnc = pd.Series({"a": 10.0, "b": 90.0})
+    labels = np.array([2, 1])  # in the order of ``axes``: b -> 2, a -> 1
+
+    profiles = clustering.describe(labels, ivnc, axes, features).set_index("type")
+
+    assert profiles.loc[1, "population"] == 1000      # commune a
+    assert profiles.loc[2, "population"] == 10        # commune b
+    assert profiles.loc[1, "axis_A"] == pytest.approx(0.1)
+    assert profiles.loc[2, "mean_ivnc"] == pytest.approx(90.0)
+
+
+@pytest.mark.skipif(not config.TYPOLOGY_PROFILES_OUT.exists(), reason="run src.clustering first")
+def test_profiles_agree_with_the_typology_table():
+    profiles = pd.read_csv(config.TYPOLOGY_PROFILES_OUT)
+    table = pd.read_csv(config.TYPOLOGY_OUT, dtype={"code_commune": str})
+    features = pd.read_csv(config.FEATURES_CSV, dtype={"code_commune": str})
+    merged = table.merge(features[["code_commune", "pop_2024"]], on="code_commune")
+    expected = merged.groupby("type")["pop_2024"].sum()
+    assert profiles.set_index("type")["population"].to_dict() == expected.to_dict()
