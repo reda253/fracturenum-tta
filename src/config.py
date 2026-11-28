@@ -280,3 +280,8 @@ SPATIAL_SEED = 42
 # whatever the signal. 9 999 puts the floor at 0.0001, safely below.
 SPATIAL_PERMUTATIONS = 9_999
 LISA_ALPHA = 0.05
+
+# --- website export (src/export_web.py, docs/plan_website.md §3) ------------
+WEB_DATA = ROOT / "web" / "public" / "data"
+WEB_SIMPLIFY_M = 100              # boundary simplification tolerance, metres
+WEB_BUDGET_GZIP_BYTES = 3_000_000  # all exported files together, gzipped

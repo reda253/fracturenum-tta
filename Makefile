@@ -1,4 +1,4 @@
-.PHONY: data referential features features-cached analysis app test
+.PHONY: data referential features features-cached analysis app test web-data web web-build
 
 data:
 	python -m src.collect
@@ -35,6 +35,17 @@ analysis:
 	python -m src.spatial
 	python -m src.optimize
 	python -m src.optimize_figures
+
+# Site web (docs/plan_website.md). web-data tourne dans Docker ; web et web-build
+# tournent sur l'hôte (Node 20+), Node n'est pas dans l'image.
+web-data:
+	python -m src.export_web
+
+web:
+	cd web && npm run dev
+
+web-build:
+	cd web && npm ci && npm run build
 
 app:
 	streamlit run app/streamlit_app.py
