@@ -206,6 +206,24 @@ def test_the_grid_lists_the_main_weighting_first(inputs):
     assert order == ["restricted_T15_ivnc", "restricted_T15_population"]
 
 
+def test_lscp_table_can_report_both_weightings(inputs):
+    table = optimize.lscp_table(
+        inputs.demand, inputs.matrix, inputs.candidates, thresholds=(15,),
+        weightings=("ivnc", "population"), ivnc=inputs.ivnc,
+    )
+    assert set(table["weighting"]) == {"ivnc", "population"}
+
+    t15 = table[(table["candidates"] == "restricted") & (table["T"] == 15)].set_index(
+        "weighting"
+    )
+    # the report quotes both: 96 in vulnerability weight, 86 in population
+    assert t15.loc["ivnc", "n_sites_99pct"] == 96
+    assert t15.loc["population", "n_sites_99pct"] == 86
+    # full coverage does not depend on the weight: the constraint is the same
+    assert t15.loc["ivnc", "n_sites_100pct"] == 139
+    assert t15.loc["population", "n_sites_100pct"] == 139
+
+
 def test_lscp_defaults_to_the_main_weighting(inputs):
     table = optimize.lscp_table(
         inputs.demand,

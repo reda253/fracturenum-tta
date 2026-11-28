@@ -103,6 +103,11 @@ puisque son coût en couverture est négligeable au regard de sa cohérence avec
 | Population | **86,8 %** | 86 | 139 |
 | Vulnérabilité | **74,7 %** | **96** | 139 |
 
+Les deux lignes sont reproductibles depuis `lscp_results.csv`, qui porte désormais les
+pondérations `ivnc` et `population` ; le nombre de sites pour 100 % est le même (139)
+dans les deux cas, comme la théorie l'exige puisque la contrainte couvre tous les points
+atteignables.
+
 **Les personnes vulnérables sont structurellement moins accessibles** : douze points de
 moins que la population générale. Autrement dit, la fracture n'est pas seulement dans
 l'usage d'Internet ; elle est aussi dans la géographie de l'offre. Couvrir 99 % des
@@ -145,10 +150,13 @@ là où la couverture universelle exigerait 139 sites.
 
 ## 4.6 Recommandation
 
-Retenir **10 centres** comme première phase, et 20 comme seconde. À ce niveau, chaque
-centre apporte encore environ sept points de couverture, le gain sur la règle naïve est
-maximal, et le dispositif reste crédible budgétairement — un peu plus d'un centre par
-province. Les deux bâtiments robustes (Ouezzane Rouida, Teroual) peuvent être engagés
+Retenir **10 centres** comme première phase, et 20 comme seconde. Le rendement
+marginal ne justifie pas N = 10 : les trois premiers centres apportent 61,8 % de la
+population, puis chaque centre ajoute environ 1,5 point, et 0,5 point entre 10 et 20.
+N = 10 se justifie par la couverture territoriale — un peu plus d'un centre par
+province, les huit provinces représentées — et par le gain maximal sur la règle naïve
+(+7,3 points). Passer à 20 est une décision d'équité territoriale, pas d'efficacité :
+la couverture ne gagne que cinq points. Les deux bâtiments robustes (Ouezzane Rouida, Teroual) peuvent être engagés
 immédiatement ; les huit autres doivent être confirmés par une visite de terrain, en
 priorité dans les communes où la donnée OSM est la plus incomplète. Enfin, la population
 hors de portée à 15 minutes doit être traitée par des unités mobiles : c'est la

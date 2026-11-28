@@ -673,14 +673,16 @@ def lscp_table(
     candidates: gpd.GeoDataFrame,
     thresholds=config.OPT_T[:2],
     weighting: str | None = None,
+    weightings=None,
     weights: pd.Series | None = None,
     ivnc: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Cost of full (and 99 %) coverage, per candidate set and threshold.
+    """Cost of full (and 99 %) coverage, per weighting, candidate set and threshold.
 
     ``weighting=None`` uses the main weighting (vulnerability when the index is
-    present). The 99 % variant is expressed in the same weights, so its
-    denominator is the reachable share of *that* weight, not of population.
+    present). Pass ``weightings`` to get several in one file, which is what the
+    report needs: the 99 % site count is 96 in vulnerability weight and 86 in
+    population, and the second figure has to be reproducible from the CSV.
     """
     restricted = restrict_candidates(candidates, demand, matrix)
     sets = {
@@ -693,34 +695,44 @@ def lscp_table(
     else:
         weighting = weighting or "custom"
 
+    if weightings is None:
+        weightings = (weighting or main_weighting(ivnc),)
+
     rows = []
-    total_weight = float(weights.sum())
     total_pop = float(demand["pop"].sum())
     pop_of_demand = demand.set_index("demand_id")["pop"]
-    for name, site_ids in sets.items():
-        for T in thresholds:
-            reach = reach_sets(matrix, T, site_ids=site_ids)
-            reachable_ids = sorted(reach)
-            reachable = float(weights[reachable_ids].sum()) if reach else 0.0
-            reachable_pop = float(pop_of_demand[reachable_ids].sum()) if reach else 0.0
-            full = lscp(reach, share=1.0)
-            almost = lscp(reach, weights=weights, share=0.99)
-            rows.append(
-                {
-                    "candidates": name,
-                    "T": T,
-                    "weighting": weighting,
-                    "n_sites_100pct": len(full.sites),
-                    "n_sites_99pct": len(almost.sites),
-                    # weight share (the objective) and people share side by side:
-                    # they differ by ~12 points at T = 15, and the ceiling table
-                    # quotes the population one
-                    "coverable_pct": 100 * reachable / total_weight,
-                    "coverable_pct_pop": 100 * reachable_pop / total_pop,
-                    "seconds_100pct": full.seconds,
-                    "seconds_99pct": almost.seconds,
-                }
-            )
+    for current in weightings:
+        if weights is not None and len(weightings) == 1:
+            w = weights
+        else:
+            w = demand_weights(demand, ivnc, how=current)
+        total_weight = float(w.sum())
+        for name, site_ids in sets.items():
+            for T in thresholds:
+                reach = reach_sets(matrix, T, site_ids=site_ids)
+                reachable_ids = sorted(reach)
+                reachable = float(w[reachable_ids].sum()) if reach else 0.0
+                reachable_pop = (
+                    float(pop_of_demand[reachable_ids].sum()) if reach else 0.0
+                )
+                full = lscp(reach, share=1.0)
+                almost = lscp(reach, weights=w, share=0.99)
+                rows.append(
+                    {
+                        "candidates": name,
+                        "T": T,
+                        "weighting": current,
+                        "n_sites_100pct": len(full.sites),
+                        "n_sites_99pct": len(almost.sites),
+                        # weight share (the objective) and people share side by
+                        # side: they differ by ~12 points at T = 15, and the
+                        # ceiling table quotes the population one
+                        "coverable_pct": 100 * reachable / total_weight,
+                        "coverable_pct_pop": 100 * reachable_pop / total_pop,
+                        "seconds_100pct": full.seconds,
+                        "seconds_99pct": almost.seconds,
+                    }
+                )
     return pd.DataFrame(rows)
 
 
@@ -1237,20 +1249,31 @@ def main(argv=None) -> None:
         f"best naive {best_weight:.1f}% / {best_people:.1f}%"
     )
 
+    lscp_weightings = (main_w,) + tuple(
+        w for w in available_weightings(inputs.ivnc) if w != main_w
+    )
     starts = lscp_table(
         inputs.demand,
         inputs.matrix,
         inputs.candidates,
-        thresholds=(config.OPT_T_MAIN,) if args.quick else (15, 30),
-        weights=weights,
-        weighting=main_w,
+        thresholds=(config.OPT_T_MAIN,) if args.quick else config.OPT_T[:2],
+        weightings=lscp_weightings,
+        ivnc=inputs.ivnc,
     )
     first = starts.iloc[0]
+    others = starts[
+        (starts["candidates"] == "restricted") & (starts["T"] == config.OPT_T_MAIN)
+    ].set_index("weighting")
+    population_note = ""
+    if "population" in others.index:
+        population_note = (
+            f"; {others.loc['population', 'n_sites_99pct']:.0f} en poids population"
+        )
     print(
         f"  lscp        T={config.OPT_T_MAIN} restricted: "
         f"{first['n_sites_100pct']:.0f} sites for 100%, "
         f"{first['n_sites_99pct']:.0f} for 99% of the "
-        f"{first['coverable_pct']:.1f}% that is reachable"
+        f"{first['coverable_pct']:.1f}% of weight reachable{population_note}"
     )
 
     if args.quick:
