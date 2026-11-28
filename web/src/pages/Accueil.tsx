@@ -1,6 +1,7 @@
-// 6.1 Accueil: « La fracture numérique en un coup d'œil » (/), with the intro (DESIGN §7.3).
+// 6.1 Accueil: « La fracture numérique en un coup d'œil » (/), with the Tizi splash screen.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router";
 import { useCore } from "../App";
 import { copy } from "../copy.fr";
@@ -11,6 +12,7 @@ import { KpiCard } from "../components/KpiCard";
 import { IvncLegend } from "../components/MapLegend";
 import { RankList } from "../components/RankList";
 import { TextReveal } from "../components/TextReveal";
+import { TiziLockup } from "../components/TiziLogo";
 import { Chevron } from "../components/ui";
 import { fmtDec, fmtInt, fmtPop } from "../data/format";
 import { useMapCtx, useMapView, type MapView } from "../map/MapProvider";
@@ -18,16 +20,22 @@ import { TYPE_COLORS } from "../map/style";
 import { EASE_OUT, item, list, panel } from "../motion/variants";
 
 const INTRO_KEY = "fracturenum-intro-seen";
-type Phase = "title" | "map" | "done";
+const LOGO_MS = 2600; // the lockup animation (TiziLockup) ends at ~2.45 s
 
-function Intro({ onDone }: { onDone: () => void }) {
+/** Splash screen (DESIGN §7.3, revised): the Tizi logo builds itself and the
+ *  name slides out; then the splash fades, the communes fill from the coast to
+ *  the Rif and the camera flies in. Once per session, skippable. */
+function Splash({ onDone }: { onDone: () => void }) {
   const { reveal, setHiddenAll, fly, ready } = useMapCtx();
   const { communes } = useCore();
-  const [phase, setPhase] = useState<Phase>("title");
+  const [logoDone, setLogoDone] = useState(false);
+  const [phase, setPhase] = useState<"logo" | "map" | "done">("logo");
   const timers = useRef<number[]>([]);
   const finished = useRef(false);
+  const prepared = useRef(false);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
+  const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
 
   const finish = useCallback(() => {
     if (finished.current) return;
@@ -38,44 +46,54 @@ function Intro({ onDone }: { onDone: () => void }) {
     setPhase("done");
     doneRef.current();
   }, [setHiddenAll]);
+  const skip = useCallback(() => { fly("region", { duration: 400 }); finish(); }, [fly, finish]);
 
   useEffect(() => {
-    if (!ready) return;
+    const t = window.setTimeout(() => setLogoDone(true), LOGO_MS);
+    window.addEventListener("keydown", skip, { once: true });
+    return () => { clearTimeout(t); window.removeEventListener("keydown", skip); };
+  }, [skip]);
+
+  // behind the splash: hide the communes and put the camera on the coast
+  useEffect(() => {
+    if (!ready || prepared.current) return;
+    prepared.current = true;
     setHiddenAll(true);
     fly("coast", { duration: 0, pitch: 30 });
-    // coast -> Rif: least vulnerable first
-    const order = [...communes].sort((a, b) => a.ivnc - b.ivnc).map((c) => c.code);
-    const at = (ms: number, fn: () => void) => timers.current.push(window.setTimeout(fn, ms));
-    at(1000, () => setPhase("map"));
-    at(1400, () => { void reveal(order, 8); });
-    at(2600, () => fly("region", { duration: 1100 }));
-    at(3600, finish);
-    const skip = () => { fly("region", { duration: 400 }); finish(); };
-    window.addEventListener("keydown", skip, { once: true });
-    return () => { timers.current.forEach(clearTimeout); window.removeEventListener("keydown", skip); };
-  }, [ready, communes, fly, reveal, setHiddenAll, finish]);
+  }, [ready, setHiddenAll, fly]);
 
-  return (
+  useEffect(() => {
+    if (!logoDone || !ready || finished.current) return;
+    setPhase("map");
+    const order = [...communes].sort((x, y) => x.ivnc - y.ivnc).map((c) => c.code); // coast -> Rif
+    at(200, () => { void reveal(order, 8); });
+    at(700, () => fly("region", { duration: 1100 }));
+    at(1800, finish);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [logoDone, ready]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  return createPortal(
     <AnimatePresence>
-      {phase !== "done" && (
+      {phase === "logo" && (
         <motion.div
-          key="intro"
-          className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center"
-          onClick={() => { fly("region", { duration: 400 }); finish(); }}
-          initial={{ backgroundColor: "rgba(246,245,242,1)" }}
-          animate={{ backgroundColor: phase === "title" ? "rgba(246,245,242,1)" : "rgba(246,245,242,0)" }}
-          exit={{ opacity: 0, transition: { duration: 0.3 } }}
-          transition={{ duration: 0.7, ease: EASE_OUT }}
+          key="splash"
+          role="dialog"
+          aria-label={copy.brand.name}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-bg"
+          onClick={skip}
+          exit={{ opacity: 0, transition: { duration: 0.6, ease: EASE_OUT } }}
         >
-          <button type="button" onClick={(e) => { e.stopPropagation(); fly("region", { duration: 400 }); finish(); }}
+          <button type="button" onClick={(e) => { e.stopPropagation(); skip(); }}
                   className="absolute right-6 top-6 rounded-full bg-surface px-4 py-1.5 text-label font-medium shadow-card">
             {copy.intro.skip}
           </button>
-          <TextReveal lines={[copy.intro.line1, copy.intro.line2]} delay={0.2}
-                      className="text-center text-display font-light tracking-tight [text-shadow:0_0_24px_#F6F5F2]" />
+          <TiziLockup size={112} animated tagline={copy.brand.tagline} />
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -116,7 +134,7 @@ export default function Accueil() {
 
   return (
     <>
-      {intro && <Intro onDone={() => setIntro(false)} />}
+      {intro && <Splash onDone={() => setIntro(false)} />}
       {!intro && (
         <>
           <FilterBar title={copy.accueil.title}>

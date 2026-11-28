@@ -5,7 +5,7 @@
 //   Omar: simulateur
 export const copy = {
   site: {
-    name: "FractureNum TTA",
+    name: "Tizi",
     tagline: "La fracture numérique des 146 communes de Tanger-Tétouan-Al Hoceïma",
     skip: "Aller au contenu",
     share: "Partager",
@@ -52,9 +52,13 @@ export const copy = {
     aucune: "Sans regroupement",
   } as Record<string, string>,
   levels: ["Faible", "Modérée", "Moyenne", "Élevée", "Très élevée"],
+  brand: {
+    name: "Tizi",
+    // tizi: the pass between two mountains, in Amazigh
+    tagline: "La carte de la fracture numérique au nord du Maroc",
+    meaning: "Tizi : en amazigh, le col entre deux montagnes, là où l'on passe.",
+  },
   intro: {
-    line1: "Deux TTA.",
-    line2: "Un littoral connecté, un Rif enclavé.",
     skip: "Passer",
     cta: "Explorer les communes",
   },

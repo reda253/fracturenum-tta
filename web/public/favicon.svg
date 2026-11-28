@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="FractureNum TTA">
-  <!-- FractureNum mark (original): the low, connected coast (left, with a signal)
-       and the high, enclaved Rif (right), split by a fracture. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Tizi">
+  <!-- Tizi mark (original): the low, connected coast (left, with a signal) and the
+       high, enclaved Rif (right); the gap between them is the tizi, the mountain pass. -->
   <rect width="48" height="48" rx="12" fill="#0E6E64"/>
   <path d="M18 37 31 10 44 37Z" fill="#C25A2C"/>
   <path d="M31 10 35.2 18.7 32.8 17.4 31 19.6 29.2 17.4 26.8 18.7Z" fill="#7E2A10"/>
   <path d="M4 37 15 19 26 37Z" fill="#F6C89A"/>
-  <path d="M15 19 27.4 39.3" stroke="#0E6E64" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M15 19 27.4 39.3" stroke="#0E6E64" stroke-width="3.2" stroke-linecap="round"/>
   <circle cx="15" cy="12.6" r="2" fill="#FFFFFF"/>
   <path d="M10.6 9a6.3 6.3 0 0 1 8.8 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
   <path d="M7.7 6a10.4 10.4 0 0 1 14.6 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity=".55"/>

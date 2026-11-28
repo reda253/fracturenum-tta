@@ -57,6 +57,7 @@ export default function Methode() {
       <div className="pointer-events-auto min-h-0 flex-1 overflow-y-auto bg-bg">
         <div className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-10">
           <p className="text-h2 font-light text-muted">{copy.methode.lead}</p>
+          <p className="-mt-3 text-label text-muted">{copy.brand.meaning}</p>
           <div className="card !py-2">
             <AccordionItem title={copy.methode.sources} defaultOpen>
               <div className="flex flex-col gap-4">

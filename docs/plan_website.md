@@ -215,6 +215,10 @@ Each phase ends with a check that someone else can run.
   - Done to improve it: chart pages lazy-loaded, core data preloaded, simulator numbers loaded before the map layers.
   - Re-measure on the presentation laptop with a GPU.
 
+**28 Nov (night): name and splash.**
+- The site is named **Tizi** (Amazigh for a mountain pass), with the tagline « La carte de la fracture numérique au nord du Maroc ».
+- The « Deux TTA… » title intro is replaced by an animated logo splash (DESIGN §7.3). The map part (communes filling, camera flight) is kept after it.
+
 **Still to do:**
 - Re-measure Lighthouse on a machine with a GPU.
 - Commune-level validation sentences: these appear once PR #16 is merged and `make web-data` is re-run.

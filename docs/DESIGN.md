@@ -287,19 +287,30 @@ Six pages, in sidebar order. Each states its question, its layout, its data and 
   - The map container is **shared and persistent**: it never unmounts. Only the cards and panels transition, and the camera eases to the page's default view.
 - **From the RankList or the map to Ma commune:** **Page slide** (transitions.dev, « Page side-by-side »): the new view slides in from the right, the old one moves 30 % left and fades. Going back reverses it.
 
-### 7.3 The Accueil intro
+### 7.3 The Accueil splash screen
 
-About 4 s. It plays **once per session** (`sessionStorage`). « Passer » sits top-right from the first frame; any click or key also skips it.
+**Name and logo.** The site is called **Tizi**. In Amazigh, a *tizi* is the pass between two mountains, where people cross. The mark (`web/public/favicon.svg`, `components/TiziLogo.tsx`) is a teal tile with two peaks:
+- the low, light coast, with a signal over it;
+- the high, dark Rif;
+- the pass between them.
 
-| t | What happens | Transition |
-|---|---|---|
-| 0.0 s | Page in `--bg`, the map invisible | — |
-| 0.2 s | « Deux TTA. » then « Un littoral connecté, un Rif enclavé. » rise line by line | **Texts reveal** (two lines rise with offset stagger) |
-| 1.0 s | Relief fades in (terrain + hillshade, opacity 0 → 1, 700 ms); the camera starts on Tanger, pitch 30° | MapLibre `flyTo` |
-| 1.4 s | Communes fill from the coast to the Rif, ordered by IVNC, 15 ms apart, each fading 0 → 0.85 | Opacity stagger on the fill layer (feature-state) |
-| 2.6 s | The camera flies to the Rif, pitch 45°, bearing −15° | `flyTo`, `story`, `ease-out` |
-| 3.0 s | The title moves up into the FilterBar; the 4 KPIs rise and count up | **Number pop-in** + **Spinning counter** |
-| 3.6 s | RankList and bars slide up, staggered; the « Explorer les communes » button appears | `stagger`; button with **Learn more hover** |
+Tagline: « La carte de la fracture numérique au nord du Maroc ». The sidebar shows the mark with the name under it.
+
+**Inspiration:** the logo-plus-name lockup reveal of Dribbble « Logo Animation on Splash Screen » (shots/25193732), re-made with our mark.
+
+About 4 s in total. It plays **once per session** (`sessionStorage`). « Passer », any click or any key skips it. With reduced motion it does not play.
+
+| t | What happens |
+|---|---|
+| 0.0 s | Full-screen `--bg`. The teal tile pops in (spring) |
+| 0.3 s | The coast peak rises into the tile, then the Rif peak (0.45 s) |
+| 0.75 s | The pass is cut between the two peaks (line drawn) |
+| 0.95 s | The signal appears over the coast: dot, then the two arcs |
+| 1.45 s | « Tizi » slides out from behind the tile; the tile moves left as the name's box grows |
+| 2.0 s | The tagline rises under the lockup |
+| 2.6 s | The splash fades (600 ms). Behind it the communes fill from the coast to the Rif, ordered by IVNC |
+| 3.3 s | The camera flies from the coast to the whole region |
+| 4.4 s | The cards and KPIs appear (KPIs count up with **Number pop-in**) |
 
 ### 7.4 Transitions used, element by element
 

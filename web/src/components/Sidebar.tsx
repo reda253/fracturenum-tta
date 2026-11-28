@@ -4,6 +4,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { NavLink } from "react-router";
 import { copy } from "../copy.fr";
+import { TiziMark } from "./TiziLogo";
 
 const ICONS: Record<string, string> = {
   accueil: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10",
@@ -42,9 +43,11 @@ export function Sidebar() {
   return (
     <nav aria-label="Pages"
          className="fixed inset-x-0 bottom-0 z-40 flex h-16 justify-around border-t border-line bg-surface md:static md:h-full md:w-[72px] md:flex-col md:justify-start md:gap-2 md:border-r md:border-t-0 md:pt-4">
-      <div className="hidden md:mb-4 md:flex md:justify-center" aria-hidden>
-        <img src="/favicon.svg" width="32" height="32" alt="" />
-      </div>
+      <NavLink to="/" aria-label={`${copy.brand.name}, accueil`}
+               className="hidden md:mb-3 md:flex md:flex-col md:items-center md:gap-1">
+        <TiziMark size={36} />
+        <span className="text-[13px] font-medium leading-none tracking-tight text-ink">{copy.brand.name}</span>
+      </NavLink>
       {NAV.map(({ key, to }) => {
         const label = copy.nav[key];
         return (
