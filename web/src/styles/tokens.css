@@ -1,0 +1,38 @@
+/* DESIGN.md §3. The only place where a colour or a size is written. */
+@font-face { font-display: swap; }
+
+:root {
+  --bg: #F6F5F2;
+  --surface: #FFFFFF;
+  --text: #1B1F1E;
+  --muted: #6B7270;
+  --line: #E6E4DF;
+  --accent: #0E6E64;
+  --accent-soft: #E3F0EE;
+  --sea: #EAF1F0;
+  --vuln-1: #FDF1DE;
+  --vuln-2: #F6C89A;
+  --vuln-3: #E8935C;
+  --vuln-4: #C25A2C;
+  --vuln-5: #7E2A10;
+  --zone-high: #B3261E;
+  --zone-low: #2B5C8A;
+  --zone-none: #EEEEEE;
+  --ok: #2E7D4F;
+  --warn: #B26A00;
+
+  --radius-card: 16px;
+  --radius-input: 12px;
+  --shadow-card: 0 8px 30px rgba(16, 35, 31, .08);
+  --shadow-hover: 0 14px 40px rgba(16, 35, 31, .12);
+
+  --sidebar: 72px;
+  --filterbar: 64px;
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --t-fast: 150ms;
+  --t-base: 250ms;
+  --t-slow: 400ms;
+  --t-story: 700ms;
+}

@@ -443,6 +443,24 @@ def validation_payload(frame: pd.DataFrame) -> dict:
     }
 
 
+FIXTURES = config.ROOT / "web" / "src" / "data" / "__fixtures__" / "spot_cases.json"
+SPOT_CASES = (("restricted", 30, "population", 20), ("restricted", 15, "population", 5))
+
+
+def spot_cases(results: pd.DataFrame) -> list[dict]:
+    """Vitest fixtures read straight from the parquet (plan_website.md §8)."""
+    out = []
+    for cand, T, w, N in SPOT_CASES:
+        rows = results[(results["candidates"] == cand) & (results["T"] == T)
+                       & (results["weighting"] == w) & (results["N"] == N)].set_index("strategy")
+        naive = {s: round_pop(rows.loc[s, "covered_pop"]) for s in ("largest_towns", "capitals", "random")}
+        best = max(naive, key=naive.get)
+        ours = round_pop(rows.loc["mclp", "covered_pop"])
+        out.append({"candidates": cand, "T": T, "weighting": w, "N": N, "covered_pop": ours,
+                    "gain": ours - naive[best], "best_naive": best})
+    return out
+
+
 # --- driver -----------------------------------------------------------------
 def gz_size(path: Path) -> int:
     return len(gzip.compress(path.read_bytes(), compresslevel=9))
@@ -479,6 +497,10 @@ def main(out: Path = OUT) -> dict[str, int]:
         sizes[name] = gz_size(path)
         print(f"wrote {path}  {path.stat().st_size/1024:7.1f} KB"
               f"  ({sizes[name]/1024:.1f} KB gz)")
+    if out == OUT:
+        FIXTURES.parent.mkdir(parents=True, exist_ok=True)
+        FIXTURES.write_text(json.dumps(spot_cases(results), indent=2) + chr(10), encoding="utf-8")
+        print(f"wrote {FIXTURES}")
     total = sum(sizes.values())
     print(f"total {total/1024:.0f} KB gzipped (budget {config.WEB_BUDGET_GZIP_BYTES/1024:.0f} KB)")
     if total > config.WEB_BUDGET_GZIP_BYTES:

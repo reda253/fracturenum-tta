@@ -42,7 +42,7 @@ Written by the new module **`src/export_web.py`**, run with **`make web-data`**:
 
 | File | Source | Content | Budget |
 |---|---|---|---|
-| `communes.topojson` | `communes_features.gpkg` (EPSG:32630 → WGS84, simplify ~100 m, preserve topology) | geometry + `code` | 300 KB |
+| `communes.geojson` | `communes_features.gpkg` (EPSG:32630 → WGS84; shared borders simplified once at 100 m, so neighbours stay glued) | geometry + `code`, plus the province outlines | 300 KB |
 | `communes.json` | `ivnc_results.csv`, `typology.csv`, `hotspots.csv`, `communes_features.csv` | one object per commune (fields below) | 200 KB |
 | `types.json` | `typology_profiles.csv` | `type`, `label`, `policy`, `n_communes`, `population`, `mean_ivnc`, `axes{A..D}`, `provinces` | 5 KB |
 | `simulator.json` | `optimization_results.parquet` (1,920 rows: 8 scenarios × N 1–30 × 4 strategies) | indexed `[candidates][T][weighting][N][strategy]` → `covered_pop`, `covered_vulnerable_pop`, `coverage_pct`, `coverage_pct_pop`, `site_ids` | 1 MB |
@@ -71,12 +71,12 @@ Written by the new module **`src/export_web.py`**, run with **`make web-data`**:
 |---|---|---|
 | Build | **Vite + React 19 + TypeScript** | Fast static build; transitions.dev snippets are React/CSS |
 | Routing | **React Router** | Routes in French: `/`, `/commune/:code`, `/profils`, `/zones`, `/simulateur`, `/methode` |
-| Map | **MapLibre GL JS** via **react-map-gl** | Free, no key; 3D terrain, feature-state hover, `flyTo` |
+| Map | **MapLibre GL JS** (used directly, one persistent instance in `map/MapProvider.tsx`) | Free, no key; 3D terrain, feature-state hover, `flyTo` |
 | Terrain | **AWS Terrarium tiles** (open data, no key) + a bundled hillshade PNG fallback | Real 3D Rif; works offline with the fallback |
 | Motion | **Motion** (`motion/react`) | `AnimatePresence` page transitions, springs, layout animations |
 | Styling | **Tailwind CSS v4** with the DESIGN tokens as theme | Fast; tokens in one file |
 | Charts | **ECharts** (`echarts-for-react`) | Radar, bars, curve, scatter; one library for all |
-| Geometry | **topojson-client** | Decode `communes.topojson` |
+| Fonts | **@fontsource/ibm-plex-sans / -mono** | Bundled with the build, so the offline demo keeps its fonts |
 | State | React state + URL query (filters in the URL) | No global store needed; shared links restore the view |
 | Tests | **Vitest** (logic) + **Playwright** (smoke) | §8 |
 | Hosting | **Vercel** (fallback: Netlify / GitHub Pages) | Free, deploy from the repo, preview per PR |
@@ -189,3 +189,24 @@ Each phase ends with a check that someone else can run.
 2. Reda (or Claude) writes `src/export_web.py` + its tests. This needs PR #16 merged for `validation.json`; until then, `validation.json` can be left empty.
 3. The builder scaffolds `web/` from §5 and implements the tokens of DESIGN §3.
 4. P1 then P2: the map and the Simulateur, because they carry the pitch.
+
+## 11. Progress log
+
+**28 Nov: P0 to P4 first pass done** (branch `feat/website`, local commits).
+- `src/export_web.py` + `tests/test_export_web.py` (11 tests): all 10 files, 227 KB gzipped. Spot check N = 10, T = 15, IVNC: 72.0 %, +278 600.
+- `web/`: shell, sidebar, persistent 3D map, page transitions, the 6 pages, intro, simulator. Vitest: 12 tests (lookup, fixtures read from the parquet, loaders, search, CSV).
+- Deviations from §3–§4:
+  - GeoJSON instead of TopoJSON: the export simplifies shared borders itself (shapely 2.0 has no `coverage_simplify`), and 58 KB gzipped needs no extra decoder.
+  - MapLibre is used directly instead of through react-map-gl: one imperative map is simpler to drive from the intro and the pages.
+  - MapLibre 6 needs `setWorkerUrl` under Vite, and its `cameraForBounds` zooms too wide on pitched views, so `map/style.ts` has its own `fitBox`.
+- **Windows note:** run `npx vitest` from a path with an upper-case drive letter (`C:\...`). With `c:\...` Vitest loads itself twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
+
+**Still to do:**
+- Playwright smoke tests (§8).
+- Offline hillshade fallback (`hillshade_tta.png`).
+- Mobile layouts (< 1024 px).
+- Lighthouse pass.
+- Notebooks as HTML on the Méthode page.
+- Commune-level validation sentences: these appear on their own once PR #16 is merged and `make web-data` is re-run.
+- Vercel deployment.
+- Wording review by each analysis owner (`web/src/copy.fr.ts`).

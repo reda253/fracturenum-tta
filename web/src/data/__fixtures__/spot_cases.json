@@ -1,0 +1,20 @@
+[
+  {
+    "candidates": "restricted",
+    "T": 30,
+    "weighting": "population",
+    "N": 20,
+    "covered_pop": 3425600,
+    "gain": 258600,
+    "best_naive": "largest_towns"
+  },
+  {
+    "candidates": "restricted",
+    "T": 15,
+    "weighting": "population",
+    "N": 5,
+    "covered_pop": 2577300,
+    "gain": 288600,
+    "best_naive": "largest_towns"
+  }
+]
