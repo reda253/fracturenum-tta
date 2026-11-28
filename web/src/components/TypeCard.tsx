@@ -38,7 +38,7 @@ export function TypeCard({ type, examples, open, onToggle, onHover }: {
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex flex-col gap-3 text-left">
         <div className="flex items-center gap-2">
           <span className="h-3 w-3 rounded-full border border-black/10" style={{ background: color }} />
-          <span className="text-caption text-muted">Profil {type.type}</span>
+          <span className="text-caption text-muted">{copy.card.typeN(type.type)}</span>
         </div>
         <h2 className="text-h2 font-medium">{type.label}</h2>
         <p className="text-label text-muted">

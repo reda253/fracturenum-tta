@@ -103,7 +103,7 @@ export default function MaCommune() {
     onSelect: (k) => navigate(`/commune/${k}`),
     tooltip: (k) => {
       const x = byCode.get(k);
-      return x ? { title: x.name, lines: [`IVNC ${Math.round(x.ivnc)}/100`] } : null;
+      return x ? { title: x.name, lines: [copy.score(x.ivnc)] } : null;
     },
   }), [c, navigate, byCode]);
   useMapView(view);

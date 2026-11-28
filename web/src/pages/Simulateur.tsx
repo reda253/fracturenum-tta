@@ -50,7 +50,6 @@ export default function Simulateur() {
   const reach = useMemo(() => (geo && result ? reached(geo.reach, result.site_ids, T) : new Set<number>()),
     [geo, result, T]);
   const elbowN = useMemo(() => (result ? elbow(result.curve) : 10), [result]);
-  const lscp = sim?.lscp.find((l) => l.candidates === "restricted" && l.T === T && l.weighting === w);
   const siteRows = useMemo(() => {
     if (!geo || !result) return [];
     const ids = new Set(result.site_ids);
@@ -64,7 +63,7 @@ export default function Simulateur() {
     sim: geo && result ? { siteIds: result.site_ids, reached: reach, sites: geo.sites, demand: geo.demand } : null,
     tooltip: (code) => {
       const c = byCode.get(code);
-      return c ? { title: c.name, lines: [c.province, `IVNC ${Math.round(c.ivnc)}/100`] } : null;
+      return c ? { title: c.name, lines: [c.province, copy.score(c.ivnc)] } : null;
     },
   }), [geo, result, reach, byCode]);
   useMapView(view);
@@ -98,7 +97,7 @@ export default function Simulateur() {
                       options={[{ value: "ivnc", label: copy.simulateur.pVuln }, { value: "population", label: copy.simulateur.pAll }]} />
           </div>
           <HowButton onClick={() => setHow(true)} />
-          <Legend title="Carte" items={[
+          <Legend title={copy.simulateur.legend} items={[
             { color: C.accent, label: copy.simulateur.legendSite, round: true },
             { color: C.vuln[3], label: copy.simulateur.legendReached, round: true },
             { color: "#C9CDCB", label: copy.simulateur.legendNot, round: true },
@@ -119,9 +118,8 @@ export default function Simulateur() {
                 </p>
                 <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2 text-label text-accent">
                   <AnimatedNumber value={result.gain} format={fmtPopSigned} className="font-medium" />{" "}
-                  {copy.simulateur.gain("", names[result.best_naive.strategy]).trim()}
+                  {copy.simulateur.gain(names[result.best_naive.strategy])}
                 </p>
-                {lscp && <p className="mt-3 text-caption text-muted">{copy.simulateur.lscp(lscp.n_sites_100pct)}</p>}
               </motion.section>
               <motion.section variants={item} className="card">
                 <h2 className="mb-3 text-label font-medium">{copy.simulateur.bars}</h2>

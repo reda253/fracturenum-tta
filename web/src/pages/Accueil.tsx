@@ -11,7 +11,6 @@ import { FilterBar, QuerySelect, useQueryParam } from "../components/FilterBar";
 import { KpiCard } from "../components/KpiCard";
 import { IvncLegend } from "../components/MapLegend";
 import { RankList } from "../components/RankList";
-import { TextReveal } from "../components/TextReveal";
 import { TiziLockup } from "../components/TiziLogo";
 import { Chevron } from "../components/ui";
 import { fmtDec, fmtInt, fmtPop } from "../data/format";
@@ -124,7 +123,7 @@ export default function Accueil() {
     onSelect: setSelected,
     tooltip: (code) => {
       const c = byCode.get(code);
-      return c ? { title: c.name, lines: [`IVNC ${Math.round(c.ivnc)}/100 · ${c.rank}ᵉ sur 146`, c.province] } : null;
+      return c ? { title: c.name, lines: [copy.score(c.ivnc), copy.card.rank(c.rank)] } : null;
     },
   }), [intro, province, selected, hover, byCode]);
   useMapView(view);
@@ -161,14 +160,12 @@ export default function Accueil() {
             <motion.div variants={list} initial="hidden" animate="shown"
                         className="absolute inset-x-6 bottom-6 flex items-end gap-4 overflow-x-auto pb-1 max-md:static max-md:flex-col max-md:items-stretch max-md:overflow-visible max-md:p-4">
               <motion.section variants={item} className="card pointer-events-auto w-[440px] shrink-0 max-md:w-full !p-5">
-                <TextReveal as="p" lines={[copy.accueil.lead]} className="mb-3 text-label text-muted" />
                 <motion.div variants={list} className="grid grid-cols-2 gap-x-6 gap-y-3">
-                  <KpiCard value={kpis.high_vuln_communes} label={copy.accueil.kpiHigh} context={copy.accueil.kpiHighCtx} />
-                  <KpiCard value={kpis.high_vuln_population} format={fmtPop} label={copy.accueil.kpiPop} context={copy.accueil.kpiPopCtx} delay={0.05} />
-                  <KpiCard value={kpis.province_gap} label={copy.accueil.kpiGap} format={(n) => fmtDec(n, 0)}
-                           context={copy.accueil.kpiGapCtx(kpis.province_most.name, kpis.province_least.name)} delay={0.1} />
-                  <KpiCard value={kpis.gender_gap_pts} label={copy.accueil.kpiGender} format={(n) => fmtDec(n, 1)}
-                           context={copy.accueil.kpiGenderCtx} delay={0.15} />
+                  <KpiCard value={kpis.high_vuln_communes} label={copy.accueil.kpiHigh} />
+                  <KpiCard value={kpis.high_vuln_population} format={fmtPop} label={copy.accueil.kpiPop} delay={0.05} />
+                  <KpiCard value={kpis.province_gap} format={(n) => fmtDec(n, 0)} delay={0.1}
+                           label={copy.accueil.kpiGap(kpis.province_most.name, kpis.province_least.name)} />
+                  <KpiCard value={kpis.gender_gap_pts} label={copy.accueil.kpiGender} format={(n) => fmtDec(n, 1)} delay={0.15} />
                 </motion.div>
                 <div className="mt-3"><HowButton onClick={() => setHow(true)} /></div>
               </motion.section>

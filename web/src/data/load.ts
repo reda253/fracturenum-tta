@@ -1,7 +1,7 @@
 // Typed loaders. Each file is fetched once and cached for the session.
 import { useEffect, useState } from "react";
 import type {
-  Commune, CommuneGeo, CoreData, DemandGeo, Kpis, Lscp, Reach, SimData, Simulator, SitesGeo,
+  Commune, CommuneGeo, CoreData, DemandGeo, Kpis, Reach, SimData, Simulator, SitesGeo,
   TypeProfile, Validation,
 } from "./types";
 
@@ -44,19 +44,16 @@ export function loadCore(): Promise<CoreData> {
   return corePromise;
 }
 
-// The simulator numbers (135 KB) load first, so the big number shows quickly;
+// The simulator numbers (120 KB) load first, so the big number shows quickly;
 // the map layers (sites, reach sets, settlements, ~1 MB) follow.
-export type SimNumbers = Pick<SimData, "simulator" | "lscp">;
+export type SimNumbers = Pick<SimData, "simulator">;
 export type SimMap = Pick<SimData, "sites" | "reach" | "demand">;
 
 let numbersPromise: Promise<SimNumbers> | null = null;
 export function loadSimNumbers(): Promise<SimNumbers> {
-  numbersPromise ??= Promise.all([
-    fetchJson<Simulator>("simulator.json"),
-    fetchJson<{ lscp: Lscp[] }>("lscp.json"),
-  ]).then(([simulator, l]) => {
+  numbersPromise ??= fetchJson<Simulator>("simulator.json").then((simulator) => {
     assertShape("simulator.json", !!simulator.scenarios?.restricted);
-    return { simulator, lscp: l.lscp };
+    return { simulator };
   });
   return numbersPromise;
 }

@@ -46,7 +46,7 @@ export function CommuneCard({ commune, type, onClose, large = false, showLink = 
       key={commune.code}
       variants={panel} initial="hidden" animate="shown" exit="gone"
       className={`card pointer-events-auto relative ${large ? "" : "w-[340px] max-md:w-full"}`}
-      aria-label={`${commune.name}, IVNC ${Math.round(commune.ivnc)} sur 100`}
+      aria-label={`${commune.name}, ${copy.score(commune.ivnc)}`}
     >
       {onClose && (
         <button type="button" onClick={onClose} aria-label={copy.site.close}

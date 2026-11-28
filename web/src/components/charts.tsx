@@ -74,7 +74,7 @@ export function MarginalCurve({ curve, N, elbowN }: { curve: number[]; N: number
                      label: { show: false }, data: [{ coord: [N, curve[N - 1]] }],
                      animationDurationUpdate: 250 },
         markLine: { symbol: "none", silent: true, lineStyle: { color: "#9AA09E", type: "dashed" },
-                    label: { formatter: copy.simulateur.elbow, color: "#6B7270", fontSize: 11, position: "end", align: "left" },
+                    label: { formatter: copy.simulateur.elbow, color: "#6B7270", fontSize: 11, position: "end", align: "right", padding: [0, 4, 0, 0] },
                     data: [{ xAxis: elbowN }] },
       }],
     }} />
@@ -92,7 +92,7 @@ export function Scatter({ points, xLabel, yLabel }: {
       yAxis: { type: "value", name: yLabel, nameLocation: "middle", nameGap: 34,
                splitLine: { lineStyle: { color: "#F0EEEA" } } },
       tooltip: { trigger: "item", formatter: (p: { data: { name: string; value: number[] } }) =>
-        `${p.data.name}<br/>IVNC ${Math.round(p.data.value[0])} · ${p.data.value[1]} %` },
+        `${p.data.name}<br/>${copy.score(p.data.value[0])} · pauvreté ${p.data.value[1]} %` },
       series: [{
         type: "scatter", symbolSize: 7,
         data: points.map((p) => ({ name: p.name, value: [p.x, p.y],

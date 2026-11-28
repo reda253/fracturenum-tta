@@ -44,7 +44,6 @@ export default function Zones() {
           <motion.section variants={item} className="card pointer-events-auto">
             <AnimatedNumber value={block.length} mode="pop" className="text-display font-light" />
             <p className="mt-1 text-body">{copy.zones.takeaway(block.length, fmtInt(pop))}</p>
-            <p className="mt-3 text-label text-muted">{copy.zones.lead}</p>
             <div className="mt-3"><HowButton onClick={() => setHow(true)} /></div>
           </motion.section>
           <motion.div variants={item}>

@@ -49,7 +49,7 @@ STRATEGY_FR = {
     "mclp": "Notre choix",
     "largest_towns": "Grandes villes",
     "capitals": "Chefs-lieux",
-    "random": "Hasard",
+    "random": "Au hasard",
 }
 STATUS_FR = {
     "observed": "observé",
@@ -61,12 +61,12 @@ STATUS_FR = {
 # (column, flag column, French label, unit, decimals)
 INDICATORS = (
     ("internet_use_est_pct", "flag_internet_use", "Habitants qui utilisent Internet", "%", 0),
-    ("illiteracy_10p_pct", "flag_illiteracy_10p_pct", "10 ans et plus qui ne savent pas lire", "%", 0),
-    ("comm_deprived_2024_pct", "flag_poverty", "Ménages privés de moyens de communication", "%", 1),
-    ("poverty_2024_pct", "flag_poverty", "Taux de pauvreté", "%", 1),
+    ("illiteracy_10p_pct", "flag_illiteracy_10p_pct", "Personnes de 10 ans et plus qui ne savent pas lire", "%", 0),
+    ("comm_deprived_2024_pct", "flag_poverty", "Ménages sans moyens de communication", "%", 1),
+    ("poverty_2024_pct", "flag_poverty", "Habitants pauvres", "%", 1),
     ("tt_health_min_wmean", "flag_tt_admin", "Centre de santé le plus proche", "min en voiture", 0),
     ("tt_admin_min_wmean", "flag_tt_admin", "Administration la plus proche", "min en voiture", 0),
-    ("mobile_dl_mbps_wmed", "flag_mobile_speed", "Débit Internet mobile médian", "Mbit/s", 1),
+    ("mobile_dl_mbps_wmed", "flag_mobile_speed", "Vitesse habituelle de l'Internet mobile", "Mbit/s", 1),
     ("no_electricity_pct", "flag_no_electricity_pct", "Logements sans électricité", "%", 1),
 )
 VALIDATION_TARGETS_FR = {

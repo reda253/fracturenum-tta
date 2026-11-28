@@ -335,7 +335,7 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
             onClick={toggle3d}
             className="absolute bottom-10 right-4 z-20 rounded-full bg-surface px-4 py-2 text-label font-medium shadow-card hover:bg-accent-soft"
             aria-pressed={!threeD}
-            title={threeD ? "Passer en carte plate (plus rapide)" : "Afficher le relief en 3D"}
+            title={threeD ? copy.site.map2dTitle : copy.site.map3dTitle}
           >
             {threeD ? copy.site.map2d : copy.site.map3d}
           </button>

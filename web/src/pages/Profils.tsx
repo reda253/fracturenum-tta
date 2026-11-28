@@ -1,10 +1,9 @@
-// 6.3 Profils: « 4 visages de la fracture » (/profils).
+// 6.3 Profils: « Les 4 types de communes » (/profils).
 import { LayoutGroup, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useCore } from "../App";
 import { copy } from "../copy.fr";
-import { Drawer, HowButton } from "../components/Drawer";
 import { FilterBar } from "../components/FilterBar";
 import { Legend } from "../components/MapLegend";
 import { TypeCard } from "../components/TypeCard";
@@ -17,7 +16,6 @@ export default function Profils() {
   const navigate = useNavigate();
   const [hover, setHover] = useState<number | null>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const [how, setHow] = useState(false);
   const focus = hover ?? open;
 
   const view = useMemo<MapView>(() => ({
@@ -37,7 +35,6 @@ export default function Profils() {
     <>
       <FilterBar title={copy.profils.title} />
       <div className="pointer-events-none relative min-h-0 flex-1 p-4 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
-        <p className="mb-3 text-label text-muted">{copy.profils.lead}</p>
         <LayoutGroup>
           <motion.div variants={list} initial="hidden" animate="shown" className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
             {types.map((t) => (
@@ -51,14 +48,8 @@ export default function Profils() {
         </LayoutGroup>
         <div className="absolute bottom-6 left-6 flex flex-col items-start gap-2 max-md:static max-md:mt-4">
           <Legend title={copy.nav.profils} items={types.map((t) => ({ color: TYPE_COLORS[t.type - 1], label: t.label }))} />
-          <p className="pointer-events-auto rounded-xl bg-surface/95 px-3 py-2 text-caption text-muted shadow-card">
-            {copy.profils.footnote} <HowButton onClick={() => setHow(true)} />
-          </p>
         </div>
       </div>
-      <Drawer open={how} onClose={() => setHow(false)}>
-        {copy.profils.how.map((l) => <p key={l}>{l}</p>)}
-      </Drawer>
     </>
   );
 }

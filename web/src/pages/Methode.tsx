@@ -16,7 +16,7 @@ const dec2 = (n: number) => fmtDec(n, 2);
 
 function Pipeline() {
   return (
-    <motion.ol variants={list} initial="hidden" animate="shown" className="flex flex-wrap items-center gap-2" aria-label="Chaîne de traitement">
+    <motion.ol variants={list} initial="hidden" animate="shown" className="flex flex-wrap items-center gap-2" aria-label="Les étapes du calcul">
       {copy.methode.pipeline.map((step, i) => (
         <motion.li key={step} variants={item} className="flex items-center gap-2">
           <span className="rounded-full bg-accent-soft px-3 py-1 text-label font-medium text-accent">{step}</span>
@@ -42,7 +42,7 @@ function ValidationBlock() {
       {ict && <p className="text-label">{copy.methode.validationIndep(dec2(ict.spearman), dec2(ict.ci_low), dec2(ict.ci_high))}</p>}
       {v.provincial_spearman != null && <p className="text-label">{copy.methode.validationProv(dec2(v.provincial_spearman))}</p>}
       <Scatter points={points} xLabel={copy.methode.scatterX} yLabel={copy.methode.scatterY} />
-      <p className="text-caption text-muted">Orange : communes rurales · vert : communes urbaines.</p>
+      <p className="text-caption text-muted">{copy.methode.scatterLegend}</p>
     </div>
   );
 }

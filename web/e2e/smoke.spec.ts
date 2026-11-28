@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const ROUTES = [
-  ["/", "La fracture numérique en un coup d'œil"],
+  ["/", "La fracture numérique, en bref"],
   ["/commune/11510323", "Ma commune · Tamorot"],
-  ["/profils", "4 visages de la fracture"],
-  ["/zones", "Où la vulnérabilité se concentre"],
-  ["/simulateur", "Où ouvrir les centres de proximité ?"],
+  ["/profils", "Les 4 types de communes"],
+  ["/zones", "Où la fragilité se concentre"],
+  ["/simulateur", "Où ouvrir des centres de proximité ?"],
   ["/methode", "Méthode et données"],
 ] as const;
 
@@ -64,12 +64,12 @@ test("the intro is skipped by « Passer »", async ({ page }) => {
   await expect(skip).toBeVisible();
   await skip.click();
   await expect(skip).toBeHidden();
-  await expect(page.getByRole("heading", { level: 1, name: /coup d'œil/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /en bref/ })).toBeVisible();
 });
 
-test("« Voir en tableau » lists the 146 communes and scrolls", async ({ page }) => {
+test("« Voir la liste » lists the 146 communes and scrolls", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Voir en tableau" }).click();
+  await page.getByRole("button", { name: "Voir la liste" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("row")).toHaveCount(147);
   const box = (await dialog.boundingBox())!;
