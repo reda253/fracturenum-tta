@@ -1,0 +1,6 @@
+ivnc_quintile,n_communes,ivnc_median,comm_deprived_2024_pct_median,poverty_2024_pct_median,mpi_2024_median,internet_use_est_pct_median
+1,30,30.967,1.755,4.655,0.016,52.225
+2,29,49.994,2.7,9.33,0.037,42.13
+3,29,59.268,2.93,15.28,0.062,36.39
+4,29,64.04,3.49,17.13,0.069,36.83
+5,29,71.017,2.71,20.28,0.082,36.24

@@ -1,0 +1,13 @@
+target,group,n,spearman,ci_low,ci_high,p_value,expected_sign,independent,agrees
+comm_deprived_2024_pct,all,146,0.373,0.211,0.523,3.647140271699159e-06,+,True,True
+comm_deprived_2024_pct,rural,129,0.169,-0.007,0.339,0.05579838955454755,+,True,True
+comm_deprived_2024_pct,urban,17,0.384,-0.168,0.81,0.12802698619315162,+,True,True
+poverty_2024_pct,all,146,0.809,0.726,0.871,4.537750643634167e-35,+,False,True
+poverty_2024_pct,rural,129,0.727,0.618,0.809,1.6958159210037877e-22,+,False,True
+poverty_2024_pct,urban,17,0.896,0.667,0.97,1.1176140159422846e-06,+,False,True
+mpi_2024,all,146,0.81,0.727,0.871,3.1391352818329633e-35,+,False,True
+mpi_2024,rural,129,0.729,0.619,0.809,1.287920528041015e-22,+,False,True
+mpi_2024,urban,17,0.89,0.655,0.955,1.7498572958917092e-06,+,False,True
+internet_use_est_pct,all,146,-0.698,-0.781,-0.584,1.3001333733456727e-22,-,False,True
+internet_use_est_pct,rural,129,-0.574,-0.686,-0.438,1.1229478061991525e-12,-,False,True
+internet_use_est_pct,urban,17,-0.75,-0.918,-0.392,0.000525730789939475,-,False,True

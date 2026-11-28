@@ -155,6 +155,20 @@ Precompute the transformed matrix once per normalisation method, so 10,000 draws
 2. **Independent:** population-weighted IVNC per province against the 8 *observed* HCP rates. Expected ranking: Ouezzane and Chefchaouen most vulnerable; Tanger-Assilah and M'diq-Fnideq least.
 3. **Residuals:** the 10 communes where usage is much better or worse than the IVNC predicts become stories for the report.
 4. **Face validity:** top 10 and bottom 10, reviewed by the team. Rif mountain communes (Talambote, Tamorot, Bni Smih) are expected high on D.
+5. **Commune level against observed HCP data** (`src/validate_ivnc.py`, run after `index`). Spearman of `ivnc` on the 146 communes against the HCP poverty base sent by the organizers, with a 95% bootstrap interval:
+
+   | Target | ρ (all) | 95% CI | Rural (129) | Independent of the IVNC inputs? |
+   |---|---|---|---|---|
+   | `comm_deprived_2024_pct` | **+0.37** | [0.21 ; 0.52] | +0.17 | **yes** |
+   | `poverty_2024_pct` | +0.81 | [0.73 ; 0.87] | +0.73 | no: the MPI shares schooling, water and housing with axes B and C |
+   | `mpi_2024` | +0.81 | [0.73 ; 0.87] | +0.73 | no |
+   | `internet_use_est_pct` | −0.70 | [−0.78 ; −0.58] | −0.57 | no: same structure as axes B and C |
+
+   **How to say it in the report:**
+   - The IVNC goes the expected way against every HCP measure.
+   - It agrees strongly with multidimensional poverty, but part of that is built in, so the figure must be presented as consistency, not proof.
+   - The only fully independent measure, communication deprivation, gives a moderate agreement (ρ = 0.37), weak among rural communes (0.17).
+   - **Why it is only moderate:** that indicator is almost saturated (median 2.6% deprived: nearly every household owns a phone or a TV). By IVNC quintile its median rises from 1.8% to 3.5% up to the 4th quintile, then falls to 2.7% in the most vulnerable one. It measures owning basic equipment; the IVNC measures infrastructure, skills and isolation. It cannot separate the most vulnerable communes, and that is itself an argument for a multi-axis index rather than one equipment indicator.
 
 ## 6. Reuse
 - `src/utils.py`: `wmean` (provincial means), `save_processed(df, "ivnc_results")` (runs the shared checks).
