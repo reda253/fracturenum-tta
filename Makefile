@@ -31,6 +31,7 @@ features-cached:
 
 analysis:
 	python -m src.index
+	python -m src.validate_ivnc
 	python -m src.clustering
 	python -m src.spatial
 	python -m src.optimize
