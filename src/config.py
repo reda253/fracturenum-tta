@@ -258,3 +258,25 @@ LISA_COLORS = {
 }
 LISA_ORDER = ["HH", "LL", "HL", "LH", "ns"]
 SOURCE_LINE = "Source : HCP RGPH 2024, Ookla, OSM — calculs FractureNum"
+
+# --- analysis: typology and hotspots ----------------------------------------
+# Read from IVNC_OUT (defined in the index block above, written by src.index).
+
+TYPOLOGY_OUT = PROCESSED / "typology.csv"
+TYPOLOGY_PROFILES_OUT = PROCESSED / "typology_profiles.csv"
+TYPOLOGY_K = 4                    # chosen after the scan in notebook 04
+TYPOLOGY_K_RANGE = (3, 7)         # inclusive bounds of the k scan
+CLUSTER_SEED = 42
+CLUSTER_BOOTSTRAP = 500
+TRANSITIONAL_THRESHOLD = 0.7      # a commune below this stability is transitional
+MIN_TYPE_SIZE = 8                 # a smaller type is not a policy group
+
+HOTSPOTS_OUT = PROCESSED / "hotspots.csv"
+HOTSPOTS_GLOBAL_OUT = PROCESSED / "hotspots_global.csv"
+SPATIAL_SEED = 42
+# 9 999, not 999: with 999 permutations the smallest reachable p-value is
+# 1/(999+1) = 0.001, while the Benjamini-Hochberg threshold can fall to
+# alpha/146 = 0.00034. Below that floor no commune can ever be significant,
+# whatever the signal. 9 999 puts the floor at 0.0001, safely below.
+SPATIAL_PERMUTATIONS = 9_999
+LISA_ALPHA = 0.05
