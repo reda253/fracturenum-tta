@@ -38,8 +38,7 @@ export default function Zones() {
 
   return (
     <>
-      <FilterBar title={copy.zones.title} exportName="zones.csv"
-                 exportRows={() => communes.map((c) => ({ code: c.code, commune: c.name, province: c.province, zone: copy.zoneLabels[c.zone] }))} />
+      <FilterBar title={copy.zones.title} />
       <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 p-4">
         <motion.div variants={list} initial="hidden" animate="shown" className="flex w-[400px] shrink-0 flex-col gap-4">
           <motion.section variants={item} className="card pointer-events-auto">

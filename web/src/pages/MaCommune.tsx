@@ -110,9 +110,7 @@ export default function MaCommune() {
 
   return (
     <>
-      <FilterBar title={c ? `${copy.nav.commune} · ${c.name}` : copy.commune.title}
-                 exportName={c ? `commune_${c.code}.csv` : undefined}
-                 exportRows={c ? () => c.indicators.map((i) => ({ commune: c.name, indicateur: i.label_fr, valeur: i.value, unite: i.unit, statut: i.status })) : undefined} />
+      <FilterBar title={c ? `${copy.nav.commune} · ${c.name}` : copy.commune.title} />
       <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 overflow-hidden p-4">
         <div className="flex w-[420px] shrink-0 flex-col gap-4 overflow-y-auto">
           <SearchBox communes={communes} onPick={(x) => navigate(`/commune/${x.code}`)} />

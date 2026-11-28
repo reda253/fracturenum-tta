@@ -85,7 +85,12 @@ export default function Methode() {
               </ul>
             </AccordionItem>
             <AccordionItem title={copy.methode.notebooks}>
-              <p className="text-label text-muted">{copy.methode.notebooksText}</p>
+              <p className="mb-2 text-label text-muted">{copy.methode.notebooksText}</p>
+              <ul className="flex flex-col gap-2 text-label">
+                {copy.methode.notebooksList.map(([label, href]) => (
+                  <li key={href}><a className="learn-more" href={`/${href}`} target="_blank" rel="noreferrer">{label}</a></li>
+                ))}
+              </ul>
             </AccordionItem>
           </div>
           <p className="text-caption text-muted">

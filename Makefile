@@ -1,4 +1,4 @@
-.PHONY: data referential features features-cached analysis app test web-data web web-build
+.PHONY: data referential features features-cached analysis app test web-data web-notebooks web web-build
 
 data:
 	python -m src.collect
@@ -40,6 +40,10 @@ analysis:
 # tournent sur l'hôte (Node 20+), Node n'est pas dans l'image.
 web-data:
 	python -m src.export_web
+
+# Notebooks en HTML pour la page Méthode (commune-level aggregates only).
+web-notebooks:
+	jupyter nbconvert --to html notebooks/0[1-5]_*.ipynb --output-dir web/public/notebooks
 
 web:
 	cd web && npm run dev

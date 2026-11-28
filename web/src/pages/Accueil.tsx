@@ -119,9 +119,7 @@ export default function Accueil() {
       {intro && <Intro onDone={() => setIntro(false)} />}
       {!intro && (
         <>
-          <FilterBar title={copy.accueil.title} exportName="communes_ivnc.csv"
-                     exportRows={() => communes.map((c) => ({ code: c.code, commune: c.name, province: c.province,
-                       population: c.pop, ivnc: c.ivnc, rang: c.rank, profil: c.type_label }))}>
+          <FilterBar title={copy.accueil.title}>
             <QuerySelect param="province" label={copy.site.province} options={provinces} allLabel={copy.site.allProvinces} />
           </FilterBar>
 

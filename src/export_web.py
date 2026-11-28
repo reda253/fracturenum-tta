@@ -461,6 +461,53 @@ def spot_cases(results: pd.DataFrame) -> list[dict]:
     return out
 
 
+# --- offline relief (plan_website.md §9) -------------------------------------
+HILLSHADE_PNG = config.ROOT / "web" / "public" / "hillshade_tta.png"
+HILLSHADE_RES_DEG = 0.0015  # ~150 m: enough for the regional view, ~1 MB
+
+
+def hillshade_png(path: Path = HILLSHADE_PNG) -> dict:
+    """Shaded relief of the TTA box as a transparent PNG, for the offline demo.
+
+    Needs the raw Copernicus tiles (``make data``), so it is a separate step:
+    ``python -m src.export_web --hillshade``. The PNG is committed.
+    """
+    import rasterio
+    from PIL import Image
+    from rasterio.merge import merge
+
+    tiles = sorted(config.DEM_DIR.glob("*.tif"))
+    if not tiles:
+        raise SystemExit(f"no DEM tiles in {config.DEM_DIR}: run `make data` first")
+    w, s, e, n = config.TTA_BBOX
+    sources = [rasterio.open(t) for t in tiles]
+    try:
+        dem, _ = merge(sources, bounds=(w, s, e, n), res=HILLSHADE_RES_DEG, nodata=np.nan)
+    finally:
+        for src in sources:
+            src.close()
+    z = dem[0].astype("float64")
+    z[(z < config.DEM_NODATA_THRESHOLD) | np.isnan(z)] = 0.0
+    lat = np.deg2rad((s + n) / 2)
+    dy = HILLSHADE_RES_DEG * 111_320.0
+    dx = dy * np.cos(lat)
+    gy, gx = np.gradient(z, dy, dx)
+    slope = np.arctan(1.5 * np.hypot(gx, gy))           # 1.5: same exaggeration as the 3D map
+    aspect = np.arctan2(-gx, gy)
+    azimuth, altitude = np.deg2rad(315.0), np.deg2rad(45.0)
+    shade = (np.sin(altitude) * np.cos(slope)
+             + np.cos(altitude) * np.sin(slope) * np.cos(azimuth - aspect))
+    shade = np.clip(shade, 0, 1)
+    alpha = np.clip((0.70 - shade) * 1.9, 0, 0.75)      # shadows only; flat land stays clear
+    rgba = np.zeros(z.shape + (4,), dtype=np.uint8)
+    rgba[..., :3] = (59, 58, 54)
+    rgba[..., 3] = (alpha * 255).astype(np.uint8)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(rgba).save(path, optimize=True)
+    print(f"wrote {path}  {path.stat().st_size/1024:.0f} KB  {rgba.shape[1]}x{rgba.shape[0]}")
+    return {"bounds": [w, s, e, n]}
+
+
 # --- driver -----------------------------------------------------------------
 def gz_size(path: Path) -> int:
     return len(gzip.compress(path.read_bytes(), compresslevel=9))
@@ -509,4 +556,9 @@ def main(out: Path = OUT) -> dict[str, int]:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if "--hillshade" in sys.argv[1:]:
+        hillshade_png()
+    else:
+        main()

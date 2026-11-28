@@ -23,6 +23,7 @@ export const copy = {
     province: "Province",
     map3d: "3D",
     map2d: "2D",
+    offline: "Relief hors ligne",
     credit: "Animations adaptées de transitions.dev",
   },
   nav: {
@@ -201,7 +202,14 @@ export const copy = {
       ["Résultats du simulateur (JSON)", "data/simulator.json"],
     ],
     repo: "Dépôt Git du projet",
-    notebooksText: "Les notebooks d'exploration, exportés en HTML, seront publiés ici.",
+    notebooksText: "Les notebooks d'exploration, exportés en HTML (code et résultats) :",
+    notebooksList: [
+      ["1. Collecte des sources", "notebooks/01_collect.html"],
+      ["2. Table harmonisée des 146 communes", "notebooks/02_harmonize.html"],
+      ["3. Indice IVNC et sensibilité", "notebooks/03_index.html"],
+      ["4. Profils et zones groupées", "notebooks/04_typology_hotspots.html"],
+      ["5. Placement des centres", "notebooks/05_optimize.html"],
+    ],
     stamp: (d: string, c: string) => `Données générées le ${d} (commit ${c}).`,
   },
 } as const;

@@ -1,6 +1,7 @@
 // « Comment c'est calculé ? » (transitions.dev « Panel reveal »): slides in from the right, 420 px.
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { copy } from "../copy.fr";
 import { EASE_IN, EASE_OUT, T } from "../motion/variants";
@@ -18,7 +19,9 @@ export function Drawer({ open, onClose, title = copy.site.how, children }: {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
-  return (
+  // Rendered on <body>: inside a page the drawer would inherit the overlay's
+  // pointer-events: none (wheel and clicks went to the map) and its transform.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
@@ -29,7 +32,7 @@ export function Drawer({ open, onClose, title = copy.site.how, children }: {
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="fixed inset-y-0 right-0 z-50 flex w-[420px] max-w-full flex-col gap-4 overflow-y-auto bg-surface p-8 shadow-hover"
+            className="fixed inset-y-0 right-0 z-50 flex w-[420px] max-w-full flex-col gap-4 overflow-y-auto overscroll-contain bg-surface p-8 shadow-hover"
             initial={reduce ? { opacity: 0 } : { x: "100%" }}
             animate={reduce ? { opacity: 1 } : { x: 0, transition: { duration: T.slow, ease: EASE_OUT } }}
             exit={reduce ? { opacity: 0 } : { x: "100%", transition: { duration: 0.28, ease: EASE_IN } }}
@@ -46,7 +49,8 @@ export function Drawer({ open, onClose, title = copy.site.how, children }: {
           </motion.aside>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 

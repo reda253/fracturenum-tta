@@ -35,8 +35,7 @@ export default function Profils() {
 
   return (
     <>
-      <FilterBar title={copy.profils.title} exportName="profils.csv"
-                 exportRows={() => communes.map((c) => ({ code: c.code, commune: c.name, province: c.province, profil: c.type_label, entre_deux: c.transitional ? "oui" : "non" }))} />
+      <FilterBar title={copy.profils.title} />
       <div className="pointer-events-none relative min-h-0 flex-1 p-4">
         <p className="mb-3 text-label text-muted">{copy.profils.lead}</p>
         <LayoutGroup>

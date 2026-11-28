@@ -71,6 +71,8 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
   viewRef.current = view;
   const hoverRef = useRef<string | null>(null);
   const demandStates = useRef<Set<number>>(new Set());
+  const offlineRef = useRef(false);
+  const [offline, setOffline] = useState(false);
 
   // --- create once ---------------------------------------------------------
   useEffect(() => {
@@ -92,7 +94,18 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
     if (import.meta.env.DEV) (window as unknown as { __map: MLMap }).__map = map;
     map.keyboard.enable();
     let warned = false;
-    map.on("error", (ev: maplibregl.ErrorEvent) => {
+    // Offline pitch (plan §9): when the terrain tiles cannot load, drop the 3D
+    // terrain and the live hillshade, and show the bundled relief image instead.
+    const goOffline = () => {
+      if (offlineRef.current || !map.getLayer("relief-offline")) return;
+      offlineRef.current = true;
+      map.setTerrain(null);
+      map.setLayoutProperty("hillshade", "visibility", "none");
+      map.setLayoutProperty("relief-offline", "visibility", "visible");
+      setOffline(true);
+    };
+    map.on("error", (ev: maplibregl.ErrorEvent & { sourceId?: string }) => {
+      if (ev.sourceId === "terrain" || ev.sourceId === "hill") goOffline();
       if (!warned) { console.warn("map:", ev.error?.message); warned = true; }
     });
     map.on("load", () => {
@@ -111,6 +124,15 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
         id: "commune-fill", type: "fill", source: "communes",
         paint: { "fill-color": fillColor("ivnc"), "fill-opacity": fillOpacity(0.85),
                  "fill-opacity-transition": { duration: 300 }, "fill-color-transition": { duration: 300 } },
+      });
+      const [bw, bs, be, bn] = core.kpis.bbox;
+      map.addSource("relief", {
+        type: "image", url: `${import.meta.env.BASE_URL}hillshade_tta.png`,
+        coordinates: [[bw, bn], [be, bn], [be, bs], [bw, bs]],
+      });
+      map.addLayer({
+        id: "relief-offline", type: "raster", source: "relief", layout: { visibility: "none" },
+        paint: { "raster-opacity": 0.9, "raster-fade-duration": 0 },
       });
       map.addLayer({
         id: "hillshade", type: "hillshade", source: "hill",
@@ -157,7 +179,8 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
         el.textContent = name;
         new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([lon, lat]).addTo(map);
       }
-      if (threeD) map.setTerrain({ source: "terrain", exaggeration: 1.5 });
+      if (!navigator.onLine) goOffline();
+      else if (threeD) map.setTerrain({ source: "terrain", exaggeration: 1.5 });
       setReady(true);
     });
 
@@ -268,7 +291,7 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
     setThreeD(next);
     localStorage.setItem("map2d", next ? "0" : "1");
     if (!map) return;
-    map.setTerrain(next ? { source: "terrain", exaggeration: 1.5 } : null);
+    if (!offlineRef.current) map.setTerrain(next ? { source: "terrain", exaggeration: 1.5 } : null);
     const opt = { pitch: next ? 45 : 0, bearing: next ? -15 : 0 };
     if (reduce) map.jumpTo(opt); else map.easeTo({ ...opt, duration: 500 });
   };
@@ -313,6 +336,11 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
           >
             {threeD ? copy.site.map2d : copy.site.map3d}
           </button>
+          {offline && (
+            <span className="absolute bottom-5 right-20 z-20 rounded-full bg-surface px-3 py-1 text-caption text-muted shadow-card">
+              {copy.site.offline}
+            </span>
+          )}
           <p className="pointer-events-none absolute bottom-1 left-2 z-[5] text-[10px] text-muted">
             {core.kpis.source_line} · {copy.site.credit}
           </p>

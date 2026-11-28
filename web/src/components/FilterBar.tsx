@@ -1,45 +1,17 @@
-// 64-px bar: page title, filters written to the URL query, Partager / Exporter.
+// 64-px bar: page title and filters written to the URL query (shared links restore the view).
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
-import { copy } from "../copy.fr";
-import { downloadText, toCsv } from "../data/format";
-import { useToast } from "./Toast";
 
-export function FilterBar({ title, children, exportRows, exportName = "fracturenum.csv" }: {
-  title: string; children?: ReactNode;
-  exportRows?: () => Record<string, string | number | null>[]; exportName?: string;
-}) {
-  const toast = useToast();
-  const share = async () => {
-    try { await navigator.clipboard.writeText(window.location.href); toast(copy.site.linkCopied); }
-    catch { toast(window.location.href); }
-  };
-  const doExport = () => {
-    if (!exportRows) return;
-    downloadText(exportName, toCsv(exportRows()));
-    toast(copy.site.csvDone);
-  };
+export function FilterBar({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <header className="pointer-events-auto relative z-20 flex h-16 items-center gap-4 border-b border-line bg-surface px-6">
       <h1 className="truncate text-h2 font-medium">{title}</h1>
       <div className="ml-2 flex items-center gap-3">{children}</div>
-      <div className="ml-auto flex items-center gap-2">
-        <button type="button" onClick={share}
-                className="rounded-full border border-line px-4 py-1.5 text-label font-medium hover:bg-bg">
-          {copy.site.share}
-        </button>
-        {exportRows && (
-          <button type="button" onClick={doExport}
-                  className="rounded-full bg-accent px-4 py-1.5 text-label font-medium text-white hover:brightness-110">
-            {copy.site.export}
-          </button>
-        )}
-      </div>
     </header>
   );
 }
 
-/** A select bound to a URL query parameter (shared links restore the view). */
+/** A select bound to a URL query parameter. */
 export function QuerySelect({ param, label, options, allLabel }: {
   param: string; label: string; options: string[]; allLabel: string;
 }) {

@@ -79,8 +79,7 @@ export default function Simulateur() {
   const names = sim?.simulator.strategies;
   return (
     <>
-      <FilterBar title={copy.simulateur.title} exportName={`centres_N${N}_T${T}_${w}.csv`}
-                 exportRows={() => siteRows.map((s) => ({ site_id: s.site_id, nom: s.name, type: s.class, commune: s.commune }))} />
+      <FilterBar title={copy.simulateur.title} />
       <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 p-4">
         <motion.aside variants={item} initial="hidden" animate="shown"
                       className="card pointer-events-auto flex w-[300px] shrink-0 flex-col gap-6 self-start">
