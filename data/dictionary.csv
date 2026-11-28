@@ -165,7 +165,6 @@ coverage_pct_std,optimisation,"Standard deviation of coverage across the 1,000 r
 seconds_100pct,optimisation,"Wall-clock solve time of the 100% LSCP","s","computed","","",""
 seconds_99pct,optimisation,"Wall-clock solve time of the 99% LSCP","s","computed","","",""
 mpi_2024,supplements,"Multidimensional poverty index MPI = H x A, 2024 (0 to 1); context only, overlaps axis C","index","HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
-mpi_2024,supplements,"Multidimensional poverty index MPI = H x A, 2024 (0 to 1); context only, overlaps axis C",index,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
 poverty_2024_pct,supplements,"Share of the population in multidimensional poverty (H), 2024; context only",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
 poverty_intensity_2024_pct,supplements,"Intensity of poverty (A): mean share of deprivations among the poor, 2024",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",poor population,+,
 poverty_vuln_2024_pct,supplements,"Share of the population vulnerable to multidimensional poverty, 2024",%,"HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,
