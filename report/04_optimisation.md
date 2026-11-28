@@ -53,11 +53,12 @@ solution approchée.
 
 Pour rester réaliste et rapide, le jeu principal retient **231 sites** : les 103
 bâtiments non scolaires et **une école par commune**, choisie comme celle qui atteint
-le plus d'habitants en 15 minutes. Le jeu complet (1 229 sites) sert de contrôle : à T = 15, il donne **exactement**
-la même couverture que le jeu restreint, à tous les N (72,015916 % de la population
-à N = 10, au sixième chiffre près). Le plan espérait « ne perdre presque rien » ;
-le jeu de 231 sites ne perd rien du tout. À T = 30 et au-delà, l'écart reste
-inférieur au point.
+le plus d'habitants en 15 minutes. Le jeu complet (1 229 sites) sert de contrôle : à
+T = 15 et à N = 10, il donne **exactement** la même couverture que le jeu restreint
+(72,015916 % de la population, au chiffre près). L'écart reste nul jusqu'à N = 17,
+puis croît lentement : +0,03 point à N = 20 et +0,14 point à N = 30 en population
+(+0,13 en poids de vulnérabilité). Le plan espérait « ne perdre presque rien » ; aux
+budgets plausibles le jeu de 231 sites ne perd rien, et moins de 0,15 point au pire.
 
 ### 4.2.3 Preuve de valeur
 
