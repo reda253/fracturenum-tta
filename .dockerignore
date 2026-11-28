@@ -8,3 +8,7 @@ data/processed
 report/*.pdf
 pitch/*.pdf
 data/interim/xy_*
+web/node_modules
+web/dist
+web/test-results
+web/playwright-report

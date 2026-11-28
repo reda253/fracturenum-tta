@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-FractureNum TTA: a hackathon entry for Datathon Data-Territoires 2026 (HCP DR Tanger-Tétouan-Al Hoceima). It builds a commune-level digital vulnerability index (IVNC) for the 146 communes of the Tanger-Tétouan-Al Hoceima region. It then groups the communes (typology), finds hotspots, and chooses where to place "centres de proximité numériques" with an MCLP optimisation. Results are shown in a Streamlit dashboard.
+FractureNum TTA: a hackathon entry for Datathon Data-Territoires 2026 (HCP DR Tanger-Tétouan-Al Hoceima). It builds a commune-level digital vulnerability index (IVNC) for the 146 communes of the Tanger-Tétouan-Al Hoceima region. It then groups the communes (typology), finds hotspots, and chooses where to place "centres de proximité numériques" with an MCLP optimisation. Results are shown on a static website (`web/`, React + MapLibre), which replaces the Streamlit dashboard: see `docs/plan_website.md` and `docs/DESIGN.md`.
 
 - The full methodology and scoring plan are in `../FractureNum_TTA_complete (1).md`, outside the repo.
 - Deliverables are due 4 Dec 2026. The mid-term review is 23 Nov.
@@ -15,8 +15,9 @@ FractureNum TTA: a hackathon entry for Datathon Data-Territoires 2026 (HCP DR Ta
 The environment comes from `environment.yml`: conda-forge, Python 3.11, all versions pinned. Run everything in Docker:
 
 ```bash
+docker compose up -d --build web                  # the Tizi website on 127.0.0.1:8080 (web/Dockerfile, nginx)
 docker compose build                              # needed after any environment.yml change
-docker compose up                                 # dashboard on 127.0.0.1:8501, JupyterLab on 127.0.0.1:8888
+docker compose up jupyter                         # JupyterLab on 127.0.0.1:8888
 docker compose run --rm pipeline                  # make data features analysis
 docker compose run --rm pipeline make features    # one stage
 docker compose run --rm pipeline python -m src.index         # one module
@@ -36,7 +37,7 @@ The pipeline is a chain of `src/` modules, each run with `python -m src.<module>
    - `clustering` builds the typology (Ward + K-means).
    - `spatial` finds hotspots with LISA (esda/libpysal).
    - `optimize` places the centres with MCLP/LSCP, using PuLP + CBC.
-4. **`app/streamlit_app.py`** only reads `data/processed/`.
+4. **Website (`web/`).** `src/export_web.py` (`make web-data`) turns `data/processed/` into `web/public/data/*.json`; the React site only reads those files. Build plan: `docs/plan_website.md`. Design system and motion: `docs/DESIGN.md`.
 
 Data folders: `raw` holds the downloaded sources (not committed), `interim` holds intermediate extracts, `processed` holds the analysis-ready outputs, and `crosswalks` holds the hand-made name/code matches.
 
