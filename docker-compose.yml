@@ -10,29 +10,14 @@ services:
       - "127.0.0.1:8080:80"
     restart: unless-stopped
 
-  # Streamlit dashboard -> http://localhost:8501
-  app:
+  # JupyterLab for exploration and the pipeline -> http://localhost:8888
+  # (jupyter and pipeline share the fracturenum-tta image built from ./Dockerfile)
+  jupyter:
     build: .
     security_opt: ["label=disable"]
     user: "1000:1000"
     image: fracturenum-tta:latest
-    container_name: fracturenum-app
-    ports:
-      - "127.0.0.1:8501:8501"
-    volumes:
-      - .:/app
-    command: >
-      streamlit run app/streamlit_app.py
-      --server.address=0.0.0.0 --server.port=8501 --server.runOnSave=true
-
-  # JupyterLab for exploration and the pipeline -> http://localhost:8888
-  jupyter:
-    security_opt: ["label=disable"]
-    user: "1000:1000"
-    image: fracturenum-tta:latest
     container_name: fracturenum-jupyter
-    depends_on:
-      - app
     ports:
       - "127.0.0.1:8888:8888"
     volumes:
@@ -43,6 +28,7 @@ services:
 
   # One-off pipeline runner: docker compose run --rm pipeline make features
   pipeline:
+    build: .
     security_opt: ["label=disable"]
     user: "1000:1000"
     image: fracturenum-tta:latest

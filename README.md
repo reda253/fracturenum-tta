@@ -58,7 +58,7 @@ Le site marche aussi sans Internet : si le relief 3D ne charge pas, une image de
 Tout tourne dans l'image `fracturenum-tta` (Python 3.11, environnement conda figé dans `environment.yml`).
 
 ```bash
-docker compose build app                             # image fracturenum-tta (partagée par pipeline et jupyter)
+docker compose build jupyter                         # image fracturenum-tta (partagée par pipeline et jupyter)
 docker compose run --rm pipeline                     # tout : make data features analysis
 docker compose run --rm pipeline make features       # une seule étape
 docker compose run --rm pipeline pytest              # les tests Python

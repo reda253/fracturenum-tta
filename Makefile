@@ -1,4 +1,4 @@
-.PHONY: data referential features features-cached analysis app test web-data web-notebooks web web-build
+.PHONY: data referential features features-cached analysis test web-data web-notebooks web web-build
 
 data:
 	python -m src.collect
@@ -50,9 +50,6 @@ web:
 
 web-build:
 	cd web && npm ci && npm run build
-
-app:
-	streamlit run app/streamlit_app.py
 
 test:
 	pytest tests

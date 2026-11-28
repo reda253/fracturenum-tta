@@ -19,6 +19,6 @@ ENV PYTHONUNBUFFERED=1 \
 
 COPY --chown=$MAMBA_USER:$MAMBA_USER . /app
 
-EXPOSE 8501 8888
+EXPOSE 8888
 
-CMD ["streamlit", "run", "app/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+CMD ["make", "data", "features", "analysis"]
