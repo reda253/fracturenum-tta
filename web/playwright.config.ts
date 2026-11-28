@@ -8,11 +8,12 @@ export default defineConfig({
   fullyParallel: false,
   reporter: "list",
   use: {
-    baseURL: "http://localhost:4173",
+    // E2E_URL=http://localhost:8080 npm run e2e   tests the Docker image instead
+    baseURL: process.env.E2E_URL ?? "http://localhost:4173",
     channel: "chrome",
     viewport: { width: 1440, height: 900 },
   },
-  webServer: {
+  webServer: process.env.E2E_URL ? undefined : {
     command: "npm run build && npm run preview -- --port 4173 --strictPort",
     url: "http://localhost:4173",
     reuseExistingServer: true,

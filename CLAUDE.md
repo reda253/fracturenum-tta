@@ -15,6 +15,7 @@ FractureNum TTA: a hackathon entry for Datathon Data-Territoires 2026 (HCP DR Ta
 The environment comes from `environment.yml`: conda-forge, Python 3.11, all versions pinned. Run everything in Docker:
 
 ```bash
+docker compose up -d --build web                  # the Tizi website on 127.0.0.1:8080 (web/Dockerfile, nginx)
 docker compose build                              # needed after any environment.yml change
 docker compose up                                 # dashboard on 127.0.0.1:8501, JupyterLab on 127.0.0.1:8888
 docker compose run --rm pipeline                  # make data features analysis

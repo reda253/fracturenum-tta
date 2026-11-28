@@ -1,4 +1,15 @@
 services:
+  # Tizi website (static build served by nginx) -> http://localhost:8080
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: tizi-web:latest
+    container_name: tizi-web
+    ports:
+      - "127.0.0.1:8080:80"
+    restart: unless-stopped
+
   # Streamlit dashboard -> http://localhost:8501
   app:
     build: .
