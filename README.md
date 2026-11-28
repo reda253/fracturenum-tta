@@ -4,6 +4,10 @@ Indice communal de vulnérabilité numérique (IVNC) pour la région Tanger-Tét
 
 Datathon Data-Territoires 2026 — HCP DR Tanger-Tétouan-Al Hoceima.
 
+## Site web
+
+Le tableau de bord est un site statique (React + MapLibre) dans `web/`, alimenté par `make web-data`. Plan de construction : [docs/plan_website.md](docs/plan_website.md). Charte graphique et animations : [docs/DESIGN.md](docs/DESIGN.md).
+
 ## Reproduction
 
 With Docker:
