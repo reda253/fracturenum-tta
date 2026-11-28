@@ -45,7 +45,7 @@ export function CommuneCard({ commune, type, onClose, large = false, showLink = 
     <motion.article
       key={commune.code}
       variants={panel} initial="hidden" animate="shown" exit="gone"
-      className={`card pointer-events-auto relative ${large ? "" : "w-[340px]"}`}
+      className={`card pointer-events-auto relative ${large ? "" : "w-[340px] max-md:w-full"}`}
       aria-label={`${commune.name}, IVNC ${Math.round(commune.ivnc)} sur 100`}
     >
       {onClose && (

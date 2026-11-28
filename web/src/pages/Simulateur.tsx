@@ -16,16 +16,15 @@ import { Slider } from "../components/Slider";
 import { useToast } from "../components/Toast";
 import { Skeleton } from "../components/ui";
 import { downloadText, fmtInt, fmtPop, fmtPopSigned, toCsv } from "../data/format";
-import { loadSim, useLoad } from "../data/load";
+import { loadSimMap, loadSimNumbers, useLoad, type SimNumbers } from "../data/load";
 import { elbow, lookup, reached } from "../data/simulator";
-import type { SimData } from "../data/types";
 import { useMapView, type MapView } from "../map/MapProvider";
 import { C } from "../map/style";
 import { item, list } from "../motion/variants";
 
 const T_OPTIONS = [15, 30] as const;
 
-function useSimParams(sim: SimData | null) {
+function useSimParams(sim: SimNumbers | null) {
   const [params, setParams] = useSearchParams();
   const d = sim?.simulator.default;
   const N = Number(params.get("n") ?? d?.N ?? 10);
@@ -40,33 +39,34 @@ function useSimParams(sim: SimData | null) {
 }
 
 export default function Simulateur() {
-  const sim = useLoad(loadSim);
+  const sim = useLoad(loadSimNumbers);
+  const geo = useLoad(loadSimMap);
   const { byCode } = useCore();
   const { N, T, w, set } = useSimParams(sim);
   const [how, setHow] = useState(false);
   const toast = useToast();
 
   const result = useMemo(() => (sim ? lookup(sim.simulator, { T, weighting: w, N }) : null), [sim, T, w, N]);
-  const reach = useMemo(() => (sim && result ? reached(sim.reach, result.site_ids, T) : new Set<number>()),
-    [sim, result, T]);
+  const reach = useMemo(() => (geo && result ? reached(geo.reach, result.site_ids, T) : new Set<number>()),
+    [geo, result, T]);
   const elbowN = useMemo(() => (result ? elbow(result.curve) : 10), [result]);
   const lscp = sim?.lscp.find((l) => l.candidates === "restricted" && l.T === T && l.weighting === w);
   const siteRows = useMemo(() => {
-    if (!sim || !result) return [];
+    if (!geo || !result) return [];
     const ids = new Set(result.site_ids);
-    return sim.sites.features.filter((f) => ids.has(f.properties.site_id)).map((f) => f.properties);
-  }, [sim, result]);
+    return geo.sites.features.filter((f) => ids.has(f.properties.site_id)).map((f) => f.properties);
+  }, [geo, result]);
 
   const view = useMemo<MapView>(() => ({
     mode: "sim",
     camera: "region",
     padding: { top: 90, bottom: 40, left: 340, right: 420 },
-    sim: sim && result ? { siteIds: result.site_ids, reached: reach, sites: sim.sites, demand: sim.demand } : null,
+    sim: geo && result ? { siteIds: result.site_ids, reached: reach, sites: geo.sites, demand: geo.demand } : null,
     tooltip: (code) => {
       const c = byCode.get(code);
       return c ? { title: c.name, lines: [c.province, `IVNC ${Math.round(c.ivnc)}/100`] } : null;
     },
-  }), [sim, result, reach, byCode]);
+  }), [geo, result, reach, byCode]);
   useMapView(view);
 
   const exportSites = () => {
@@ -80,9 +80,9 @@ export default function Simulateur() {
   return (
     <>
       <FilterBar title={copy.simulateur.title} />
-      <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 p-4">
+      <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 p-4 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
         <motion.aside variants={item} initial="hidden" animate="shown"
-                      className="card pointer-events-auto flex w-[300px] shrink-0 flex-col gap-6 self-start">
+                      className="card pointer-events-auto flex w-[300px] shrink-0 max-md:w-full flex-col gap-6 self-start">
           <div>
             <h2 className="text-label font-medium">{copy.simulateur.n}</h2>
             <Slider value={N} onChange={(v) => set("n", v)} max={sim?.simulator.n_max ?? 30} label={copy.simulateur.n} />
@@ -106,7 +106,7 @@ export default function Simulateur() {
         </motion.aside>
 
         <motion.aside variants={list} initial="hidden" animate="shown"
-                      className="pointer-events-auto flex max-h-full w-[380px] shrink-0 flex-col gap-4 overflow-y-auto pb-6">
+                      className="pointer-events-auto flex max-h-full w-[380px] shrink-0 max-md:w-full flex-col gap-4 overflow-y-auto pb-6 max-md:max-h-none max-md:overflow-visible">
           {!result || !names ? (
             <div className="card flex flex-col gap-4"><Skeleton style={{ height: 64 }} /><Skeleton style={{ height: 120 }} /><Skeleton style={{ height: 160 }} /></div>
           ) : (

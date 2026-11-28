@@ -1,6 +1,6 @@
 // Shell: sidebar + persistent map + routed pages with AnimatePresence (DESIGN §7.2).
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { createContext, useContext, useRef } from "react";
+import { createContext, lazy, Suspense, useContext, useRef } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router";
 import { copy } from "./copy.fr";
 import { Sidebar } from "./components/Sidebar";
@@ -11,11 +11,13 @@ import type { CoreData } from "./data/types";
 import { MapProvider } from "./map/MapProvider";
 import { page, pageSlide, reduced } from "./motion/variants";
 import Accueil from "./pages/Accueil";
-import MaCommune from "./pages/MaCommune";
-import Methode from "./pages/Methode";
-import Profils from "./pages/Profils";
-import Simulateur from "./pages/Simulateur";
-import Zones from "./pages/Zones";
+
+// Pages with charts load on demand, so the home page never downloads ECharts.
+const MaCommune = lazy(() => import("./pages/MaCommune"));
+const Methode = lazy(() => import("./pages/Methode"));
+const Profils = lazy(() => import("./pages/Profils"));
+const Simulateur = lazy(() => import("./pages/Simulateur"));
+const Zones = lazy(() => import("./pages/Zones"));
 
 const CoreCtx = createContext<CoreData | null>(null);
 export const useCore = () => {
@@ -48,6 +50,7 @@ function AnimatedRoutes() {
         exit="exit"
         className="pointer-events-none absolute inset-0 z-10 flex flex-col"
       >
+        <Suspense fallback={<div className="h-16 border-b border-line bg-surface" />}>
         <Routes location={location}>
           <Route path="/" element={<Accueil />} />
           <Route path="/commune" element={<MaCommune />} />
@@ -58,6 +61,7 @@ function AnimatedRoutes() {
           <Route path="/methode" element={<Methode />} />
           <Route path="*" element={<Accueil />} />
         </Routes>
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );

@@ -36,10 +36,10 @@ export default function Profils() {
   return (
     <>
       <FilterBar title={copy.profils.title} />
-      <div className="pointer-events-none relative min-h-0 flex-1 p-4">
+      <div className="pointer-events-none relative min-h-0 flex-1 p-4 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
         <p className="mb-3 text-label text-muted">{copy.profils.lead}</p>
         <LayoutGroup>
-          <motion.div variants={list} initial="hidden" animate="shown" className="grid grid-cols-4 items-start gap-4">
+          <motion.div variants={list} initial="hidden" animate="shown" className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-4">
             {types.map((t) => (
               <motion.div key={t.type} variants={item}>
                 <TypeCard type={t} open={open === t.type} onHover={setHover}
@@ -49,7 +49,7 @@ export default function Profils() {
             ))}
           </motion.div>
         </LayoutGroup>
-        <div className="absolute bottom-6 left-6 flex flex-col items-start gap-2">
+        <div className="absolute bottom-6 left-6 flex flex-col items-start gap-2 max-md:static max-md:mt-4">
           <Legend title={copy.nav.profils} items={types.map((t) => ({ color: TYPE_COLORS[t.type - 1], label: t.label }))} />
           <p className="pointer-events-auto rounded-xl bg-surface/95 px-3 py-2 text-caption text-muted shadow-card">
             {copy.profils.footnote} <HowButton onClick={() => setHow(true)} />

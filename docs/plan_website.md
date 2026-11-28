@@ -201,12 +201,23 @@ Each phase ends with a check that someone else can run.
   - MapLibre 6 needs `setWorkerUrl` under Vite, and its `cameraForBounds` zooms too wide on pitched views, so `map/style.ts` has its own `fitBox`.
 - **Windows note:** run `npx vitest` from a path with an upper-case drive letter (`C:\...`). With `c:\...` Vitest loads itself twice and every suite fails with "Cannot read properties of undefined (reading 'config')".
 
+**28 Nov (evening): P5 items.**
+- Partager / Exporter removed from the filter bar (team decision). CSV export stays in the Simulateur site list.
+- The drawer renders in a portal on `<body>`: the « Voir en tableau » list now scrolls.
+- New original logo (`web/public/favicon.svg`): low connected coast with a signal, high Rif, a fracture between them.
+- Offline relief: `python -m src.export_web --hillshade` renders `web/public/hillshade_tta.png` from the Copernicus DEM. The map switches to it when the terrain tiles fail or the browser is offline (badge « Relief hors ligne »).
+- Notebooks: `make web-notebooks` exports them to `web/public/notebooks/`, and the Méthode page links them. They contain commune-level aggregates only (checked: no XY, no douar codes).
+- Mobile (< 768 px): map on top (38 vh), cards stacked and scrollable below; Profils uses 1 / 2 / 4 columns.
+- Playwright smoke tests: `npm run e2e`, 10 tests, run on the installed Chrome against the production build, with the terrain tiles blocked.
+- Lighthouse (desktop, headless Chrome without GPU):
+  - Accessibility 100 on Accueil and Simulateur.
+  - Performance 73–81. Most of the time is MapLibre's WebGL work, which headless Chrome runs on the CPU; this score varies ±8 between identical runs.
+  - Done to improve it: chart pages lazy-loaded, core data preloaded, simulator numbers loaded before the map layers.
+  - Re-measure on the presentation laptop with a GPU.
+
 **Still to do:**
-- Playwright smoke tests (§8).
-- Offline hillshade fallback (`hillshade_tta.png`).
-- Mobile layouts (< 1024 px).
-- Lighthouse pass.
-- Notebooks as HTML on the Méthode page.
-- Commune-level validation sentences: these appear on their own once PR #16 is merged and `make web-data` is re-run.
-- Vercel deployment.
+- Re-measure Lighthouse on a machine with a GPU.
+- Commune-level validation sentences: these appear once PR #16 is merged and `make web-data` is re-run.
+- Vercel deployment (needs the team's account).
 - Wording review by each analysis owner (`web/src/copy.fr.ts`).
+- Rehearse the offline demo on the presentation laptop (`npm run build && npm run preview`).

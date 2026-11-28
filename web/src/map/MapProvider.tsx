@@ -211,7 +211,10 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
   }, []);
 
   // --- camera --------------------------------------------------------------
-  const padding = useCallback((p?: Partial<Padding>): Padding => ({ ...DEFAULT_PAD, ...p }), []);
+  // On a phone the cards sit under the map, so the page paddings do not apply.
+  const padding = useCallback((p?: Partial<Padding>): Padding => (
+    window.innerWidth < 768 ? { top: 72, bottom: 12, left: 12, right: 12 } : { ...DEFAULT_PAD, ...p }
+  ), []);
   const fly = useCallback((camera: Camera, opts: { duration?: number; pitch?: number } = {}) => {
     const map = mapRef.current;
     if (!map || camera === "keep") return;
@@ -321,7 +324,7 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
 
   return (
     <MapCtx.Provider value={value}>
-      <div className="absolute inset-0" role="region" aria-label="Carte des 146 communes">
+      <div className="absolute inset-0 max-md:bottom-auto max-md:h-[calc(38vh+64px)]" role="region" aria-label="Carte des 146 communes">
         <div ref={holder} className="h-full w-full" />
       </div>
       <MapTooltip state={tooltip} />
@@ -330,14 +333,14 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
           <button
             type="button"
             onClick={toggle3d}
-            className="absolute bottom-4 right-4 z-20 rounded-full bg-surface px-4 py-2 text-label font-medium shadow-card hover:bg-accent-soft"
+            className="absolute bottom-10 right-4 z-20 rounded-full bg-surface px-4 py-2 text-label font-medium shadow-card hover:bg-accent-soft"
             aria-pressed={!threeD}
             title={threeD ? "Passer en carte plate (plus rapide)" : "Afficher le relief en 3D"}
           >
             {threeD ? copy.site.map2d : copy.site.map3d}
           </button>
           {offline && (
-            <span className="absolute bottom-5 right-20 z-20 rounded-full bg-surface px-3 py-1 text-caption text-muted shadow-card">
+            <span className="absolute bottom-11 right-20 z-20 rounded-full bg-surface px-3 py-1 text-caption text-muted shadow-card">
               {copy.site.offline}
             </span>
           )}

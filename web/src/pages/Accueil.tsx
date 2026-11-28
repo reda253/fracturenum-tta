@@ -123,9 +123,9 @@ export default function Accueil() {
             <QuerySelect param="province" label={copy.site.province} options={provinces} allLabel={copy.site.allProvinces} />
           </FilterBar>
 
-          <div className="pointer-events-none relative min-h-0 flex-1">
+          <div className="pointer-events-none relative min-h-0 flex-1 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
             <motion.div variants={panel} initial="hidden" animate="shown"
-                        className="absolute left-6 top-4 flex flex-col items-start gap-2">
+                        className="absolute left-6 top-4 flex flex-col items-start gap-2 max-md:static max-md:flex-row max-md:flex-wrap max-md:p-4">
               <IvncLegend kpis={kpis} />
               <button type="button" onClick={() => setTable(true)}
                       className="pointer-events-auto rounded-full bg-surface px-3 py-1 text-caption font-medium shadow-card hover:bg-accent-soft">
@@ -133,7 +133,7 @@ export default function Accueil() {
               </button>
             </motion.div>
 
-            <div className="absolute right-6 top-4 z-10">
+            <div className="absolute right-6 top-4 z-10 max-md:static max-md:px-4">
               <AnimatePresence mode="wait">
                 {sel && <CommuneCard key={sel.code} commune={sel} type={types.find((t) => t.type === sel.type)}
                                      onClose={() => setSelected(null)} />}
@@ -141,8 +141,8 @@ export default function Accueil() {
             </div>
 
             <motion.div variants={list} initial="hidden" animate="shown"
-                        className="absolute inset-x-6 bottom-6 flex items-end gap-4 overflow-x-auto pb-1">
-              <motion.section variants={item} className="card pointer-events-auto w-[440px] shrink-0 !p-5">
+                        className="absolute inset-x-6 bottom-6 flex items-end gap-4 overflow-x-auto pb-1 max-md:static max-md:flex-col max-md:items-stretch max-md:overflow-visible max-md:p-4">
+              <motion.section variants={item} className="card pointer-events-auto w-[440px] shrink-0 max-md:w-full !p-5">
                 <TextReveal as="p" lines={[copy.accueil.lead]} className="mb-3 text-label text-muted" />
                 <motion.div variants={list} className="grid grid-cols-2 gap-x-6 gap-y-3">
                   <KpiCard value={kpis.high_vuln_communes} label={copy.accueil.kpiHigh} context={copy.accueil.kpiHighCtx} />
@@ -155,13 +155,13 @@ export default function Accueil() {
                 <div className="mt-3"><HowButton onClick={() => setHow(true)} /></div>
               </motion.section>
 
-              <motion.section variants={item} className="card pointer-events-auto w-[400px] shrink-0 !p-5">
+              <motion.section variants={item} className="card pointer-events-auto w-[400px] shrink-0 max-md:w-full !p-5">
                 <h2 className="mb-2 text-label font-medium">{copy.accueil.top10}</h2>
                 <RankList communes={top10} onHover={setHover} selected={selected}
                           onOpen={(code) => setSelected(code)} />
               </motion.section>
 
-              <motion.section variants={item} className="card pointer-events-auto w-[340px] shrink-0 !p-5">
+              <motion.section variants={item} className="card pointer-events-auto w-[340px] shrink-0 max-md:w-full !p-5">
                 <h2 className="mb-3 text-label font-medium">{copy.accueil.byType}</h2>
                 <ul className="flex flex-col gap-3">
                   {types.map((t) => (

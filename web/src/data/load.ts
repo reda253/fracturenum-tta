@@ -44,20 +44,34 @@ export function loadCore(): Promise<CoreData> {
   return corePromise;
 }
 
-let simPromise: Promise<SimData> | null = null;
-export function loadSim(): Promise<SimData> {
-  simPromise ??= Promise.all([
+// The simulator numbers (135 KB) load first, so the big number shows quickly;
+// the map layers (sites, reach sets, settlements, ~1 MB) follow.
+export type SimNumbers = Pick<SimData, "simulator" | "lscp">;
+export type SimMap = Pick<SimData, "sites" | "reach" | "demand">;
+
+let numbersPromise: Promise<SimNumbers> | null = null;
+export function loadSimNumbers(): Promise<SimNumbers> {
+  numbersPromise ??= Promise.all([
     fetchJson<Simulator>("simulator.json"),
+    fetchJson<{ lscp: Lscp[] }>("lscp.json"),
+  ]).then(([simulator, l]) => {
+    assertShape("simulator.json", !!simulator.scenarios?.restricted);
+    return { simulator, lscp: l.lscp };
+  });
+  return numbersPromise;
+}
+
+let mapPromise: Promise<SimMap> | null = null;
+export function loadSimMap(): Promise<SimMap> {
+  mapPromise ??= Promise.all([
     fetchJson<SitesGeo>("sites.geojson"),
     fetchJson<Reach>("reach.json"),
     fetchJson<DemandGeo>("demand.geojson"),
-    fetchJson<{ lscp: Lscp[] }>("lscp.json"),
-  ]).then(([simulator, sites, reach, demand, l]) => {
-    assertShape("simulator.json", !!simulator.scenarios?.restricted);
+  ]).then(([sites, reach, demand]) => {
     assertShape("reach.json", !!reach.sites && Array.isArray(reach.T_values));
-    return { simulator, sites, reach, demand, lscp: l.lscp };
+    return { sites, reach, demand };
   });
-  return simPromise;
+  return mapPromise;
 }
 
 export const loadValidation = () => fetchJson<Validation>("validation.json");

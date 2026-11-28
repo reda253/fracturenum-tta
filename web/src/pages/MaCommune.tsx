@@ -111,8 +111,8 @@ export default function MaCommune() {
   return (
     <>
       <FilterBar title={c ? `${copy.nav.commune} · ${c.name}` : copy.commune.title} />
-      <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 overflow-hidden p-4">
-        <div className="flex w-[420px] shrink-0 flex-col gap-4 overflow-y-auto">
+      <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 overflow-hidden p-4 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
+        <div className="flex w-[420px] shrink-0 max-md:w-full flex-col gap-4 overflow-y-auto max-md:overflow-visible">
           <SearchBox communes={communes} onPick={(x) => navigate(`/commune/${x.code}`)} />
           <AnimatePresence mode="wait">
             {c ? <CommuneCard key={c.code} commune={c} type={type} large showLink={false} />
@@ -121,7 +121,7 @@ export default function MaCommune() {
         </div>
         {c && (
           <motion.div key={c.code} variants={list} initial="hidden" animate="shown"
-                      className="pointer-events-auto flex w-[540px] shrink-0 flex-col gap-4 overflow-y-auto pb-6">
+                      className="pointer-events-auto flex w-[540px] shrink-0 max-md:w-full flex-col gap-4 overflow-y-auto pb-6 max-md:max-h-none max-md:overflow-visible">
             <motion.section variants={item} className="card">
               <h2 className="text-label font-medium">{copy.commune.radar}</h2>
               <AxisRadar values={c.axes} median={med} name={c.name} />

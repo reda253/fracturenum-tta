@@ -39,8 +39,8 @@ export default function Zones() {
   return (
     <>
       <FilterBar title={copy.zones.title} />
-      <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 p-4">
-        <motion.div variants={list} initial="hidden" animate="shown" className="flex w-[400px] shrink-0 flex-col gap-4">
+      <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 p-4 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
+        <motion.div variants={list} initial="hidden" animate="shown" className="flex w-[400px] shrink-0 max-md:w-full flex-col gap-4">
           <motion.section variants={item} className="card pointer-events-auto">
             <AnimatedNumber value={block.length} mode="pop" className="text-display font-light" />
             <p className="mt-1 text-body">{copy.zones.takeaway(block.length, fmtInt(pop))}</p>
@@ -56,7 +56,7 @@ export default function Zones() {
           </motion.div>
         </motion.div>
         <motion.section variants={item} initial="hidden" animate="shown"
-                        className="card pointer-events-auto w-[320px] shrink-0 self-start">
+                        className="card pointer-events-auto w-[320px] shrink-0 max-md:w-full self-start">
           <h2 className="mb-2 text-label font-medium">{copy.zones.list}</h2>
           <ul className="flex flex-col" onMouseLeave={() => setHover(null)}>
             {block.map((c) => (
