@@ -419,23 +419,32 @@ def coverage_stats(
     reach: dict[str, list[str]],
     weights: pd.Series | None = None,
 ) -> dict[str, float]:
-    """People and weight reached by a set of chosen sites, given a reach table."""
+    """Coverage of a chosen set, under both denominators.
+
+    ``coverage_pct`` is the share of the **demand weight** (the objective, as
+    the contract defines it) when weights are given, and the share of the
+    population otherwise. ``coverage_pct_pop`` is always the share of people:
+    the two differ as soon as the weighting is not population, and mixing them
+    across strategies silently flatters or penalises the baselines.
+    """
     covered = demand["demand_id"].isin(reach)
     total_pop = float(demand["pop"].sum())
     covered_pop = float(demand.loc[covered, "pop"].sum())
 
     stats = {
         "covered_pop": covered_pop,
-        "coverage_pct": 100 * covered_pop / total_pop,
+        "coverage_pct_pop": 100 * covered_pop / total_pop if total_pop else 0.0,
         "covered_points": int(covered.sum()),
     }
     if weights is not None:
         total_weight = float(weights.sum())
         covered_weight = float(weights.reindex(demand.loc[covered, "demand_id"]).sum())
         stats["covered_weight"] = covered_weight
-        stats["weight_coverage_pct"] = (
+        stats["coverage_pct"] = (
             100 * covered_weight / total_weight if total_weight else 0.0
         )
+    else:
+        stats["coverage_pct"] = stats["coverage_pct_pop"]
     return stats
 
 
@@ -454,7 +463,7 @@ def ceiling_table(
             {
                 "T": T,
                 "covered_pop": stats["covered_pop"],
-                "coverage_pct": stats["coverage_pct"],
+                "coverage_pct": stats["coverage_pct_pop"],
             }
         )
     return pd.DataFrame(rows)
@@ -837,13 +846,15 @@ def baselines(
                 .reindex(demand_ids)
                 .to_numpy(dtype="float64")
             )
-            covers, weights_hit, pops_hit = [], [], []
+            total_pop = float(demand["pop"].sum())
+            covers, pops_pct, weights_hit, pops_hit = [], [], [], []
             for _ in range(draws):
                 picked = rng.choice(len(site_ids), size=N, replace=False)
                 covered = matrix[:, picked].any(axis=1)
                 weights_hit.append(float(row_weight[covered].sum()))
                 pops_hit.append(float(row_pop[covered].sum()))
                 covers.append(100 * weights_hit[-1] / total_weight)
+                pops_pct.append(100 * pops_hit[-1] / total_pop)
             rows.append(
                 {
                     "strategy": strategy,
@@ -853,6 +864,7 @@ def baselines(
                     "covered_pop": float(np.mean(pops_hit)),
                     "covered_weight": float(np.mean(weights_hit)),
                     "coverage_pct": float(np.mean(covers)),
+                    "coverage_pct_pop": float(np.mean(pops_pct)),
                     "coverage_pct_std": float(np.std(covers)),
                     "draws": draws,
                     "seconds": time.perf_counter() - start,
@@ -870,6 +882,7 @@ def baselines(
                     "covered_pop": stats["covered_pop"],
                     "covered_weight": stats["covered_weight"],
                     "coverage_pct": stats["coverage_pct"],
+                    "coverage_pct_pop": stats["coverage_pct_pop"],
                     "coverage_pct_std": 0.0,
                     "draws": 1,
                     "seconds": time.perf_counter() - start,
@@ -886,6 +899,7 @@ def baselines(
             "covered_pop",
             "covered_weight",
             "coverage_pct",
+            "coverage_pct_pop",
             "coverage_pct_std",
             "draws",
             "seconds",
@@ -979,6 +993,7 @@ def scenario_grid(
                             "covered_pop": stats["covered_pop"],
                             "covered_vulnerable_pop": stats["covered_weight"],
                             "coverage_pct": stats["coverage_pct"],
+                            "coverage_pct_pop": stats["coverage_pct_pop"],
                             "site_ids": list(solution.sites),
                             "solve_seconds": solution.seconds,
                             "gap": solution.gap,
@@ -1006,6 +1021,7 @@ def scenario_grid(
                                 "covered_pop": row["covered_pop"],
                                 "covered_vulnerable_pop": row["covered_weight"],
                                 "coverage_pct": row["coverage_pct"],
+                                "coverage_pct_pop": row["coverage_pct_pop"],
                                 "site_ids": row["site_ids"],
                                 "solve_seconds": row["seconds"],
                                 "gap": 0.0,
@@ -1129,6 +1145,12 @@ def main(argv=None) -> None:
         action="store_true",
         help="development run: restricted candidates, T=15, N<=10",
     )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="solver processes (default: min(8, cores)); lower it to keep a laptop usable",
+    )
     args = parser.parse_args(argv)
 
     inputs = load()
@@ -1183,7 +1205,8 @@ def main(argv=None) -> None:
 
     start = time.perf_counter()
     grid = scenario_grid(
-        inputs, thresholds=thresholds, n_max=n_max, candidate_sets=candidate_sets
+        inputs, thresholds=thresholds, n_max=n_max, candidate_sets=candidate_sets,
+        workers=args.workers,
     )
     grid_seconds = time.perf_counter() - start
 
@@ -1191,13 +1214,16 @@ def main(argv=None) -> None:
     at_ten = grid[
         (grid["scenario"] == scenario) & (grid["N"] == 10)
     ].set_index("strategy")
-    best_naive = float(at_ten.drop(index="mclp")["coverage_pct"].max())
+    naive = at_ten.drop(index="mclp")
     exact = at_ten.loc["mclp"]
+    best_weight = float(naive["coverage_pct"].max())
+    best_people = float(naive["coverage_pct_pop"].max())
 
     print(f"  grid        {len(grid):,} rows in {grid_seconds:.1f}s")
     print(
-        f"  N=10        {main_w} (main): {exact['coverage_pct']:.1f}% of weight, "
-        f"{exact['covered_pop']:,.0f} people, vs best naive {best_naive:.1f}%"
+        f"  N=10        {main_w}: {exact['coverage_pct']:.1f}% of weight, "
+        f"{exact['coverage_pct_pop']:.1f}% of people ({exact['covered_pop']:,.0f}); "
+        f"best naive {best_weight:.1f}% / {best_people:.1f}%"
     )
 
     starts = lscp_table(

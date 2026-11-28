@@ -128,24 +128,24 @@ def marginal_figure(grid: pd.DataFrame, Ns=(1, 10, 20, 30)):
             line = subset[subset["T"] == T].sort_values("N")
             if line.empty:
                 continue
-            ax.plot(line["N"], line["coverage_pct"], color=color, lw=1.8,
+            ax.plot(line["N"], line["coverage_pct_pop"], color=color, lw=1.8,
                     label=f"T = {T} min")
             if T == config.OPT_T_MAIN:
                 at_main = line[line["N"] == config.OPT_T_MAIN + 0]
                 for N in (10, 20):
                     point = line[line["N"] == N]
                     if not point.empty:
-                        ax.scatter([N], point["coverage_pct"], color=color,
+                        ax.scatter([N], point["coverage_pct_pop"], color=color,
                                    s=28, zorder=5)
-                        ax.annotate(f"{point['coverage_pct'].iloc[0]:.0f}%",
-                                    (N, point["coverage_pct"].iloc[0]),
+                        ax.annotate(f"{point['coverage_pct_pop'].iloc[0]:.0f}%",
+                                    (N, point["coverage_pct_pop"].iloc[0]),
                                     textcoords="offset points", xytext=(4, -12),
                                     fontsize=8, color="#444444")
         ax.set_title(WEIGHTING_LABELS.get(weighting, weighting), fontsize=10)
         ax.set_xlabel("Nombre de centres")
         ax.grid(alpha=0.25)
         ax.legend(fontsize=8, frameon=False, loc="lower right")
-    axes[0, 0].set_ylabel("Part du poids de demande couverte (%)")
+    axes[0, 0].set_ylabel("Part de la population couverte (%)")
     fig.suptitle(
         "Rendement décroissant : ce que chaque centre supplémentaire apporte",
         fontsize=12,
@@ -168,7 +168,7 @@ def versus_naive_figure(grid: pd.DataFrame, Ns=(10, 20)):
         & (grid["T"] == config.OPT_T_MAIN)
         & (grid["N"].isin(Ns))
     ]
-    pivot = subset.pivot_table(index="N", columns="strategy", values="coverage_pct")
+    pivot = subset.pivot_table(index="N", columns="strategy", values="coverage_pct_pop")
     strategies = [s for s in STRATEGY_LABELS if s in pivot.columns]
 
     fig, ax = plt.subplots(figsize=(8.6, 4.8))
@@ -196,7 +196,7 @@ def versus_naive_figure(grid: pd.DataFrame, Ns=(10, 20)):
 
     ax.set_xticks(positions, [f"{N} centres" for N in Ns])
     ax.set_ylim(0, 100)
-    ax.set_ylabel("Part du poids de vulnérabilité couverte (%)")
+    ax.set_ylabel("Part de la population couverte (%)")
     ax.set_title(
         f"À budget égal, l'optimisation bat les règles intuitives "
         f"(T = {config.OPT_T_MAIN} min)",

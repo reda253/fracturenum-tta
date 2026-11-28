@@ -304,7 +304,19 @@ def test_coverage_stats_ignore_uncovered_demand():
 
     assert stats["covered_pop"] == 100.0
     assert stats["coverage_pct"] == pytest.approx(100 * 100 / 150)
+    assert stats["coverage_pct_pop"] == pytest.approx(100 * 100 / 150)
     assert stats["covered_points"] == 1
+
+
+def test_the_two_denominators_differ_under_ivnc_weights():
+    demand = pd.DataFrame({"demand_id": ["D1", "D2"], "pop": [100.0, 50.0]})
+    weights = pd.Series({"D1": 80.0, "D2": 50.0})  # vulnerable demand is D1
+
+    stats = optimize.coverage_stats(demand, {"D1": ["S1"]}, weights)
+
+    assert stats["coverage_pct_pop"] == pytest.approx(100 * 100 / 150)
+    assert stats["coverage_pct"] == pytest.approx(100 * 80 / 130)
+    assert stats["coverage_pct"] != pytest.approx(stats["coverage_pct_pop"])
 
 
 # --- MCLP and greedy -------------------------------------------------------
@@ -373,10 +385,10 @@ def test_mclp_matches_the_plan_benchmark(restricted_problem, inputs):
     # re-measured with the reach-based school rule (25 Nov); the older
     # lowest-site_id set gave 72.0 / 79.9 on the same model
     assert optimize.coverage_of(ten.sites, reach, inputs.demand, weights)[
-        "coverage_pct"
+        "coverage_pct_pop"
     ] == pytest.approx(72.4, abs=0.3)
     assert optimize.coverage_of(thirty.sites, reach, inputs.demand, weights)[
-        "coverage_pct"
+        "coverage_pct_pop"
     ] == pytest.approx(80.3, abs=0.3)
 
 
@@ -627,6 +639,7 @@ def test_both_weightings_run_and_keep_people_separate_from_weight(inputs):
     )
 
     assert set(grid["weighting"]) == {"population", "ivnc"}
+    assert {"coverage_pct", "coverage_pct_pop"} <= set(grid.columns)
     assert (grid["covered_pop"] <= config.POP_TOTAL_TTA + 1).all()
     assert (grid["covered_pop"] > 0).all()
 
