@@ -164,6 +164,11 @@ OPT_SEED = 42
 OPT_TIME_LIMIT = 120
 OPT_NO_REGRET_SHARE = 0.5
 RANDOM_BASELINE_DRAWS = 1000
+
+# Main demand weighting: vulnerable people, not people. Falls back to
+# population when ivnc_results.csv is absent; population stays in the grid as
+# the sensitivity variant.
+OPT_MAIN_WEIGHTING = "ivnc"
 # --- supplements: HCP files sent by the Datathon organizers (Nov 2026) ------
 # Received by e-mail, not downloadable: put them in data/raw/datathon-data/.
 # The demographic, CEE and douar workbooks duplicate the hcp.ma files above.

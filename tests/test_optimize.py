@@ -186,6 +186,37 @@ def test_only_population_is_available_without_the_index(inputs):
     assert optimize.available_weightings(pd.DataFrame()) == ("population", "ivnc")
 
 
+def test_the_main_weighting_is_vulnerability(inputs):
+    assert optimize.main_weighting(inputs.ivnc) == "ivnc"
+
+
+def test_the_main_weighting_falls_back_to_population():
+    assert optimize.main_weighting(None) == "population"
+
+
+def test_the_grid_lists_the_main_weighting_first(inputs):
+    grid = optimize.scenario_grid(
+        inputs,
+        thresholds=(15,),
+        n_max=1,
+        candidate_sets=("restricted",),
+        workers=1,
+    )
+    order = list(dict.fromkeys(grid["scenario"]))
+    assert order == ["restricted_T15_ivnc", "restricted_T15_population"]
+
+
+def test_lscp_defaults_to_the_main_weighting(inputs):
+    table = optimize.lscp_table(
+        inputs.demand,
+        inputs.matrix,
+        inputs.candidates,
+        thresholds=(15,),
+        ivnc=inputs.ivnc,
+    )
+    assert set(table["weighting"]) == {"ivnc"}
+
+
 # --- reach sets and the coverage ceiling -----------------------------------
 
 def test_ceiling_matches_the_accessibility_layer(inputs):

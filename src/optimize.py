@@ -249,6 +249,20 @@ def available_weightings(ivnc: pd.DataFrame | None) -> tuple[str, ...]:
     return ("population", "ivnc") if ivnc is not None else ("population",)
 
 
+def main_weighting(ivnc: pd.DataFrame | None) -> str:
+    """The weighting the recommendation is made with.
+
+    Vulnerability by policy (``config.OPT_MAIN_WEIGHTING``), population when
+    the index is not on disk. The grid always keeps both, so the variant stays
+    visible rather than disappearing.
+    """
+    return (
+        config.OPT_MAIN_WEIGHTING
+        if config.OPT_MAIN_WEIGHTING in available_weightings(ivnc)
+        else "population"
+    )
+
+
 def demand_weights(
     demand: gpd.GeoDataFrame,
     ivnc: pd.DataFrame | None = None,
@@ -649,17 +663,26 @@ def lscp_table(
     matrix: pd.DataFrame,
     candidates: gpd.GeoDataFrame,
     thresholds=(15, 30),
-    weighting: str = "population",
+    weighting: str | None = None,
     weights: pd.Series | None = None,
+    ivnc: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Cost of full (and 99 %) coverage, per candidate set and threshold."""
+    """Cost of full (and 99 %) coverage, per candidate set and threshold.
+
+    ``weighting=None`` uses the main weighting (vulnerability when the index is
+    present). The 99 % variant is expressed in the same weights, so its
+    denominator is the reachable share of *that* weight, not of population.
+    """
     restricted = restrict_candidates(candidates, demand, matrix)
     sets = {
         "restricted": set(restricted["site_id"]),
         "all": set(candidates["site_id"]),
     }
     if weights is None:
-        weights = demand_weights(demand, how=weighting)
+        weighting = weighting or main_weighting(ivnc)
+        weights = demand_weights(demand, ivnc, how=weighting)
+    else:
+        weighting = weighting or "custom"
 
     rows = []
     total_weight = float(weights.sum())
@@ -903,7 +926,12 @@ def scenario_grid(
     parallel across cores. Set ``workers=1`` for a deterministic serial run.
     """
     if weightings is None:
-        weightings = available_weightings(inputs.ivnc)
+        # main weighting first: the first rows of the parquet are then the
+        # recommendation, and the variant follows as sensitivity
+        main = main_weighting(inputs.ivnc)
+        weightings = (main,) + tuple(
+            w for w in available_weightings(inputs.ivnc) if w != main
+        )
     if workers is None:
         workers = min(8, os.cpu_count() or 1)
 
@@ -1109,7 +1137,8 @@ def main(argv=None) -> None:
 
     restricted = restrict_candidates(inputs.candidates, inputs.demand, inputs.matrix)
     n_school = int((restricted["class"] == "school_any").sum())
-    weights = demand_weights(inputs.demand, inputs.ivnc, how="population")
+    main_w = main_weighting(inputs.ivnc)
+    weights = demand_weights(inputs.demand, inputs.ivnc, how=main_w)
 
     all_ceiling = ceiling_table(
         inputs.demand, inputs.matrix, thresholds=(config.OPT_T_MAIN,)
@@ -1143,10 +1172,10 @@ def main(argv=None) -> None:
         f"{all_ceiling['coverage_pct'].iloc[0]:.1f}% all sites, "
         f"{restricted_ceiling['coverage_pct'].iloc[0]:.1f}% restricted"
     )
-    print(
-        f"  weights     population, {float(weights.sum()):,.0f} in total; "
-        f"available: {', '.join(available_weightings(inputs.ivnc))}"
-    )
+    variant = ", ".join(
+        w for w in available_weightings(inputs.ivnc) if w != main_w
+    ) or "none"
+    print(f"  weights     {main_w} (main); variant: {variant}")
 
     thresholds = (config.OPT_T_MAIN,) if args.quick else config.OPT_T
     n_max = 10 if args.quick else config.OPT_N_MAX
@@ -1158,16 +1187,17 @@ def main(argv=None) -> None:
     )
     grid_seconds = time.perf_counter() - start
 
-    scenario = f"restricted_T{config.OPT_T_MAIN}_population"
+    scenario = f"restricted_T{config.OPT_T_MAIN}_{main_w}"
     at_ten = grid[
         (grid["scenario"] == scenario) & (grid["N"] == 10)
     ].set_index("strategy")
     best_naive = float(at_ten.drop(index="mclp")["coverage_pct"].max())
+    exact = at_ten.loc["mclp"]
 
     print(f"  grid        {len(grid):,} rows in {grid_seconds:.1f}s")
     print(
-        f"  N=10        mclp {at_ten.loc['mclp', 'coverage_pct']:.1f}% "
-        f"vs best naive {best_naive:.1f}%"
+        f"  N=10        {main_w} (main): {exact['coverage_pct']:.1f}% of weight, "
+        f"{exact['covered_pop']:,.0f} people, vs best naive {best_naive:.1f}%"
     )
 
     starts = lscp_table(
@@ -1176,6 +1206,7 @@ def main(argv=None) -> None:
         inputs.candidates,
         thresholds=(config.OPT_T_MAIN,) if args.quick else (15, 30),
         weights=weights,
+        weighting=main_w,
     )
     first = starts.iloc[0]
     print(
@@ -1185,22 +1216,27 @@ def main(argv=None) -> None:
         f"{first['coverable_pct']:.1f}% that is reachable"
     )
 
-    paths = write_outputs(grid, starts, inputs)
-    centres = pd.read_csv(paths["centres"], dtype={"code_commune": str, "site_id": str})
-    print(
-        f"  outputs     {paths['results'].name} ({len(grid):,} rows), "
-        f"{paths['centres'].name} ({len(centres):,}), "
-        f"{paths['lscp'].name} ({len(starts)})"
-    )
+    if args.quick:
+        print("  outputs     skipped: --quick is a development run, artefacts untouched")
+    else:
+        paths = write_outputs(grid, starts, inputs)
+        centres = pd.read_csv(
+            paths["centres"], dtype={"code_commune": str, "site_id": str}
+        )
+        print(
+            f"  outputs     {paths['results'].name} ({len(grid):,} rows), "
+            f"{paths['centres'].name} ({len(centres):,}), "
+            f"{paths['lscp'].name} ({len(starts)})"
+        )
 
-    no_regret = centres[centres["no_regret_share"] >= config.OPT_NO_REGRET_SHARE]
-    for N in (10, 20):
-        if N in set(centres["N"]):
-            print(
-                f"  no-regret   N={N}: "
-                f"{no_regret[no_regret['N'] == N]['site_id'].nunique()} sites "
-                f"in >= {config.OPT_NO_REGRET_SHARE:.0%} of scenarios"
-            )
+        no_regret = centres[centres["no_regret_share"] >= config.OPT_NO_REGRET_SHARE]
+        for N in (10, 20):
+            if N in set(centres["N"]):
+                print(
+                    f"  no-regret   N={N}: "
+                    f"{no_regret[no_regret['N'] == N]['site_id'].nunique()} sites "
+                    f"in >= {config.OPT_NO_REGRET_SHARE:.0%} of scenarios"
+                )
 
     print(
         f"  warnings    {summary['communes_without_candidate']} communes have no candidate site, "
