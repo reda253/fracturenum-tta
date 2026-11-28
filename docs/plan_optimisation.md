@@ -177,6 +177,7 @@ Vary T, the weighting, the candidate set, and index variants (`ivnc_pca`, plus M
 
 ## 9. Figures and dashboard
 - Figures in `data/processed/`: `fig_opt_marginal.png`, `fig_opt_vs_naive.png`, `fig_opt_sites_map.png`, `fig_opt_uncovered.png`, `fig_opt_no_regret.png`.
+- They are produced by `python -m src.optimize_figures` (`src/optimize_figures.py`), which reads the three artefacts and calls no solver, so they can be regenerated in seconds; `make analysis` runs it right after `src.optimize`.
 - The dashboard **Simulateur** (spec §15, screen 5) reads only the precomputed `optimization_results.parquet`: slider N, buttons T, weighting toggle. **Precompute the whole grid**, so the simulator is instant during the pitch (no solver in the app).
 
 ## 10. Definition of done

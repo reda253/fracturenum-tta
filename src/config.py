@@ -148,6 +148,27 @@ CANDIDATE_CLASSES = ("admin", "post", "youth_community", "library", "school_any"
 # --- misc ------------------------------------------------------------------
 RANDOM_SEED = 42
 
+# --- optimisation (MCLP / LSCP) --------------------------------------------
+DEMAND_POINTS = PROCESSED / "demand_points.gpkg"
+CANDIDATE_SITES = PROCESSED / "candidate_sites.gpkg"
+TRAVEL_MATRIX = PROCESSED / "travel_matrix.parquet"
+IVNC_RESULTS = PROCESSED / "ivnc_results.csv"  # written by src.index
+OPT_RESULTS = PROCESSED / "optimization_results.parquet"
+CENTRES_SELECTED = PROCESSED / "centres_selected.csv"
+LSCP_RESULTS = PROCESSED / "lscp_results.csv"
+
+OPT_T = (15, 30, 45, 60)
+OPT_T_MAIN = 15
+OPT_N_MAX = 30
+OPT_SEED = 42
+OPT_TIME_LIMIT = 120
+OPT_NO_REGRET_SHARE = 0.5
+RANDOM_BASELINE_DRAWS = 1000
+
+# Main demand weighting: vulnerable people, not people. Falls back to
+# population when ivnc_results.csv is absent; population stays in the grid as
+# the sensitivity variant.
+OPT_MAIN_WEIGHTING = "ivnc"
 # --- supplements: HCP files sent by the Datathon organizers (Nov 2026) ------
 # Received by e-mail, not downloadable: put them in data/raw/datathon-data/.
 # The demographic, CEE and douar workbooks duplicate the hcp.ma files above.

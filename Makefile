@@ -34,6 +34,7 @@ analysis:
 	python -m src.clustering
 	python -m src.spatial
 	python -m src.optimize
+	python -m src.optimize_figures
 
 app:
 	streamlit run app/streamlit_app.py
