@@ -53,13 +53,16 @@ solution approchée.
 
 Pour rester réaliste et rapide, le jeu principal retient **231 sites** : les 103
 bâtiments non scolaires et **une école par commune**, choisie comme celle qui atteint
-le plus d'habitants en 15 minutes. Le jeu complet (1 229 sites) sert de contrôle : à
-N = 10, il apporte 0,4 point de couverture, soit moins que l'incertitude du modèle.
+le plus d'habitants en 15 minutes. Le jeu complet (1 229 sites) sert de contrôle : à T = 15, il donne **exactement**
+la même couverture que le jeu restreint, à tous les N (72,015916 % de la population
+à N = 10, au sixième chiffre près). Le plan espérait « ne perdre presque rien » ;
+le jeu de 231 sites ne perd rien du tout. À T = 30 et au-delà, l'écart reste
+inférieur au point.
 
 ### 4.2.3 Preuve de valeur
 
 Un modèle d'optimisation ne vaut que par sa comparaison à l'intuition. Trois règles
-naïves sont évaluées au même N : un site par chef-lieu de province, un site dans les N
+naïves sont évaluées au même N : un site dans la commune la plus peuplée de chaque province, un site dans les N
 communes les plus peuplées, et 1 000 tirages aléatoires. La comparaison retenue est
 celle de la **meilleure des trois**, et elle change avec N.
 
@@ -70,7 +73,7 @@ celle de la **meilleure des trois**, et elle change avec N.
 | N | MCLP (% population) | Meilleure règle naïve | Gain |
 |---|---|---|---|
 | 10 | **72,0 %** (2 762 636 hab.) | 64,8 % (plus grandes communes) | **+7,3 pts ≈ 278 600 hab.** |
-| 20 | 77,0 % (2 954 378 hab.) | 73,3 % (chefs-lieux) | +3,7 pts ≈ 143 500 hab. |
+| 20 | 77,0 % (2 954 378 hab.) | 73,3 % (plus peuplée de chaque province) | +3,7 pts ≈ 143 500 hab. |
 
 Le gain se réduit quand N augmente : l'optimisation se justifie surtout à petit budget,
 là où le choix du bâtiment compte le plus. À N = 10, la règle aléatoire atteint 44,0 %

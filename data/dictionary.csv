@@ -150,7 +150,7 @@ coverage_pct,optimisation,"Share of the demand weight covered; equals the popula
 coverage_pct_pop,optimisation,"Share of the population covered, whatever the weighting","%","computed","demand population","",""
 site_ids,optimisation,"Chosen site ids; null for the random baseline, which is averaged over draws","text","computed","","",""
 solve_seconds,optimisation,"Wall-clock solve time","s","computed","","",""
-gap,optimisation,"Relative MIP gap as reported by CBC; 0 when optimality is proven","%","computed","","",""
+gap,optimisation,"Relative MIP gap as reported by CBC; 0 when optimality is proven, null for the non-MIP baselines","%","computed","","",""
 site_id,optimisation,"Identifier of a candidate site","code","computed","","",""
 class,optimisation,"OSM class of the candidate site","text","computed","","",""
 name,optimisation,"Site name; falls back to class and commune name when OSM has none","text","computed","","",""
@@ -160,6 +160,8 @@ no_regret_share,optimisation,"Share of the MCLP scenarios at that N that picked 
 n_sites_100pct,optimisation,"Fewest sites covering every reachable demand point","count","computed","","",""
 n_sites_99pct,optimisation,"Fewest sites covering 99% of the reachable demand weight","count","computed","","",""
 coverable_pct,optimisation,"Share of the demand weight reachable within T; the denominator of the 99% variant","%","computed","total demand weight","",""
+coverable_pct_pop,optimisation,"Share of the population reachable within T, whatever the weighting; the ceiling table quotes this one","%","computed","demand population","",""
+coverage_pct_std,optimisation,"Standard deviation of coverage across the 1,000 random draws; 0 for deterministic strategies","%","computed","","",""
 seconds_100pct,optimisation,"Wall-clock solve time of the 100% LSCP","s","computed","","",""
 seconds_99pct,optimisation,"Wall-clock solve time of the 99% LSCP","s","computed","","",""
 mpi_2024,supplements,"Multidimensional poverty index MPI = H x A, 2024 (0 to 1); context only, overlaps axis C","index","HCP, Cartographie de la pauvreté multidimensionnelle, mai 2025 (données Datathon 2026)",population,+,

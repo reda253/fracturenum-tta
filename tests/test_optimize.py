@@ -464,12 +464,16 @@ def test_lscp_99_covers_99_pct_of_the_reachable_weight(restricted_problem, input
 
 def test_lscp_table_reports_both_shares(inputs):
     table = optimize.lscp_table(
-        inputs.demand, inputs.matrix, inputs.candidates, thresholds=(15,)
+        inputs.demand, inputs.matrix, inputs.candidates, thresholds=(15,),
+        ivnc=inputs.ivnc,
     )
 
     assert set(table["candidates"]) == {"restricted", "all"}
     assert (table["n_sites_99pct"] <= table["n_sites_100pct"]).all()
     assert table["coverable_pct"].between(0, 100).all()
+    assert table["coverable_pct_pop"].between(0, 100).all()
+    # the vulnerable are less reachable than people in general
+    assert (table["coverable_pct_pop"] > table["coverable_pct"]).all()
 
 
 # --- naive baselines -------------------------------------------------------
@@ -678,10 +682,13 @@ def test_results_parquet_keeps_the_contract_columns(written):
     }
 
     assert contract <= set(results.columns)
+    assert "coverage_pct_std" in results.columns
     assert len(results) == 12
     exact = results[results["strategy"] == "mclp"]
     assert (exact["site_ids"].map(len) == exact["N"]).all()
     assert exact["gap"].notna().all()
+    # a naive rule is not a MIP: it must not claim proven optimality
+    assert results[results["strategy"] != "mclp"]["gap"].isna().all()
 
 
 def test_centres_selected_has_a_name_for_every_row(written):

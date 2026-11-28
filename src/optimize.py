@@ -671,7 +671,7 @@ def lscp_table(
     demand: gpd.GeoDataFrame,
     matrix: pd.DataFrame,
     candidates: gpd.GeoDataFrame,
-    thresholds=(15, 30),
+    thresholds=config.OPT_T[:2],
     weighting: str | None = None,
     weights: pd.Series | None = None,
     ivnc: pd.DataFrame | None = None,
@@ -695,10 +695,14 @@ def lscp_table(
 
     rows = []
     total_weight = float(weights.sum())
+    total_pop = float(demand["pop"].sum())
+    pop_of_demand = demand.set_index("demand_id")["pop"]
     for name, site_ids in sets.items():
         for T in thresholds:
             reach = reach_sets(matrix, T, site_ids=site_ids)
-            reachable = float(weights[sorted(reach)].sum()) if reach else 0.0
+            reachable_ids = sorted(reach)
+            reachable = float(weights[reachable_ids].sum()) if reach else 0.0
+            reachable_pop = float(pop_of_demand[reachable_ids].sum()) if reach else 0.0
             full = lscp(reach, share=1.0)
             almost = lscp(reach, weights=weights, share=0.99)
             rows.append(
@@ -708,7 +712,11 @@ def lscp_table(
                     "weighting": weighting,
                     "n_sites_100pct": len(full.sites),
                     "n_sites_99pct": len(almost.sites),
+                    # weight share (the objective) and people share side by side:
+                    # they differ by ~12 points at T = 15, and the ceiling table
+                    # quotes the population one
                     "coverable_pct": 100 * reachable / total_weight,
+                    "coverable_pct_pop": 100 * reachable_pop / total_pop,
                     "seconds_100pct": full.seconds,
                     "seconds_99pct": almost.seconds,
                 }
@@ -994,6 +1002,7 @@ def scenario_grid(
                             "covered_vulnerable_pop": stats["covered_weight"],
                             "coverage_pct": stats["coverage_pct"],
                             "coverage_pct_pop": stats["coverage_pct_pop"],
+                            "coverage_pct_std": 0.0,
                             "site_ids": list(solution.sites),
                             "solve_seconds": solution.seconds,
                             "gap": solution.gap,
@@ -1002,7 +1011,7 @@ def scenario_grid(
                     naive = baselines(
                         N,
                         inputs.demand,
-                        restricted,
+                        candidate_frame,
                         inputs.features,
                         reach,
                         weights,
@@ -1022,9 +1031,11 @@ def scenario_grid(
                                 "covered_vulnerable_pop": row["covered_weight"],
                                 "coverage_pct": row["coverage_pct"],
                                 "coverage_pct_pop": row["coverage_pct_pop"],
+                                "coverage_pct_std": row["coverage_pct_std"],
                                 "site_ids": row["site_ids"],
                                 "solve_seconds": row["seconds"],
-                                "gap": 0.0,
+                                # a naive rule is not a MIP: no optimality to prove
+                                "gap": float("nan"),
                             }
                         )
 
