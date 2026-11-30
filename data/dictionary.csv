@@ -268,3 +268,4 @@ seconds,optimisation,"Wall-clock solve time of the p-median MILP (HiGHS)",s,comp
 status,optimisation,"HiGHS status code of the p-median solve; 0 means optimality proven",code,computed,,,
 mclp_mean_min,optimisation,"Mean travel time of the MCLP network at the same N and weighting, for the p-median comparison",min,Computed from the travel matrix,demand weight,+,D
 mclp_coverage15_pop_pct,optimisation,"Share of the population within 15 minutes of the MCLP network, same N and weighting",%,Computed from the travel matrix,demand population,,D
+unreached_pop,optimisation,"Population with no chosen site within 90 minutes, for a p-median network",inhabitants,Computed from the travel matrix,,,

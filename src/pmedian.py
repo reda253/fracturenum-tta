@@ -243,7 +243,10 @@ def figure(csv_path=None) -> None:
 
     ax = maps.choropleth(
         communes, "ivnc",
-        title=f"Deux objectifs, deux réseaux (N = 10, poids {row['weighting']})",
+        title=(
+            "Deux objectifs, deux réseaux (N = 10, "
+            + ("pondération vulnérabilité)" if row["weighting"] == "ivnc" else "pondération population)")
+        ),
         legend_title="IVNC (0-100)",
     )
     sites[sites["site_id"].isin(reference - shared)].plot(

@@ -36,7 +36,13 @@ function useSimParams(sim: SimNumbers | null) {
     next.set(k, String(v));
     setParams(next, { replace: true });
   };
-  return { N, T, w, o, set };
+  const setObjective = (v: string) => {
+    const next = new URLSearchParams(params);
+    next.set("o", v);
+    if (v === "pmedian") next.set("n", String(N >= 15 ? 20 : 10));
+    setParams(next, { replace: true });
+  };
+  return { N, T, w, o, set, setObjective };
 }
 
 export default function Simulateur() {
@@ -44,7 +50,7 @@ export default function Simulateur() {
   const pm = useLoad(loadPmedian);
   const geo = useLoad(loadSimMap);
   const { byCode } = useCore();
-  const { N, T, w, o, set } = useSimParams(sim);
+  const { N, T, w, o, set, setObjective } = useSimParams(sim);
   const [how, setHow] = useState(false);
   const toast = useToast();
 
@@ -92,7 +98,7 @@ export default function Simulateur() {
                       className="card pointer-events-auto flex w-[300px] shrink-0 max-md:w-full flex-col gap-6 self-start">
           <div className="flex flex-col gap-2">
             <h2 className="text-label font-medium">{copy.simulateur.objective}</h2>
-            <PillTabs label={copy.simulateur.objective} value={o} onChange={(v) => set("o", v)}
+            <PillTabs label={copy.simulateur.objective} value={o} onChange={setObjective}
                       options={[{ value: "mclp", label: copy.simulateur.oCoverage },
                                 { value: "pmedian", label: copy.simulateur.oDistance }]} />
           </div>

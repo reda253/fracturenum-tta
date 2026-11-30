@@ -152,18 +152,22 @@ vient donc surtout de ce qu'il laisse moins de monde hors de portée, pas d'une 
 supérieure. **La différence robuste reste la couverture à 15 minutes : 64,0 % contre
 72,0 %.**
 
-Le p-median gagne onze minutes de temps moyen et perd huit points de couverture à
+Le p-median gagne **12,3 minutes** de temps moyen et perd huit points de couverture à
 15 minutes. **Sous pondération de vulnérabilité, son réseau couvre même moins de
 population à 15 minutes que la règle naïve des plus grandes communes (64,8 %)** — alors
 qu'en pondération de population il la dépasse (67,6 % contre 64,8 %). Optimiser la
 distance moyenne ne donne donc pas un meilleur service : cela optimise autre chose.
+
+Quatre grappes n'ont aucun candidat dans le jeu restreint, contre trois dans le jeu
+complet : l'écart vient de la restriction aux 231 sites, pas d'une contradiction avec le
+§4.1.
 
 Ce résultat est l'argument le plus clair en faveur du choix d'objectif. Le service placé
 est un point d'accès : ce qui compte est d'être à moins de quinze minutes, pas de
 minimiser une moyenne **tirée vers le haut par les habitants les plus éloignés** — un
 réseau peut améliorer la moyenne en abandonnant la queue, ce qui est exactement
 l'inverse d'une politique d'accès. Le choix du critère est donc une décision de politique
-publique, et le chiffrage de son prix — huit points de couverture pour onze minutes —
+publique, et le chiffrage de son prix — huit points de couverture pour 12,3 minutes —
 appartient au débat démocratique, pas au modèle.
 
 ## 4.4 Ce qui reste hors de portée
