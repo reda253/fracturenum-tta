@@ -165,6 +165,14 @@ OPT_TIME_LIMIT = 120
 OPT_NO_REGRET_SHARE = 0.5
 RANDOM_BASELINE_DRAWS = 1000
 
+# --- p-median comparison (optimisation robustness) --------------------------
+# Second objective: minimise average travel time. Additive, never touches the
+# MCLP grid. Decisions locked in docs/plan_optimisation.md §12.
+PMEDIAN_OUT = PROCESSED / "pmedian_results.csv"
+PMEDIAN_UNREACHABLE_MIN = 120.0  # demand with no candidate within 90 min, stated
+PMEDIAN_TIME_LIMIT = 300         # seconds per solve (HiGHS)
+PMEDIAN_N = (10, 20)
+
 # Main demand weighting: vulnerable people, not people. Falls back to
 # population when ivnc_results.csv is absent; population stays in the grid as
 # the sensitivity variant.
