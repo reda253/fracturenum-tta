@@ -144,6 +144,14 @@ Les deux réseaux sont évalués sur les mêmes métriques dans `pmedian_results
 (`mean_min` vs `mclp_mean_min`, `coverage15_pop_pct` vs `mclp_coverage15_pop_pct`),
 donc le tableau ci-dessus est reproductible depuis le dépôt.
 
+**Ce que l'écart contient.** Le temps moyen dépend du traitement des habitants hors de
+portée, chargés à 120 minutes. En ne comparant que la demande atteinte par les deux
+réseaux — donc indépendamment de cette pénalité — l'écart tombe de douze minutes à
+**deux** : 23,2 contre 25,2 minutes à N = 10. L'avantage du p-median sur la moyenne
+vient donc surtout de ce qu'il laisse moins de monde hors de portée, pas d'une vitesse
+supérieure. **La différence robuste reste la couverture à 15 minutes : 64,0 % contre
+72,0 %.**
+
 Le p-median gagne onze minutes de temps moyen et perd huit points de couverture à
 15 minutes. **Sous pondération de vulnérabilité, son réseau couvre même moins de
 population à 15 minutes que la règle naïve des plus grandes communes (64,8 %)** — alors
@@ -152,9 +160,11 @@ distance moyenne ne donne donc pas un meilleur service : cela optimise autre cho
 
 Ce résultat est l'argument le plus clair en faveur du choix d'objectif. Le service placé
 est un point d'accès : ce qui compte est d'être à moins de quinze minutes, pas de
-minimiser une moyenne dominée par les communes déjà bien desservies. Le choix du critère
-est une décision de politique publique, et le chiffrage de son prix — huit points de
-couverture pour onze minutes — appartient au débat démocratique, pas au modèle.
+minimiser une moyenne **tirée vers le haut par les habitants les plus éloignés** — un
+réseau peut améliorer la moyenne en abandonnant la queue, ce qui est exactement
+l'inverse d'une politique d'accès. Le choix du critère est donc une décision de politique
+publique, et le chiffrage de son prix — huit points de couverture pour onze minutes —
+appartient au débat démocratique, pas au modèle.
 
 ## 4.4 Ce qui reste hors de portée
 

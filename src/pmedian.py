@@ -78,9 +78,7 @@ def pmedian(
     total_weight = float(weights.sum())
 
     covered = list(pd.unique(long["demand_id"]))
-    covered_pos = {d: k for k, d in enumerate(covered)}
-    uncovered = [d for d in demand_all if d not in covered_pos]
-    penalty = 0.0  # carried by the u variables, per demand point
+    uncovered = [d for d in demand_all if d not in set(covered)]
 
     n_pairs = len(long)
     n_demand = len(demand_all)
@@ -160,7 +158,6 @@ def pmedian(
         "status": int(result.status),  # 0 = optimal
         "message": str(result.message),
         "uncovered_demand": len(uncovered),
-        "penalty": penalty,
     }
 
 
@@ -187,9 +184,16 @@ def metrics(
     w = weights.reindex(demand_ids).astype("float64")
 
     filled = times.fillna(unreachable_min)
+    reached = times.notna()
 
     return {
         "mean_min": float((w * filled).sum() / w.sum()),
+        # over demand with a site within the matrix limit only: independent of M
+        "mean_min_reached": (
+            float((w[reached] * times[reached]).sum() / w[reached].sum())
+            if reached.any() else float("nan")
+        ),
+        "reached_pop_pct": float(100 * pop[reached].sum() / pop.sum()),
         "median_min": _weighted_quantile(filled.to_numpy(), w.to_numpy(), 0.50),
         "p95_min": _weighted_quantile(filled.to_numpy(), w.to_numpy(), 0.95),
         "coverage15_pop_pct": float(100 * pop[times <= COVERAGE_MIN].sum() / pop.sum()),
@@ -262,7 +266,8 @@ def figure(csv_path=None) -> None:
         [
             Line2D([], [], marker="o", linestyle="none", color="#111111",
                    markersize=8,
-                   label=f"MCLP seul — {len(reference - shared)} (72,0 % à 15 min)"),
+                   label=f"MCLP seul — {len(reference - shared)} "
+                         f"({row['mclp_coverage15_pop_pct']:.1f} % à 15 min)"),
             Line2D([], [], marker="D", linestyle="none", color="#d7191c",
                    markersize=7,
                    label=f"p-median seul — {len(chosen - shared)} "
@@ -317,6 +322,7 @@ def main() -> None:
                     "N": N,
                     **stats,
                     "mclp_mean_min": reference_stats["mean_min"],
+                    "mclp_mean_min_reached": reference_stats["mean_min_reached"],
                     "mclp_coverage15_pop_pct": reference_stats["coverage15_pop_pct"],
                     "shared_with_mclp": shared,
                     "site_ids": solution["sites"],

@@ -128,6 +128,8 @@ export const copy = {
     shared: (n: number) => `${n} bâtiment${n > 1 ? "s" : ""} en commun avec le réseau « couverture »`,
     pmedianCompare: (mean: string, pct: string) =>
       `Le réseau « couverture » : ${mean} min en moyenne, ${pct} % de la population à moins de 15 min`,
+    pmedianReached: (a: string, b: string) =>
+      `Sur la demande atteinte par les deux réseaux : ${a} min contre ${b} min — l'écart principal vient des habitants hors de portée, pas de la vitesse.`,
     compareNote: "La recommandation reste la couverture à 15 min ; la distance moyenne sert à mesurer ce qu'un autre critère coûterait.",
     nShort: "Nombre de centres",
     priority: "Priorité",
@@ -150,7 +152,7 @@ export const copy = {
       "Pour chaque nombre de centres, un programme cherche les emplacements qui touchent le plus d'habitants en voiture, dans le temps choisi.",
       "« Communes fragiles » compte plus fort les habitants des communes au score élevé. « Tout le monde » compte chaque habitant pareil.",
       "Les règles simples mettent les centres dans les plus grandes villes, dans les chefs-lieux, ou au hasard.",
-      "Un second objectif, la distance moyenne, donne un autre réseau : 2 bâtiments sur 10 en commun à N = 10. Il sert de comparaison — la recommandation reste la couverture à 15 minutes.",
+      "Un second objectif, la distance moyenne, donne un autre réseau : la plupart des bâtiments changent. Il sert de comparaison — la recommandation reste la couverture à 15 minutes.",
     ],
   },
   methode: {

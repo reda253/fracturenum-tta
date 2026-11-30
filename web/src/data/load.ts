@@ -71,7 +71,11 @@ export function loadSimMap(): Promise<SimMap> {
   return mapPromise;
 }
 
-export const loadPmedian = () => fetchJson<Pmedian>("pmedian.json");
+// tolerant: until the file exists, coverage mode must still work
+export const loadPmedian = () =>
+  fetchJson<Pmedian>("pmedian.json").catch(
+    () => ({ rows: [], generated_at: "", source_commit: "" }) as Pmedian,
+  );
 
 export const loadValidation = () => fetchJson<Validation>("validation.json");
 

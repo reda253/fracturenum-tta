@@ -376,9 +376,11 @@ def pmedian_payload(path: Path = config.PMEDIAN_OUT) -> dict:
             "weighting": str(r["weighting"]),
             "N": int(r["N"]),
             "mean_min": r1(r["mean_min"]),
+            "mean_min_reached": r1(r["mean_min_reached"]),
             "coverage15_pop_pct": r1(r["coverage15_pop_pct"]),
             "coverage15_weight_pct": r1(r["coverage15_weight_pct"]),
             "mclp_mean_min": r1(r["mclp_mean_min"]),
+            "mclp_mean_min_reached": r1(r["mclp_mean_min_reached"]),
             "mclp_coverage15_pop_pct": r1(r["mclp_coverage15_pop_pct"]),
             "shared_with_mclp": int(r["shared_with_mclp"]),
             "site_ids": sorted(map(str, ast.literal_eval(r["site_ids"]))),
@@ -573,6 +575,11 @@ def main(out: Path = OUT) -> dict[str, int]:
         FIXTURES.parent.mkdir(parents=True, exist_ok=True)
         FIXTURES.write_text(json.dumps(spot_cases(results), indent=2) + chr(10), encoding="utf-8")
         print(f"wrote {FIXTURES}")
+    if pmedian:
+        target = out / "pmedian_results.csv"
+        target.write_bytes(config.PMEDIAN_OUT.read_bytes())
+        sizes[target.name] = gz_size(target)
+        print(f"wrote {target}  {target.stat().st_size/1024:7.1f} KB")
     total = sum(sizes.values())
     print(f"total {total/1024:.0f} KB gzipped (budget {config.WEB_BUDGET_GZIP_BYTES/1024:.0f} KB)")
     if total > config.WEB_BUDGET_GZIP_BYTES:
