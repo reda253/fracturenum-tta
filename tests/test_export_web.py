@@ -95,7 +95,15 @@ def test_every_simulator_site_is_exported(exported):
     sim = data["simulator.json"]
     ids = set(export_web.used_site_ids(sim))
     site_ids = {f["properties"]["site_id"] for f in data["sites.geojson"]["features"]}
-    assert ids == site_ids
+    assert ids <= site_ids
+    # the p-median networks share the candidate set but not necessarily the
+    # buildings: their sites must be exported too, or the toggle is blank
+    if "pmedian.json" in data:
+        pmedian_ids = {
+            s for row in data["pmedian.json"]["rows"] for s in row["site_ids"]
+        }
+        assert pmedian_ids <= site_ids
+        assert pmedian_ids <= set(data["reach.json"]["sites"])
     assert ids <= set(data["reach.json"]["sites"])
     n_demand = len(data["demand.geojson"]["features"])
     for entry in data["reach.json"]["sites"].values():
