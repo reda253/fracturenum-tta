@@ -193,3 +193,41 @@ Everything except the IVNC weights is already on `main`. Today:
 1. Write the loader, reach sets, MCLP, LSCP, baselines and tests with **population-only** weights.
 2. Run the full grid once to measure solve times.
 3. When `ivnc_results.csv` is merged, switch `demand_weights(how="ivnc")` and re-run.
+
+## 12. p-median comparison — locked decisions (30 Nov 2026)
+
+A second objective, **minimise average travel time** instead of maximising coverage
+within T. It answers the question a jury will ask anyway ("why not minimise
+distance?") with a measurement rather than an assertion. It is **additive**: it
+lives in its own module, writes its own CSV and figure, and never touches the
+1 920-row MCLP grid.
+
+| Decision | Value | Reason |
+|---|---|---|
+| Candidate set | the same **231 restricted** sites | comparability with the MCLP main run |
+| Demand | the 3 434 clusters, weight `pop × IVNC / 100` | same objective scale |
+| Weightings | vulnerability (main) and population (variant) | matches the grid |
+| N | **10 and 20** | the two budgets the deck discusses |
+| Pairs | only those ≤ 90 min (181 024 for this set) | keeps the MILP tractable |
+| Demand with no pair | constant penalty **M = 120 min**, reported | no invented assignment, no hidden loss |
+| Solver | exact MILP, **HiGHS** (`scipy.optimize.milp`) | optimality proven, unlike a swap heuristic |
+| Output | `data/processed/pmedian_results.csv` + one map | one row per weighting × N |
+
+**Why it matters, previewed on a greedy solution.** At N = 10: MCLP covers
+**72,0 %** of the population within 15 min with a mean of **36,7 min**; a p-median
+network reaches **25,5 min** but covers only **63,9 %** — *less than the naive
+"largest communes" rule (64,8 %)*. Only **2 sites out of 10** are shared. The
+comparison therefore does not show "two objectives, same answer"; it shows that
+**the choice of objective is a policy decision**, and that optimising distance
+would be worse than intuition on the access criterion.
+
+**Acceptance.** For each weighting × N: one row, `len(site_ids) == N`,
+`mean_min ≤ 25,46` at N = 10 (must beat the greedy preview), coverage computed with
+the same `coverage_stats` as everywhere else, and the MCLP artefacts untouched
+(`git diff` on `optimization_results.parquet` empty).
+
+**Non-goals.** No capacity, no attendance, no distance decay: these remain data
+gaps, and p-median adds robustness of objective, not operational realism.
+
+**Branch:** `feat/pmedian`. Delete the branch and the module to return to the
+current state.
