@@ -257,3 +257,14 @@ poverty_2024_pct_median,validation,"Median poverty_2024_pct of the communes in t
 mpi_2024_median,validation,"Median mpi_2024 of the communes in the IVNC quintile (ivnc_validation_quintiles.csv)",index,Computed,communes,,
 internet_use_est_pct_median,validation,"Median internet_use_est_pct of the communes in the IVNC quintile (ivnc_validation_quintiles.csv)",%,Computed,communes,,
 n,validation,"Number of communes with both the IVNC and the target, used for the correlation (ivnc_validation_communes.csv)",communes,Computed,,,
+mean_min,optimisation,"Population- and weight-weighted mean travel time to the nearest chosen site of the p-median network; demand with no candidate within 90 minutes charged at 120 minutes",min,Computed from the travel matrix,demand weight,+,D
+median_min,optimisation,"Weighted median travel time of the p-median network",min,Computed from the travel matrix,demand weight,+,D
+p95_min,optimisation,"Weighted 95th percentile of travel time of the p-median network",min,Computed from the travel matrix,demand weight,+,D
+coverage15_pop_pct,optimisation,"Share of the population within 15 minutes of the p-median network, for comparison with MCLP",%,Computed from the travel matrix,demand population,,D
+coverage15_weight_pct,optimisation,"Share of the demand weight within 15 minutes of the p-median network",%,Computed from the travel matrix,total demand weight,,D
+shared_with_mclp,optimisation,"Number of sites the p-median network shares with the MCLP recommendation at the same N and weighting",count,Computed from optimization_results.parquet,,,
+uncovered_demand,optimisation,"Demand points with no candidate site within the 90-minute matrix limit",count,Computed from the travel matrix,,,
+seconds,optimisation,"Wall-clock solve time of the p-median MILP (HiGHS)",s,computed,,,
+status,optimisation,"HiGHS status code of the p-median solve; 0 means optimality proven",code,computed,,,
+mclp_mean_min,optimisation,"Mean travel time of the MCLP network at the same N and weighting, for the p-median comparison",min,Computed from the travel matrix,demand weight,+,D
+mclp_coverage15_pop_pct,optimisation,"Share of the population within 15 minutes of the MCLP network, same N and weighting",%,Computed from the travel matrix,demand population,,D

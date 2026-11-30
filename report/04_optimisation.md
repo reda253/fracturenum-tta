@@ -125,6 +125,37 @@ province d'Ouezzane), 7 à N = 20. Ce n'est pas une faiblesse du modèle mais un
 information pour la décision : la province à servir est certaine, le bâtiment à équiper
 doit être confirmé sur le terrain.
 
+### 4.3.5 Deux objectifs, deux réseaux
+
+Le MCLP maximise le nombre de personnes à moins de 15 minutes ; il ignore la différence
+entre 16 et 88 minutes. Un **p-median** fait l'inverse : il minimise le temps de trajet
+moyen. Les deux réseaux ne se ressemblent pas. À N = 10 et sous pondération de
+vulnérabilité, ils ne partagent que **2 bâtiments sur 10** ; à N = 20, 7 sur 20.
+
+| N = 10, pondération vulnérabilité | MCLP | p-median |
+|---|---|---|
+| Population à moins de 15 min | **72,0 %** | 64,0 % |
+| Temps moyen pondéré | 36,7 min | **24,4 min** |
+| Temps médian | — | 21,2 min |
+| P95 | — | 69,0 min |
+| Sites communs | — | 2 sur 10 |
+
+Les deux réseaux sont évalués sur les mêmes métriques dans `pmedian_results.csv`
+(`mean_min` vs `mclp_mean_min`, `coverage15_pop_pct` vs `mclp_coverage15_pop_pct`),
+donc le tableau ci-dessus est reproductible depuis le dépôt.
+
+Le p-median gagne onze minutes de temps moyen et perd huit points de couverture à
+15 minutes. **Sous pondération de vulnérabilité, son réseau couvre même moins de
+population à 15 minutes que la règle naïve des plus grandes communes (64,8 %)** — alors
+qu'en pondération de population il la dépasse (67,6 % contre 64,8 %). Optimiser la
+distance moyenne ne donne donc pas un meilleur service : cela optimise autre chose.
+
+Ce résultat est l'argument le plus clair en faveur du choix d'objectif. Le service placé
+est un point d'accès : ce qui compte est d'être à moins de quinze minutes, pas de
+minimiser une moyenne dominée par les communes déjà bien desservies. Le choix du critère
+est une décision de politique publique, et le chiffrage de son prix — huit points de
+couverture pour onze minutes — appartient au débat démocratique, pas au modèle.
+
 ## 4.4 Ce qui reste hors de portée
 
 À N = 10, **1 073 510 habitants** (28,0 % de la demande modélisée) sont à plus de
@@ -157,7 +188,9 @@ population, puis chaque centre ajoute environ 1,5 point, et 0,5 point entre 10 e
 N = 10 se justifie par la couverture territoriale — un peu plus d'un centre par
 province, les huit provinces représentées — et par le gain maximal sur la règle naïve
 (+7,3 points). Passer à 20 est une décision d'équité territoriale, pas d'efficacité :
-la couverture ne gagne que cinq points. Les deux bâtiments robustes (Ouezzane Rouida, Teroual) peuvent être engagés
+la couverture ne gagne que cinq points. Enfin, le critère retenu est lui-même un choix :
+un réseau qui minimiserait la distance moyenne couvrirait 64,0 % de la population à
+15 minutes au lieu de 72,0 % (§4.3.5). Les deux bâtiments robustes (Ouezzane Rouida, Teroual) peuvent être engagés
 immédiatement ; les huit autres doivent être confirmés par une visite de terrain, en
 priorité dans les communes où la donnée OSM est la plus incomplète. Enfin, la population
 hors de portée à 15 minutes doit être traitée par des unités mobiles : c'est la

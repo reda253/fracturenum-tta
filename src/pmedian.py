@@ -19,6 +19,8 @@ them.
 """
 from __future__ import annotations
 
+import argparse
+import ast
 import time
 
 import numpy as np
@@ -212,8 +214,80 @@ def mclp_sites(grid: pd.DataFrame, weighting: str, N: int) -> list[str]:
     return [str(s) for s in row.iloc[0]["site_ids"]]
 
 
+# --- figure -----------------------------------------------------------------
+def figure(csv_path=None) -> None:
+    """The same IVNC map with both networks: MCLP dots, p-median diamonds."""
+    import geopandas as gpd
+
+    from src import maps, optimize_figures as figs
+
+    inputs = optimize.load()
+    table = pd.read_csv(csv_path or config.PMEDIAN_OUT)
+    main_weighting = optimize.main_weighting(inputs.ivnc)
+    row = table[(table["weighting"] == main_weighting) & (table["N"] == 10)]
+    if row.empty:
+        row = table[table["N"] == 10].iloc[[0]]
+    row = row.iloc[0]
+    communes = figs.communes_with_ivnc(inputs)
+    grid = pd.read_parquet(config.OPT_RESULTS)
+    reference = set(mclp_sites(grid, row["weighting"], 10))
+    chosen = set(ast.literal_eval(row["site_ids"]))
+    shared = reference & chosen
+
+    sites = gpd.read_file(config.CANDIDATE_SITES).to_crs(config.CRS_METRIC)
+    sites["site_id"] = sites["site_id"].astype(str)
+
+    ax = maps.choropleth(
+        communes, "ivnc",
+        title=f"Deux objectifs, deux réseaux (N = 10, poids {row['weighting']})",
+        legend_title="IVNC (0-100)",
+    )
+    sites[sites["site_id"].isin(reference - shared)].plot(
+        ax=ax, marker="o", color="#111111", markersize=46,
+        edgecolor="white", linewidth=0.8, zorder=6,
+    )
+    sites[sites["site_id"].isin(chosen - shared)].plot(
+        ax=ax, marker="D", color="#d7191c", markersize=48,
+        edgecolor="white", linewidth=0.8, zorder=7,
+    )
+    sites[sites["site_id"].isin(shared)].plot(
+        ax=ax, marker="D", color="#111111", markersize=62,
+        edgecolor="#d7191c", linewidth=1.6, zorder=8,
+    )
+
+    from matplotlib.lines import Line2D
+
+    figs._overlay_legend(
+        ax,
+        [
+            Line2D([], [], marker="o", linestyle="none", color="#111111",
+                   markersize=8,
+                   label=f"MCLP seul — {len(reference - shared)} (72,0 % à 15 min)"),
+            Line2D([], [], marker="D", linestyle="none", color="#d7191c",
+                   markersize=7,
+                   label=f"p-median seul — {len(chosen - shared)} "
+                         f"({row['coverage15_pop_pct']:.1f} % à 15 min)"),
+            Line2D([], [], marker="D", linestyle="none", markerfacecolor="#111111",
+                   markeredgecolor="#d7191c", markersize=8,
+                   label=f"Communs ({len(shared)})"),
+        ],
+    )
+    maps.save(ax.figure, "opt_pmedian")
+    import matplotlib.pyplot as plt
+
+    plt.close(ax.figure)
+
+
 # --- main -------------------------------------------------------------------
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--figure-only", action="store_true",
+                        help="redraw the figure from an existing CSV, no solve")
+    args = parser.parse_args()
+    if args.figure_only:
+        figure()
+        return
+
     inputs = optimize.load()
     site_ids = restricted_sites(inputs)
     pairs = pairs_wide(inputs, site_ids)
@@ -232,6 +306,9 @@ def main() -> None:
             stats = metrics(solution["sites"], pairs, weights, inputs.demand)
             reference = mclp_sites(grid, weighting, N)
             shared = len(set(solution["sites"]) & set(reference))
+            # the MCLP network scored on the same two metrics, so the report's
+            # comparison is reproducible from this CSV alone
+            reference_stats = metrics(reference, pairs, weights, inputs.demand)
 
             rows.append(
                 {
@@ -239,6 +316,8 @@ def main() -> None:
                     "weighting": weighting,
                     "N": N,
                     **stats,
+                    "mclp_mean_min": reference_stats["mean_min"],
+                    "mclp_coverage15_pop_pct": reference_stats["coverage15_pop_pct"],
                     "shared_with_mclp": shared,
                     "site_ids": solution["sites"],
                     "uncovered_demand": solution["uncovered_demand"],
@@ -257,6 +336,7 @@ def main() -> None:
     config.PROCESSED.mkdir(parents=True, exist_ok=True)
     frame.to_csv(config.PMEDIAN_OUT, index=False)
     print(f"wrote {config.PMEDIAN_OUT} ({len(frame)} rows)")
+    figure()
 
 
 if __name__ == "__main__":
