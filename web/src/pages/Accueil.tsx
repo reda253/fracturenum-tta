@@ -2,20 +2,23 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { useCore } from "../App";
 import { copy } from "../copy.fr";
 import { CommuneCard } from "../components/CommuneCard";
 import { Drawer, HowButton } from "../components/Drawer";
 import { FilterBar, QuerySelect, useQueryParam } from "../components/FilterBar";
 import { KpiCard } from "../components/KpiCard";
-import { IvncLegend } from "../components/MapLegend";
+import { IvncLegend, Legend } from "../components/MapLegend";
+import { PillTabs } from "../components/PillTabs";
 import { RankList } from "../components/RankList";
 import { TiziLockup } from "../components/TiziLogo";
 import { Chevron } from "../components/ui";
 import { fmtDec, fmtInt, fmtPop } from "../data/format";
+import { AXES, axisRanks, quintileClasses, rankOf, scoreOf, type ScoreKey } from "../data/scores";
+import type { Axis, Commune } from "../data/types";
 import { useMapCtx, useMapView, type MapView } from "../map/MapProvider";
-import { TYPE_COLORS } from "../map/style";
+import { C, TYPE_COLORS } from "../map/style";
 import { EASE_OUT, item, list, panel } from "../motion/variants";
 
 const INTRO_KEY = "fracturenum-intro-seen";
@@ -101,6 +104,17 @@ export default function Accueil() {
   const reduce = useReducedMotion();
   const navigate = useNavigate();
   const province = useQueryParam("province");
+  const [params, setParams] = useSearchParams();
+  const rawScore = params.get("score");
+  const axis: Axis | null = AXES.includes(rawScore as Axis) ? (rawScore as Axis) : null;
+  const scoreKey: ScoreKey = axis ?? "ivnc";
+  const setScore = (v: ScoreKey) => {
+    const next = new URLSearchParams(params);
+    if (v === "ivnc") next.delete("score"); else next.set("score", v);
+    setParams(next, { replace: true });
+  };
+  const ranks = useMemo(() => axisRanks(communes), [communes]);
+  const classes = useMemo(() => quintileClasses(communes, scoreKey), [communes, scoreKey]);
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [how, setHow] = useState(false);
@@ -108,13 +122,15 @@ export default function Accueil() {
   const [intro, setIntro] = useState(() => !reduce && !sessionStorage.getItem(INTRO_KEY));
 
   const top10 = useMemo(
-    () => communes.filter((c) => !province || c.province === province).slice(0, 10),
-    [communes, province],
+    () => communes.filter((c) => !province || c.province === province)
+      .sort((x, y) => rankOf(x, scoreKey, ranks) - rankOf(y, scoreKey, ranks)).slice(0, 10),
+    [communes, province, scoreKey, ranks],
   );
   const provinces = useMemo(() => [...new Set(communes.map((c) => c.province))].sort(), [communes]);
 
   const view = useMemo<MapView>(() => ({
     mode: "ivnc",
+    score: axis,
     camera: intro ? "keep" : "region",
     padding: { top: 70, bottom: 330, left: 40, right: selected ? 400 : 40 },
     province,
@@ -123,9 +139,13 @@ export default function Accueil() {
     onSelect: setSelected,
     tooltip: (code) => {
       const c = byCode.get(code);
-      return c ? { title: c.name, lines: [copy.score(c.ivnc), copy.card.rank(c.rank)] } : null;
+      if (!c) return null;
+      return axis
+        ? { title: c.name, lines: [`${copy.axes[axis]} : ${copy.score(scoreOf(c, axis))}`,
+                                   copy.accueil.rankAxis(ranks.get(c.code)![axis], copy.axes[axis])] }
+        : { title: c.name, lines: [copy.score(c.ivnc), copy.card.rank(c.rank)] };
     },
-  }), [intro, province, selected, hover, byCode]);
+  }), [intro, province, selected, hover, byCode, axis, ranks]);
   useMapView(view);
 
   const sel = selected ? byCode.get(selected) : undefined;
@@ -138,12 +158,24 @@ export default function Accueil() {
         <>
           <FilterBar title={copy.accueil.title}>
             <QuerySelect param="province" label={copy.site.province} options={provinces} allLabel={copy.site.allProvinces} />
+            <div className="flex items-center gap-2">
+              <span className="hidden text-label text-muted xl:inline">{copy.accueil.scoreLabel}</span>
+              <div className="w-[640px] max-xl:w-[560px] [&_button]:whitespace-nowrap">
+                <PillTabs<ScoreKey> label={copy.accueil.scoreLabel} value={scoreKey} onChange={setScore}
+                                    options={[{ value: "ivnc", label: copy.accueil.scoreGlobal },
+                                              ...AXES.map((a) => ({ value: a as ScoreKey, label: copy.axes[a] }))]} />
+              </div>
+            </div>
           </FilterBar>
 
           <div className="pointer-events-none relative min-h-0 flex-1 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
             <motion.div variants={panel} initial="hidden" animate="shown"
                         className="absolute left-6 top-4 flex flex-col items-start gap-2 max-md:static max-md:flex-row max-md:flex-wrap max-md:p-4">
-              <IvncLegend kpis={kpis} />
+              {axis
+                ? <Legend title={copy.accueil.legendAxis(copy.axes[axis])} items={classes.bounds.map((b, i) => ({
+                    color: C.vuln[i], label: `${copy.levels[i]} (${fmtDec(b.min, 0)}–${fmtDec(b.max, 0)})`,
+                  }))} />
+                : <IvncLegend kpis={kpis} />}
               <button type="button" onClick={() => setTable(true)}
                       className="pointer-events-auto rounded-full bg-surface px-3 py-1 text-caption font-medium shadow-card hover:bg-accent-soft">
                 {copy.site.seeTable}
@@ -171,9 +203,10 @@ export default function Accueil() {
               </motion.section>
 
               <motion.section variants={item} className="card pointer-events-auto w-[400px] shrink-0 max-md:w-full !p-5">
-                <h2 className="mb-2 text-label font-medium">{copy.accueil.top10}</h2>
+                <h2 className="mb-2 text-label font-medium">{axis ? copy.accueil.top10Axis(copy.axes[axis]) : copy.accueil.top10}</h2>
                 <RankList communes={top10} onHover={setHover} selected={selected}
-                          onOpen={(code) => setSelected(code)} />
+                          onOpen={(code) => setSelected(code)}
+                          value={(c) => scoreOf(c, scoreKey)} level={(c) => classes.classOf.get(c.code)!} />
               </motion.section>
 
               <motion.section variants={item} className="card pointer-events-auto w-[340px] shrink-0 max-md:w-full !p-5">
@@ -203,21 +236,65 @@ export default function Accueil() {
       <Drawer open={how} onClose={() => setHow(false)}>
         {copy.accueil.how.map((l) => <p key={l}>{l}</p>)}
       </Drawer>
-      <Drawer open={table} onClose={() => setTable(false)} title={copy.accueil.legend}>
-        <table className="w-full text-label">
-          <thead><tr className="text-left text-caption text-muted"><th>#</th><th>Commune</th><th>Province</th><th className="text-right">IVNC</th></tr></thead>
+      <Drawer open={table} onClose={() => setTable(false)} title={copy.accueil.tableTitle} wide>
+        <RankingTable communes={communes.filter((c) => !province || c.province === province)} ranks={ranks}
+                      initialSort={scoreKey} onOpen={(code) => navigate(`/commune/${code}`)} />
+      </Drawer>
+    </>
+  );
+}
+
+/** The communes with the global score and the 4 sector scores, each with its rank. */
+function RankingTable({ communes, ranks, initialSort, onOpen }: {
+  communes: Commune[]; ranks: Map<string, Record<Axis, number>>; initialSort: ScoreKey;
+  onOpen: (code: string) => void;
+}) {
+  const [sort, setSort] = useState<ScoreKey>(initialSort);
+  const rows = useMemo(
+    () => [...communes].sort((x, y) => rankOf(x, sort, ranks) - rankOf(y, sort, ranks)),
+    [communes, sort, ranks],
+  );
+  const cols: ScoreKey[] = ["ivnc", ...AXES];
+  const head = (k: ScoreKey) => (k === "ivnc" ? copy.accueil.scoreGlobal : copy.axes[k]);
+  return (
+    <>
+      <p className="mb-3 text-caption text-muted">{copy.accueil.tableHint}</p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-label" data-testid="ranking-table">
+          <thead>
+            <tr className="text-left text-caption text-muted">
+              <th className="pr-2">#</th>
+              <th>{copy.accueil.tableCommune}</th>
+              {cols.map((k) => (
+                <th key={k} className="whitespace-nowrap px-1 text-right" aria-sort={sort === k ? "ascending" : "none"}>
+                  <button type="button" onClick={() => setSort(k)}
+                          className={`rounded px-1 hover:text-accent ${sort === k ? "font-medium text-accent" : ""}`}>
+                    {head(k)}{sort === k ? " ▾" : ""}
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
-            {communes.map((c) => (
+            {rows.map((c) => (
               <tr key={c.code} className="border-t border-line">
-                <td className="num py-1">{c.rank}</td>
-                <td><button type="button" className="text-left hover:text-accent" onClick={() => navigate(`/commune/${c.code}`)}>{c.name}</button></td>
-                <td className="text-muted">{c.province}</td>
-                <td className="num text-right">{fmtDec(c.ivnc, 1)}</td>
+                <td className="num py-1 pr-2 text-muted">{rankOf(c, sort, ranks)}</td>
+                <td className="max-w-[160px]">
+                  <button type="button" className="block max-w-full truncate text-left hover:text-accent"
+                          onClick={() => onOpen(c.code)}>{c.name}</button>
+                  <span className="block truncate text-caption text-muted">{c.province}</span>
+                </td>
+                {cols.map((k) => (
+                  <td key={k} className={`num whitespace-nowrap px-1 text-right ${sort === k ? "font-medium" : ""}`}>
+                    {Math.round(scoreOf(c, k))}
+                    <span className="text-caption text-muted"> · {rankOf(c, k, ranks)}ᵉ</span>
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
-      </Drawer>
+      </div>
     </>
   );
 }

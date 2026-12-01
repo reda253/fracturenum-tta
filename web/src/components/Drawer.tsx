@@ -7,8 +7,8 @@ import { copy } from "../copy.fr";
 import { EASE_IN, EASE_OUT, T } from "../motion/variants";
 import { Chevron } from "./ui";
 
-export function Drawer({ open, onClose, title = copy.site.how, children }: {
-  open: boolean; onClose: () => void; title?: string; children: ReactNode;
+export function Drawer({ open, onClose, title = copy.site.how, children, wide = false }: {
+  open: boolean; onClose: () => void; title?: string; children: ReactNode; wide?: boolean;
 }) {
   const reduce = useReducedMotion();
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -32,7 +32,7 @@ export function Drawer({ open, onClose, title = copy.site.how, children }: {
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            className="fixed inset-y-0 right-0 z-50 flex w-[420px] max-w-full flex-col gap-4 overflow-y-auto overscroll-contain bg-surface p-8 shadow-hover"
+            className={`fixed inset-y-0 right-0 z-50 flex ${wide ? "w-[780px]" : "w-[420px]"} max-w-full flex-col gap-4 overflow-y-auto overscroll-contain bg-surface p-8 shadow-hover`}
             initial={reduce ? { opacity: 0 } : { x: "100%" }}
             animate={reduce ? { opacity: 1 } : { x: 0, transition: { duration: T.slow, ease: EASE_OUT } }}
             exit={reduce ? { opacity: 0 } : { x: "100%", transition: { duration: 0.28, ease: EASE_IN } }}

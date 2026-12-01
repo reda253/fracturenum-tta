@@ -77,3 +77,36 @@ test("« Voir la liste » lists the 146 communes and scrolls", async ({ page }) 
   await page.mouse.wheel(0, 1200);
   await expect.poll(() => dialog.evaluate((e) => e.scrollTop)).toBeGreaterThan(0);
 });
+
+test("« Score affiché » recolours by sector and re-ranks the top 10", async ({ page }) => {
+  await page.goto("/");
+  const top = page.getByRole("heading", { name: /Les 10 communes les plus fragiles/ });
+  await expect(top).toHaveText("Les 10 communes les plus fragiles");
+  await page.getByRole("radiogroup", { name: "Score affiché" }).getByRole("radio", { name: "Réseau" }).click();
+  await expect(page).toHaveURL(/score=A/);
+  await expect(top).toHaveText("Les 10 communes les plus fragiles · Réseau");
+  await expect(page.getByText("Réseau (score sur 100)")).toBeVisible();
+  await page.getByRole("radio", { name: "Global" }).click();
+  await expect(page).not.toHaveURL(/score=/);
+});
+
+test("the ranking table sorts by sector: Martil is last on isolation", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Voir la liste" }).click();
+  const table = page.getByTestId("ranking-table");
+  await table.getByRole("button", { name: "Isolement" }).click();
+  const last = table.getByRole("row").last();
+  await expect(last).toContainText("Martil");
+  await expect(last.getByRole("cell").first()).toHaveText("146");
+});
+
+test("Martil compared with Tanger explains the gap", async ({ page }) => {
+  await page.goto("/commune/15730103?vs=1511010");
+  await expect(page.getByTestId("score-breakdown")).toContainText("(23 + 11 + 22 + 1) / 4 = 14,2");
+  const gap = page.getByTestId("compare-gap");
+  await expect(gap).toContainText("Martil est moins fragile que Tanger");
+  await expect(gap).toContainText("grâce à : réseau et isolement");
+  await page.getByRole("button", { name: "Retirer la comparaison" }).click();
+  await expect(page).not.toHaveURL(/vs=/);
+  await expect(gap).toBeHidden();
+});

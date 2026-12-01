@@ -24,10 +24,13 @@ export const CITIES: [string, number, number][] = [
 
 export type MapMode = "ivnc" | "type" | "zone" | "sim";
 
-export function fillColor(mode: MapMode): ExpressionSpecification | string {
+/** `score`: colour by one axis (A..D) instead of the global score, same 5-class scale. */
+export function fillColor(mode: MapMode, score?: "A" | "B" | "C" | "D" | null): ExpressionSpecification | string {
   switch (mode) {
-    case "ivnc":
-      return ["match", ["get", "ivnc_class"], 1, C.vuln[0], 2, C.vuln[1], 3, C.vuln[2], 4, C.vuln[3], C.vuln[4]];
+    case "ivnc": {
+      const prop = score ? `class_${score}` : "ivnc_class";
+      return ["match", ["get", prop], 1, C.vuln[0], 2, C.vuln[1], 3, C.vuln[2], 4, C.vuln[3], C.vuln[4]];
+    }
     case "type":
       return ["match", ["get", "type"], 1, TYPE_COLORS[0], 2, TYPE_COLORS[1], 3, TYPE_COLORS[2], TYPE_COLORS[3]];
     case "zone":

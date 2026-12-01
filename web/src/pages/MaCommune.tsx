@@ -1,14 +1,16 @@
 // 6.2 Ma commune: « Où en est ma commune ? » (/commune/:code).
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useCore } from "../App";
 import { copy } from "../copy.fr";
 import { AxisRadar } from "../components/charts";
 import { CommuneCard } from "../components/CommuneCard";
 import { FilterBar } from "../components/FilterBar";
+import { CompareGap, ScoreBreakdown } from "../components/ScoreBreakdown";
 import { Badge } from "../components/ui";
 import { fmtDec, fold, search } from "../data/format";
+import { axisRanks } from "../data/scores";
 import type { Axis, Commune } from "../data/types";
 import { useMapView, type MapView } from "../map/MapProvider";
 import { item, list } from "../motion/variants";
@@ -20,19 +22,23 @@ const median = (xs: number[]) => {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 
-function SearchBox({ communes, onPick }: { communes: Commune[]; onPick: (c: Commune) => void }) {
+function SearchBox({ communes, onPick, id = "commune-search", label = copy.commune.search,
+  placeholder = copy.commune.searchPh, bare = false }: {
+  communes: Commune[]; onPick: (c: Commune) => void; id?: string; label?: string; placeholder?: string;
+  bare?: boolean;   // inside another card: no card of its own
+}) {
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const hits = useMemo(() => search(communes, q), [communes, q]);
   return (
-    <div className="card pointer-events-auto relative !p-4">
-      <label className="text-label font-medium" htmlFor="commune-search">{copy.commune.search}</label>
+    <div className={bare ? "relative" : "card pointer-events-auto relative !p-4"}>
+      <label className="text-label font-medium" htmlFor={id}>{label}</label>
       <input
-        id="commune-search"
+        id={id}
         type="search"
         autoComplete="off"
         value={q}
-        placeholder={copy.commune.searchPh}
+        placeholder={placeholder}
         onChange={(e) => { setQ(e.target.value); setActive(0); }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)); }
@@ -41,11 +47,11 @@ function SearchBox({ communes, onPick }: { communes: Commune[]; onPick: (c: Comm
         }}
         role="combobox"
         aria-expanded={hits.length > 0}
-        aria-controls="commune-hits"
+        aria-controls={`${id}-hits`}
         className="mt-2 w-full rounded-[12px] border border-line bg-bg px-3 py-2 text-body outline-none focus:border-accent"
       />
       {fold(q) && (
-        <ul id="commune-hits" role="listbox" className="mt-2 flex flex-col">
+        <ul id={`${id}-hits`} role="listbox" className="mt-2 flex flex-col">
           {hits.map((c, i) => (
             <li key={c.code} role="option" aria-selected={i === active}>
               <button type="button" onClick={() => { onPick(c); setQ(""); }}
@@ -88,6 +94,15 @@ export default function MaCommune() {
   const navigate = useNavigate();
   const { communes, byCode, types } = useCore();
   const c = code ? byCode.get(code) : undefined;
+  const [params, setParams] = useSearchParams();
+  const vs = params.get("vs");
+  const other = vs && vs !== code ? byCode.get(vs) : undefined;
+  const setVs = (k: string | null) => {
+    const next = new URLSearchParams(params);
+    if (k) next.set("vs", k); else next.delete("vs");
+    setParams(next, { replace: true });
+  };
+  const ranks = useMemo(() => axisRanks(communes), [communes]);
   const type = c ? types.find((t) => t.type === c.type) : undefined;
   const med = useMemo(() => Object.fromEntries(AXES.map((a) => [a, median(communes.map((x) => x.axes[a]))])) as Record<Axis, number>, [communes]);
   const neighbours = useMemo(
@@ -100,12 +115,13 @@ export default function MaCommune() {
     camera: "region",
     padding: { top: 90, bottom: 60, left: 460, right: 580 },
     selected: c?.code ?? null,
+    highlight: other?.code ?? null,
     onSelect: (k) => navigate(`/commune/${k}`),
     tooltip: (k) => {
       const x = byCode.get(k);
       return x ? { title: x.name, lines: [copy.score(x.ivnc)] } : null;
     },
-  }), [c, navigate, byCode]);
+  }), [c, other, navigate, byCode]);
   useMapView(view);
 
   return (
@@ -122,6 +138,21 @@ export default function MaCommune() {
         {c && (
           <motion.div key={c.code} variants={list} initial="hidden" animate="shown"
                       className="pointer-events-auto flex w-[540px] shrink-0 max-md:w-full flex-col gap-4 overflow-y-auto pb-6 max-md:max-h-none max-md:overflow-visible">
+            <motion.section variants={item} className="card">
+              <h2 className="mb-2 text-label font-medium">{copy.commune.why}</h2>
+              <ScoreBreakdown commune={c} ranks={ranks.get(c.code)!} />
+            </motion.section>
+            <motion.section variants={item} className="card flex flex-col gap-3">
+              <SearchBox communes={communes.filter((x) => x.code !== c.code)} onPick={(x) => setVs(x.code)} bare
+                         id="compare-search" label={copy.commune.compare} placeholder={copy.commune.comparePh} />
+              {other && (
+                <>
+                  <CompareGap a={c} b={other} />
+                  <button type="button" onClick={() => setVs(null)}
+                          className="self-start text-caption text-muted underline hover:text-accent">{copy.commune.compareClear}</button>
+                </>
+              )}
+            </motion.section>
             <motion.section variants={item} className="card">
               <h2 className="text-label font-medium">{copy.commune.radar}</h2>
               <AxisRadar values={c.axes} median={med} name={c.name} />

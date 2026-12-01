@@ -13,11 +13,14 @@ import type { CoreData, DemandGeo, SitesGeo } from "../data/types";
 import { C, CITIES, baseStyle, bboxOf, fitBox, fillColor, fillOpacity, type MapMode } from "./style";
 import { MapTooltip, type TooltipState } from "./MapTooltip";
 import { copy } from "../copy.fr";
+import { AXES, quintileClasses } from "../data/scores";
+import type { Axis } from "../data/types";
 
 export type Camera = "region" | "rif" | "coast" | "keep";
 export interface Padding { top: number; bottom: number; left: number; right: number }
 export interface MapView {
   mode: MapMode;
+  score?: Axis | null;              // "ivnc" mode only: colour by one axis instead of the global score
   camera?: Camera;
   padding?: Partial<Padding>;
   province?: string | null;         // dims the other provinces
@@ -110,10 +113,12 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
     });
     map.on("load", () => {
       const geo = structuredClone(core.geo);
+      const axisClasses = Object.fromEntries(AXES.map((a) => [a, quintileClasses(core.communes, a).classOf]));
       for (const f of geo.features) {
         const c = core.byCode.get(f.properties.code)!;
         Object.assign(f.properties, {
           ivnc_class: c.ivnc_class, type: c.type, zone: c.zone, province: c.province, name: c.name,
+          ...Object.fromEntries(AXES.map((a) => [`class_${a}`, axisClasses[a].get(c.code)])),
         });
       }
       map.addSource("communes", { type: "geojson", data: geo, promoteId: "code" });
@@ -245,7 +250,7 @@ export function MapProvider({ core, children }: { core: CoreData; children: Reac
     const prev = prevView.current;
     prevView.current = view;
     const sim = view.mode === "sim";
-    map.setPaintProperty("commune-fill", "fill-color", fillColor(view.mode));
+    map.setPaintProperty("commune-fill", "fill-color", fillColor(view.mode, view.score));
     map.setPaintProperty("commune-fill", "fill-opacity", fillOpacity(sim ? 0.55 : 0.85));
     for (const c of core.communes) {
       const dim = (view.province != null && c.province !== view.province)
