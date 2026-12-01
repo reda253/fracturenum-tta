@@ -29,6 +29,9 @@ features-cached:
 	$(call run,communes_features.csv,src.harmonize)
 	python -m src.supplements --validate
 
+pmedian:
+	python -m src.pmedian
+
 analysis:
 	python -m src.index
 	python -m src.validate_ivnc

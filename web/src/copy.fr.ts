@@ -119,6 +119,19 @@ export const copy = {
     n: "Nombre de centres",
     t: "Trajet maximum en voiture",
     tMin: (t: number) => `${t} min`,
+    objective: "Objectif",
+    oCoverage: "Couverture à 15 min",
+    oDistance: "Distance moyenne",
+    meanMin: "de trajet moyen jusqu'au centre",
+    pmedianCoverage: (pct: string) => `${pct} % de la population à moins de 15 min`,
+    compareTitle: "Ce que change l'objectif",
+    shared: (n: number) => `${n} bâtiment${n > 1 ? "s" : ""} en commun avec le réseau « couverture »`,
+    pmedianCompare: (mean: string, pct: string) =>
+      `Le réseau « couverture » : ${mean} min en moyenne, ${pct} % de la population à moins de 15 min`,
+    pmedianReached: (a: string, b: string, share: string) =>
+      `Sur la même population (${share} % des habitants, atteinte par les deux réseaux) : ${a} min contre ${b} min. Le reste de l'écart vient des habitants hors de portée.`,
+    compareNote: "La recommandation reste la couverture à 15 min ; la distance moyenne sert à mesurer ce qu'un autre critère coûterait.",
+    nShort: "Nombre de centres",
     priority: "Priorité",
     pVuln: "Communes fragiles",
     pAll: "Tout le monde",
@@ -139,6 +152,7 @@ export const copy = {
       "Pour chaque nombre de centres, un programme cherche les emplacements qui touchent le plus d'habitants en voiture, dans le temps choisi.",
       "« Communes fragiles » compte plus fort les habitants des communes au score élevé. « Tout le monde » compte chaque habitant pareil.",
       "Les règles simples mettent les centres dans les plus grandes villes, dans les chefs-lieux, ou au hasard.",
+      "Un second objectif, la distance moyenne, donne un autre réseau : la plupart des bâtiments changent. Il sert de comparaison — la recommandation reste la couverture à 15 minutes.",
     ],
   },
   methode: {
@@ -187,6 +201,7 @@ export const copy = {
       ["Contours des communes (GeoJSON)", "data/communes.geojson"],
       ["Les 4 types (JSON)", "data/types.json"],
       ["Résultats des centres (JSON)", "data/simulator.json"],
+      ["Comparaison p-médiane (CSV)", "data/pmedian_results.csv"],
     ],
     notebooksText: "Le code et les résultats de chaque étape :",
     notebooksList: [

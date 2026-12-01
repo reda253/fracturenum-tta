@@ -12,6 +12,7 @@ or coordinate. ``tests/test_export_web.py`` enforces both.
 """
 from __future__ import annotations
 
+import ast
 import gzip
 import json
 import math
@@ -366,6 +367,30 @@ def reach_payload(matrix: pd.DataFrame, demand_ids: list[str], site_ids: list[st
     return {"T_values": list(T_BUCKETS), "sites": sites}
 
 
+def pmedian_payload(path: Path = config.PMEDIAN_OUT) -> dict:
+    """The second objective: p-median networks, with both metrics side by side."""
+    frame = pd.read_csv(path)
+    rows = []
+    for _, r in frame.iterrows():
+        rows.append({
+            "weighting": str(r["weighting"]),
+            "N": int(r["N"]),
+            "mean_min": r1(r["mean_min"]),
+            "mean_min_reached": r1(r["mean_min_reached"]),
+            "coverage15_pop_pct": r1(r["coverage15_pop_pct"]),
+            "coverage15_weight_pct": r1(r["coverage15_weight_pct"]),
+            "mclp_mean_min": r1(r["mclp_mean_min"]),
+            "mclp_mean_min_reached": r1(r["mclp_mean_min_reached"]),
+            "mean_min_common": r1(r["mean_min_common"]),
+            "mclp_mean_min_common": r1(r["mclp_mean_min_common"]),
+            "common_pop_pct": r1(r["common_pop_pct"]),
+            "mclp_coverage15_pop_pct": r1(r["mclp_coverage15_pop_pct"]),
+            "shared_with_mclp": int(r["shared_with_mclp"]),
+            "site_ids": sorted(map(str, ast.literal_eval(r["site_ids"]))),
+        })
+    return {"rows": rows}
+
+
 def lscp_payload(path: Path = config.LSCP_RESULTS) -> list[dict]:
     t = pd.read_csv(path)
     return [{
@@ -521,7 +546,10 @@ def main(out: Path = OUT) -> dict[str, int]:
 
     results = pd.read_parquet(config.OPT_RESULTS)
     sim = simulator_payload(results)
+    pmedian = pmedian_payload() if config.PMEDIAN_OUT.exists() else None
     site_ids = used_site_ids(sim)
+    if pmedian:
+        site_ids = sorted({*site_ids, *(s for row in pmedian["rows"] for s in row["site_ids"])})
     demand = gpd.read_file(config.DEMAND_POINTS)
     demand_ids = demand["demand_id"].astype(str).tolist()
     matrix = pd.read_parquet(config.TRAVEL_MATRIX)
@@ -538,6 +566,8 @@ def main(out: Path = OUT) -> dict[str, int]:
         "kpis.json": kpis_payload(frame, features) | meta,
         "validation.json": validation_payload(frame) | meta,
     }
+    if pmedian:
+        files["pmedian.json"] = pmedian | meta
     sizes = {}
     for name, payload in files.items():
         path = write_json(name, payload, out)
@@ -548,6 +578,11 @@ def main(out: Path = OUT) -> dict[str, int]:
         FIXTURES.parent.mkdir(parents=True, exist_ok=True)
         FIXTURES.write_text(json.dumps(spot_cases(results), indent=2) + chr(10), encoding="utf-8")
         print(f"wrote {FIXTURES}")
+    if pmedian:
+        target = out / "pmedian_results.csv"
+        target.write_bytes(config.PMEDIAN_OUT.read_bytes())
+        sizes[target.name] = gz_size(target)
+        print(f"wrote {target}  {target.stat().st_size/1024:7.1f} KB")
     total = sum(sizes.values())
     print(f"total {total/1024:.0f} KB gzipped (budget {config.WEB_BUDGET_GZIP_BYTES/1024:.0f} KB)")
     if total > config.WEB_BUDGET_GZIP_BYTES:

@@ -16,7 +16,7 @@ import { Slider } from "../components/Slider";
 import { useToast } from "../components/Toast";
 import { Skeleton } from "../components/ui";
 import { downloadText, fmtInt, fmtPop, fmtPopSigned, toCsv } from "../data/format";
-import { loadSimMap, loadSimNumbers, useLoad, type SimNumbers } from "../data/load";
+import { loadPmedian, loadSimMap, loadSimNumbers, useLoad, type SimNumbers } from "../data/load";
 import { elbow, lookup, reached } from "../data/simulator";
 import { useMapView, type MapView } from "../map/MapProvider";
 import { C } from "../map/style";
@@ -30,46 +30,60 @@ function useSimParams(sim: SimNumbers | null) {
   const N = Number(params.get("n") ?? d?.N ?? 10);
   const T = Number(params.get("t") ?? d?.T ?? 15);
   const w = params.get("p") === "population" ? "population" : "ivnc";
+  const o = params.get("o") === "pmedian" ? "pmedian" : "mclp";
   const set = (k: string, v: string | number) => {
     const next = new URLSearchParams(params);
     next.set(k, String(v));
     setParams(next, { replace: true });
   };
-  return { N, T, w, set };
+  const setObjective = (v: string) => {
+    const next = new URLSearchParams(params);
+    next.set("o", v);
+    if (v === "pmedian") next.set("n", String(N >= 15 ? 20 : 10));
+    setParams(next, { replace: true });
+  };
+  return { N, T, w, o, set, setObjective };
 }
 
 export default function Simulateur() {
   const sim = useLoad(loadSimNumbers);
+  const pm = useLoad(loadPmedian);
   const geo = useLoad(loadSimMap);
   const { byCode } = useCore();
-  const { N, T, w, set } = useSimParams(sim);
+  const { N, T, w, o, set, setObjective } = useSimParams(sim);
   const [how, setHow] = useState(false);
   const toast = useToast();
 
   const result = useMemo(() => (sim ? lookup(sim.simulator, { T, weighting: w, N }) : null), [sim, T, w, N]);
-  const reach = useMemo(() => (geo && result ? reached(geo.reach, result.site_ids, T) : new Set<number>()),
-    [geo, result, T]);
+  const Np = o === "pmedian" ? (N >= 15 ? 20 : 10) : N;
+  const pmRow = o === "pmedian" && pm ? pm.rows.find((r) => r.weighting === w && r.N === Np) ?? null : null;
+  const siteIds = useMemo(() => (pmRow ? pmRow.site_ids : result?.site_ids ?? []), [pmRow, result]);
+  const mapT = o === "pmedian" ? 15 : T;
+  const reach = useMemo(
+    () => (geo && siteIds.length ? reached(geo.reach, siteIds, mapT) : new Set<number>()),
+    [geo, siteIds, mapT],
+  );
   const elbowN = useMemo(() => (result ? elbow(result.curve) : 10), [result]);
   const siteRows = useMemo(() => {
     if (!geo || !result) return [];
-    const ids = new Set(result.site_ids);
+    const ids = new Set(siteIds);
     return geo.sites.features.filter((f) => ids.has(f.properties.site_id)).map((f) => f.properties);
-  }, [geo, result]);
+  }, [geo, siteIds]);
 
   const view = useMemo<MapView>(() => ({
     mode: "sim",
     camera: "region",
     padding: { top: 90, bottom: 40, left: 340, right: 420 },
-    sim: geo && result ? { siteIds: result.site_ids, reached: reach, sites: geo.sites, demand: geo.demand } : null,
+    sim: geo && siteIds.length ? { siteIds, reached: reach, sites: geo.sites, demand: geo.demand } : null,
     tooltip: (code) => {
       const c = byCode.get(code);
       return c ? { title: c.name, lines: [c.province, copy.score(c.ivnc)] } : null;
     },
-  }), [geo, result, reach, byCode]);
+  }), [geo, siteIds, reach, byCode]);
   useMapView(view);
 
   const exportSites = () => {
-    downloadText(`centres_N${N}_T${T}_${w}.csv`, toCsv(siteRows.map((s) => ({
+    downloadText(`centres_${o}_N${Np}_T${mapT}_${w}.csv`, toCsv(siteRows.map((s) => ({
       site_id: s.site_id, nom: s.name, type: s.class, commune: s.commune, code_commune: s.code_commune,
     }))));
     toast(copy.site.csvDone);
@@ -82,15 +96,31 @@ export default function Simulateur() {
       <div className="pointer-events-none relative flex min-h-0 flex-1 justify-between gap-4 p-4 max-md:pointer-events-auto max-md:mt-[38vh] max-md:flex-col max-md:overflow-y-auto max-md:bg-bg max-md:pb-6">
         <motion.aside variants={item} initial="hidden" animate="shown"
                       className="card pointer-events-auto flex w-[300px] shrink-0 max-md:w-full flex-col gap-6 self-start">
-          <div>
-            <h2 className="text-label font-medium">{copy.simulateur.n}</h2>
-            <Slider value={N} onChange={(v) => set("n", v)} max={sim?.simulator.n_max ?? 30} label={copy.simulateur.n} />
-          </div>
           <div className="flex flex-col gap-2">
-            <h2 className="text-label font-medium">{copy.simulateur.t}</h2>
-            <PillTabs label={copy.simulateur.t} value={T} onChange={(v) => set("t", v)}
-                      options={T_OPTIONS.map((t) => ({ value: t, label: copy.simulateur.tMin(t) }))} />
+            <h2 className="text-label font-medium">{copy.simulateur.objective}</h2>
+            <PillTabs label={copy.simulateur.objective} value={o} onChange={setObjective}
+                      options={[{ value: "mclp", label: copy.simulateur.oCoverage },
+                                { value: "pmedian", label: copy.simulateur.oDistance }]} />
           </div>
+          {o === "pmedian" ? (
+            <div className="flex flex-col gap-2">
+              <h2 className="text-label font-medium">{copy.simulateur.nShort}</h2>
+              <PillTabs label={copy.simulateur.nShort} value={Np} onChange={(v) => set("n", v)}
+                        options={[{ value: 10, label: "10" }, { value: 20, label: "20" }]} />
+            </div>
+          ) : (
+            <>
+              <div>
+                <h2 className="text-label font-medium">{copy.simulateur.n}</h2>
+                <Slider value={N} onChange={(v) => set("n", v)} max={sim?.simulator.n_max ?? 30} label={copy.simulateur.n} />
+              </div>
+              <div className="flex flex-col gap-2">
+                <h2 className="text-label font-medium">{copy.simulateur.t}</h2>
+                <PillTabs label={copy.simulateur.t} value={T} onChange={(v) => set("t", v)}
+                          options={T_OPTIONS.map((t) => ({ value: t, label: copy.simulateur.tMin(t) }))} />
+              </div>
+            </>
+          )}
           <div className="flex flex-col gap-2">
             <h2 className="text-label font-medium">{copy.simulateur.priority}</h2>
             <PillTabs label={copy.simulateur.priority} value={w} onChange={(v) => set("p", v)}
@@ -106,32 +136,62 @@ export default function Simulateur() {
 
         <motion.aside variants={list} initial="hidden" animate="shown"
                       className="pointer-events-auto flex max-h-full w-[380px] shrink-0 max-md:w-full flex-col gap-4 overflow-y-auto pb-6 max-md:max-h-none max-md:overflow-visible">
-          {!result || !names ? (
+          {!result || !names || (o === "pmedian" && !pmRow) ? (
             <div className="card flex flex-col gap-4"><Skeleton style={{ height: 64 }} /><Skeleton style={{ height: 120 }} /><Skeleton style={{ height: 160 }} /></div>
           ) : (
             <>
-              <motion.section variants={item} className="card">
-                <AnimatedNumber value={result.covered_pop} mode="subtle" format={fmtPop} className="text-display font-light tracking-tight" />
-                <p className="text-body">{copy.simulateur.reached(T)}</p>
-                <p className="mt-2 text-label text-muted">
-                  {copy.simulateur.vulnerable(fmtInt(result.covered_vulnerable_pop))}
-                </p>
-                <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2 text-label text-accent">
-                  <AnimatedNumber value={result.gain} format={fmtPopSigned} className="font-medium" />{" "}
-                  {copy.simulateur.gain(names[result.best_naive.strategy])}
-                </p>
-              </motion.section>
-              <motion.section variants={item} className="card">
-                <h2 className="mb-3 text-label font-medium">{copy.simulateur.bars}</h2>
-                <CoverageBars rows={[
-                  { label: names.mclp, value: result.covered_pop, ours: true },
-                  ...result.naive.map((n) => ({ label: names[n.strategy], value: n.covered_pop })),
-                ]} />
-              </motion.section>
-              <motion.section variants={item} className="card">
-                <h2 className="text-label font-medium">{copy.simulateur.curve}</h2>
-                <MarginalCurve curve={result.curve} N={N} elbowN={elbowN} />
-              </motion.section>
+              {pmRow ? (
+                <motion.section variants={item} className="card">
+                  <AnimatedNumber value={pmRow.mean_min} mode="subtle"
+                                  format={(v) => `${v.toFixed(1)} min`}
+                                  className="text-display font-light tracking-tight" />
+                  <p className="text-body">{copy.simulateur.meanMin}</p>
+                  <p className="mt-2 text-label text-muted">
+                    {copy.simulateur.pmedianCoverage(pmRow.coverage15_pop_pct.toFixed(1))}
+                  </p>
+                </motion.section>
+              ) : (
+                <motion.section variants={item} className="card">
+                  <AnimatedNumber value={result.covered_pop} mode="subtle" format={fmtPop} className="text-display font-light tracking-tight" />
+                  <p className="text-body">{copy.simulateur.reached(T)}</p>
+                  <p className="mt-2 text-label text-muted">
+                    {copy.simulateur.vulnerable(fmtInt(result.covered_vulnerable_pop))}
+                  </p>
+                  <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2 text-label text-accent">
+                    <AnimatedNumber value={result.gain} format={fmtPopSigned} className="font-medium" />{" "}
+                    {copy.simulateur.gain(names[result.best_naive.strategy])}
+                  </p>
+                </motion.section>
+              )}
+              {pmRow ? (
+                <motion.section variants={item} className="card">
+                  <h2 className="mb-3 text-label font-medium">{copy.simulateur.compareTitle}</h2>
+                  <p className="text-body">{copy.simulateur.shared(pmRow.shared_with_mclp)}</p>
+                  <p className="mt-2 text-label text-muted">
+                    {copy.simulateur.pmedianCompare(pmRow.mclp_mean_min.toFixed(1), pmRow.mclp_coverage15_pop_pct.toFixed(1))}
+                  </p>
+                  <p className="mt-2 text-caption text-muted">
+                    {copy.simulateur.pmedianReached(pmRow.mean_min_common.toFixed(1), pmRow.mclp_mean_min_common.toFixed(1), pmRow.common_pop_pct.toFixed(0))}
+                  </p>
+                  <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2 text-caption text-accent">
+                    {copy.simulateur.compareNote}
+                  </p>
+                </motion.section>
+              ) : (
+                <>
+                  <motion.section variants={item} className="card">
+                    <h2 className="mb-3 text-label font-medium">{copy.simulateur.bars}</h2>
+                    <CoverageBars rows={[
+                      { label: names.mclp, value: result.covered_pop, ours: true },
+                      ...result.naive.map((n) => ({ label: names[n.strategy], value: n.covered_pop })),
+                    ]} />
+                  </motion.section>
+                  <motion.section variants={item} className="card">
+                    <h2 className="text-label font-medium">{copy.simulateur.curve}</h2>
+                    <MarginalCurve curve={result.curve} N={N} elbowN={elbowN} />
+                  </motion.section>
+                </>
+              )}
               <motion.section variants={item} className="card">
                 <div className="mb-2 flex items-center justify-between">
                   <h2 className="text-label font-medium">{copy.simulateur.sites} <span className="num text-muted">({siteRows.length})</span></h2>

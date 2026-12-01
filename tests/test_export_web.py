@@ -13,7 +13,7 @@ from src import config, export_web
 FILES = (
     "communes.geojson", "communes.json", "types.json", "simulator.json",
     "sites.geojson", "reach.json", "demand.geojson", "lscp.json", "kpis.json",
-    "validation.json",
+    "validation.json", "pmedian.json",
 )
 INPUTS = (config.IVNC_OUT, config.TYPOLOGY_OUT, config.HOTSPOTS_OUT, config.FEATURES_GPKG,
           config.OPT_RESULTS, config.TRAVEL_MATRIX, config.DEMAND_POINTS, config.CANDIDATE_SITES)
@@ -95,8 +95,15 @@ def test_every_simulator_site_is_exported(exported):
     sim = data["simulator.json"]
     ids = set(export_web.used_site_ids(sim))
     site_ids = {f["properties"]["site_id"] for f in data["sites.geojson"]["features"]}
-    assert ids == site_ids
-    assert ids <= set(data["reach.json"]["sites"])
+    # the p-median networks share the candidate set but not necessarily the
+    # buildings: their sites must be exported too, or the toggle is blank
+    pmedian_ids = set()
+    if "pmedian.json" in data:
+        pmedian_ids = {
+            s for row in data["pmedian.json"]["rows"] for s in row["site_ids"]
+        }
+    assert ids | pmedian_ids == site_ids
+    assert ids | pmedian_ids <= set(data["reach.json"]["sites"])
     n_demand = len(data["demand.geojson"]["features"])
     for entry in data["reach.json"]["sites"].values():
         assert all(0 <= i < n_demand for i in entry["d"])

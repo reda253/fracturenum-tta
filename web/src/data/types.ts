@@ -35,6 +35,14 @@ export interface Simulator extends Stamp {
   default: { candidates: string; T: number; weighting: string; N: number };
   scenarios: Record<string, Record<string, Record<string, Record<Strategy, StrategyArrays>>>>;
 }
+export interface PmedianRow {
+  weighting: string; N: number; mean_min: number; mean_min_reached: number;
+  coverage15_pop_pct: number; coverage15_weight_pct: number;
+  mclp_mean_min: number; mclp_mean_min_reached: number; mclp_coverage15_pop_pct: number;
+  mean_min_common: number; mclp_mean_min_common: number; common_pop_pct: number;
+  shared_with_mclp: number; site_ids: string[];
+}
+export interface Pmedian extends Stamp { rows: PmedianRow[] }
 export interface Reach extends Stamp {
   T_values: number[];
   sites: Record<string, { d: number[]; t: number[] }>;
