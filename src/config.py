@@ -202,6 +202,8 @@ LOW_SAMPLE_COVERAGE = 90.0
 INDEX_SEED = 42
 MC_DRAWS = 10_000
 IVNC_OUT = PROCESSED / "ivnc_results.csv"
+# 0-1 score and weight of each of the 21 indicators, per commune (python -m src.index --indicators-only)
+IVNC_INDICATORS_OUT = PROCESSED / "ivnc_indicators.csv"
 
 INDEX_INDICATORS = {
     "A": [

@@ -737,5 +737,55 @@ def validate(results):
     return validation
 
 
+# ---------------------------------------------------------------------
+# 8. Détail par indicateur (pour le site : « Pourquoi ce score ? »)
+# ---------------------------------------------------------------------
+
+def indicator_scores(df, normalized):
+    """
+    Une ligne par commune et par indicateur : le score 0-1 utilisé dans
+    l'axe et son poids (1, 0,5 si faible échantillon, 0 si la valeur
+    manque). La moyenne pondérée des scores d'un axe redonne exactement
+    axis_scores().
+    """
+
+    rows = []
+
+    for axis, specifications in config.INDEX_INDICATORS.items():
+        for spec in specifications:
+            column = spec["column"]
+            score = normalized[column]
+            weight = indicator_weights(df, column).where(score.notna(), 0.0)
+
+            rows.append(pd.DataFrame({
+                "code_commune": df["code_commune"].astype(str).values,
+                "axis": axis,
+                "indicator": column,
+                "value": pd.to_numeric(df[column], errors="coerce").values,
+                "score": score.values,
+                "weight": weight.values,
+            }))
+
+    return pd.concat(rows, ignore_index=True)
+
+
+def write_indicator_scores():
+    """Écrit ivnc_indicators.csv sans relancer le Monte-Carlo ni réécrire ivnc_results.csv."""
+
+    df, dictionary = load()
+    normalized = normalise_all(df, dictionary)
+    table = indicator_scores(df, normalized)
+    config.IVNC_INDICATORS_OUT.parent.mkdir(parents=True, exist_ok=True)
+    table.to_csv(config.IVNC_INDICATORS_OUT, index=False)
+    print(f"Fichier créé : {config.IVNC_INDICATORS_OUT} ({len(table)} lignes)")
+    return table
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if "--indicators-only" in sys.argv:
+        write_indicator_scores()
+    else:
+        main()
+        write_indicator_scores()

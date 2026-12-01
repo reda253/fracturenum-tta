@@ -70,6 +70,32 @@ INDICATORS = (
     ("mobile_dl_mbps_wmed", "flag_mobile_speed", "Vitesse habituelle de l'Internet mobile", "Mbit/s", 1),
     ("no_electricity_pct", "flag_no_electricity_pct", "Logements sans électricité", "%", 1),
 )
+# The 21 indicators of the score (config.INDEX_INDICATORS), for « Pourquoi ce score ? »:
+# column -> (French label, unit, decimals). The score itself comes from
+# ivnc_indicators.csv (python -m src.index --indicators-only).
+BREAKDOWN_FR = {
+    "mobile_dl_mbps_wmed": ("Débit de l'Internet mobile", "Mbit/s", 1),
+    "mobile_lat_ms_wmed": ("Temps de réponse du réseau mobile", "ms", 0),
+    "fixed_dl_mbps_wmed": ("Débit de l'Internet fixe", "Mbit/s", 1),
+    "mobile_tests_per_1000": ("Tests de débit mobile pour 1 000 habitants", "", 1),
+    "internet_cafe_per_10k": ("Cybercafés pour 10 000 habitants", "", 2),
+    "illiteracy_10p_f_pct": ("Femmes de 10 ans et plus qui ne savent pas lire", "%", 1),
+    "primary_or_less_pct": ("Habitants allés au plus jusqu'au primaire", "%", 1),
+    "reads_french_pct": ("Habitants qui lisent et écrivent le français", "%", 1),
+    "pop_60p_pct": ("Habitants de 60 ans et plus", "%", 1),
+    "unemployment_pct": ("Chômage", "%", 1),
+    "activity_f_pct": ("Femmes qui travaillent ou cherchent un emploi", "%", 1),
+    "no_running_water_pct": ("Logements sans eau courante", "%", 1),
+    "wood_fuel_pct": ("Ménages qui cuisinent au bois", "%", 1),
+    "establishments_per_1000": ("Commerces et entreprises pour 1 000 habitants", "", 1),
+    "rural_smod_pop_pct": ("Habitants en zone rurale", "%", 1),
+    "tt_admin_min_wmean": ("Trajet jusqu'au siège de la commune", "min", 0),
+    "tt_health_min_wmean": ("Trajet jusqu'au centre de santé", "min", 0),
+    "pop_over_30min_any_public_pct": ("Habitants à plus de 30 min de tout service public", "%", 1),
+    "slope_wmean_deg": ("Pente moyenne du terrain habité", "°", 1),
+    "dist_paved_road_km": ("Distance à la route goudronnée", "km", 1),
+    "dispersed_douar_pop_pct": ("Habitants des douars dispersés", "%", 1),
+}
 VALIDATION_TARGETS_FR = {
     "comm_deprived_2024_pct": "Privation de communication (HCP, indépendante de l'indice)",
     "poverty_2024_pct": "Taux de pauvreté (HCP)",
@@ -222,7 +248,32 @@ def indicator_list(row: pd.Series) -> list[dict]:
     return out
 
 
+def breakdown_by_commune(path: Path = config.IVNC_INDICATORS_OUT) -> dict[str, dict]:
+    """code -> {axis: [indicator, ...]}: raw value, score 0-100, weight and rank (1 = most fragile)."""
+    if not path.exists():
+        return {}
+    detail = pd.read_csv(path, dtype={"code_commune": str})
+    detail["rank"] = detail.groupby("indicator")["score"].rank(ascending=False, method="min")
+    order = {c: i for i, c in enumerate(BREAKDOWN_FR)}
+    detail = detail.assign(_order=detail["indicator"].map(order)).sort_values(["code_commune", "_order"])
+    out: dict[str, dict] = {}
+    for row in detail.itertuples(index=False):
+        label, unit, digits = BREAKDOWN_FR[row.indicator]
+        missing = pd.isna(row.score)
+        out.setdefault(row.code_commune, {a: [] for a in AXES})[row.axis].append({
+            "key": row.indicator,
+            "label_fr": label,
+            "value": None if pd.isna(row.value) else r1(row.value, digits),
+            "unit": unit,
+            "score": None if missing else r1(row.score * 100, 0),
+            "weight": float(row.weight),
+            "rank": None if missing else int(row.rank),
+        })
+    return out
+
+
 def communes_records(frame: pd.DataFrame) -> list[dict]:
+    breakdown = breakdown_by_commune()
     records = []
     for _, row in frame.sort_values("rank").iterrows():
         axes = {a: r1(row[f"axis_{a}"], 3) for a in AXES}
@@ -247,6 +298,7 @@ def communes_records(frame: pd.DataFrame) -> list[dict]:
             "transitional": bool(row["transitional"]),
             "zone": ZONE_OF_LISA.get(row["lisa_class"], "aucune"),
             "indicators": indicator_list(row),
+            **({"breakdown": breakdown[row["code_commune"]]} if row["code_commune"] in breakdown else {}),
             "history": {
                 "comm_deprived_2014": r1(row.get("comm_deprived_2014_pct")),
                 "comm_deprived_2024": r1(row.get("comm_deprived_2024_pct")),

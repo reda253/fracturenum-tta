@@ -5,9 +5,11 @@ import type { Commune } from "../data/types";
 import { item, list } from "../motion/variants";
 import { LevelBadge } from "./ui";
 
-export function RankList({ communes, onHover, onOpen, selected }: {
+export function RankList({ communes, onHover, onOpen, selected, value, level }: {
   communes: Commune[]; onHover?: (code: string | null) => void; onOpen: (code: string) => void;
   selected?: string | null;
+  value?: (c: Commune) => number;   // score shown on the right (default: the global score)
+  level?: (c: Commune) => number;   // class 1..5 of the badge (default: the global class)
 }) {
   return (
     <motion.ol variants={list} initial="hidden" animate="shown" className="flex flex-col"
@@ -26,8 +28,8 @@ export function RankList({ communes, onHover, onOpen, selected }: {
               <span className="font-medium">{c.name}</span>
               <span className="text-caption text-muted"> · {c.province}</span>
             </span>
-            <LevelBadge ivncClass={c.ivnc_class} />
-            <span className="num text-right text-label">{Math.round(c.ivnc)}</span>
+            <LevelBadge ivncClass={level ? level(c) : c.ivnc_class} />
+            <span className="num text-right text-label">{Math.round(value ? value(c) : c.ivnc)}</span>
           </button>
         </motion.li>
       ))}
