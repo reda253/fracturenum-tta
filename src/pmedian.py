@@ -170,6 +170,28 @@ def _weighted_quantile(values, weights, q: float) -> float:
     return float(v[min(np.searchsorted(cumulative, q), len(v) - 1)])
 
 
+def reached_ids(chosen, pairs: pd.DataFrame) -> set[str]:
+    """Demand points with at least one chosen site inside the matrix limit."""
+    times = pairs[list(chosen)].min(axis=1)
+    return set(times.index[times.notna()])
+
+
+def mean_on(chosen, pairs: pd.DataFrame, weights: pd.Series,
+            demand_ids) -> float:
+    """Weighted mean travel time on an explicit demand subset (all reached)."""
+    ids = list(demand_ids)
+    times = pairs[list(chosen)].min(axis=1).reindex(ids)
+    w = weights.reindex(ids).astype("float64")
+    return float((w * times).sum() / w.sum())
+
+
+def reached_share(chosen, pairs: pd.DataFrame, demand: pd.DataFrame) -> float:
+    """Share of population with at least one chosen site inside the limit."""
+    reached = reached_ids(chosen, pairs)
+    pop = demand.set_index("demand_id")["pop"]
+    return float(100 * pop.reindex(sorted(reached)).sum() / pop.sum())
+
+
 def metrics(
     chosen,
     pairs: pd.DataFrame,
@@ -317,6 +339,11 @@ def main() -> None:
             # the MCLP network scored on the same two metrics, so the report's
             # comparison is reproducible from this CSV alone
             reference_stats = metrics(reference, pairs, weights, inputs.demand)
+            # the honest comparison: both networks scored on the demand they
+            # BOTH reach, so neither is flattered by what it leaves out
+            common = reached_ids(solution["sites"], pairs) & reached_ids(reference, pairs)
+            mean_common = mean_on(solution["sites"], pairs, weights, common)
+            mclp_mean_common = mean_on(reference, pairs, weights, common)
 
             rows.append(
                 {
@@ -326,6 +353,14 @@ def main() -> None:
                     **stats,
                     "mclp_mean_min": reference_stats["mean_min"],
                     "mclp_mean_min_reached": reference_stats["mean_min_reached"],
+                    "mclp_reached_pop_pct": reached_share(reference, pairs, inputs.demand),
+                    "mean_min_common": mean_common,
+                    "mclp_mean_min_common": mclp_mean_common,
+                    "common_pop_pct": float(
+                        100 * inputs.demand.set_index("demand_id")["pop"]
+                        .reindex(sorted(common)).sum()
+                        / inputs.demand["pop"].sum()
+                    ),
                     "mclp_coverage15_pop_pct": reference_stats["coverage15_pop_pct"],
                     "shared_with_mclp": shared,
                     "site_ids": solution["sites"],

@@ -128,8 +128,8 @@ export const copy = {
     shared: (n: number) => `${n} bâtiment${n > 1 ? "s" : ""} en commun avec le réseau « couverture »`,
     pmedianCompare: (mean: string, pct: string) =>
       `Le réseau « couverture » : ${mean} min en moyenne, ${pct} % de la population à moins de 15 min`,
-    pmedianReached: (a: string, b: string) =>
-      `Sur la demande atteinte par les deux réseaux : ${a} min contre ${b} min — l'écart principal vient des habitants hors de portée, pas de la vitesse.`,
+    pmedianReached: (a: string, b: string, share: string) =>
+      `Sur la même population (${share} % des habitants, atteinte par les deux réseaux) : ${a} min contre ${b} min. Le reste de l'écart vient des habitants hors de portée.`,
     compareNote: "La recommandation reste la couverture à 15 min ; la distance moyenne sert à mesurer ce qu'un autre critère coûterait.",
     nShort: "Nombre de centres",
     priority: "Priorité",

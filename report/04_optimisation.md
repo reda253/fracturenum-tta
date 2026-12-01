@@ -145,12 +145,12 @@ Les deux réseaux sont évalués sur les mêmes métriques dans `pmedian_results
 donc le tableau ci-dessus est reproductible depuis le dépôt.
 
 **Ce que l'écart contient.** Le temps moyen dépend du traitement des habitants hors de
-portée, chargés à 120 minutes. En ne comparant que la demande atteinte par les deux
-réseaux — donc indépendamment de cette pénalité — l'écart tombe de douze minutes à
-**deux** : 23,2 contre 25,2 minutes à N = 10. L'avantage du p-median sur la moyenne
-vient donc surtout de ce qu'il laisse moins de monde hors de portée, pas d'une vitesse
-supérieure. **La différence robuste reste la couverture à 15 minutes : 64,0 % contre
-72,0 %.**
+portée, chargés à 120 minutes. Sur la population atteinte **par les deux réseaux** — donc
+la même population pour les deux, 94,3 % des habitants — l'écart tombe de 12,3 à
+**5,2 minutes** : 19,9 contre 25,1 minutes à N = 10. Le reste de l'écart vient de ce que
+le p-median laisse moins de monde hors de portée (0,6 % contre 5,6 % pour le MCLP), pas
+d'une vitesse supérieure. **La différence robuste reste la couverture à 15 minutes :
+64,0 % contre 72,0 %.**
 
 Le p-median gagne **12,3 minutes** de temps moyen et perd huit points de couverture à
 15 minutes. **Sous pondération de vulnérabilité, son réseau couvre même moins de

@@ -269,3 +269,10 @@ status,optimisation,"HiGHS status code of the p-median solve; 0 means optimality
 mclp_mean_min,optimisation,"Mean travel time of the MCLP network at the same N and weighting, for the p-median comparison",min,Computed from the travel matrix,demand weight,+,D
 mclp_coverage15_pop_pct,optimisation,"Share of the population within 15 minutes of the MCLP network, same N and weighting",%,Computed from the travel matrix,demand population,,D
 unreached_pop,optimisation,"Population with no chosen site within 90 minutes, for a p-median network",inhabitants,Computed from the travel matrix,,,
+mean_min_reached,optimisation,"Mean travel time over the demand this network itself reaches, excluding points with no site within 90 minutes",min,Computed from the travel matrix,demand weight,+,D
+reached_pop_pct,optimisation,"Share of the population this network reaches within the 90-minute matrix limit",%,Computed from the travel matrix,demand population,,D
+mclp_mean_min_reached,optimisation,"Mean travel time of the MCLP network over the demand it reaches itself",min,Computed from the travel matrix,demand weight,+,D
+mclp_reached_pop_pct,optimisation,"Share of the population the MCLP network reaches within the 90-minute matrix limit",%,Computed from the travel matrix,demand population,,D
+mean_min_common,optimisation,"Mean travel time of the p-median network over the demand reached by BOTH networks, so the comparison uses one population",min,Computed from the travel matrix,demand weight,+,D
+mclp_mean_min_common,optimisation,"Mean travel time of the MCLP network over the demand reached by both networks",min,Computed from the travel matrix,demand weight,+,D
+common_pop_pct,optimisation,"Share of the population reached by both networks; the base of mean_min_common",%,Computed from the travel matrix,demand population,,D
