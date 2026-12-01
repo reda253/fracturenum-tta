@@ -110,3 +110,16 @@ test("Martil compared with Tanger explains the gap", async ({ page }) => {
   await expect(page).not.toHaveURL(/vs=/);
   await expect(gap).toBeHidden();
 });
+
+test("a sector opens to show its indicators, and the Méthode page shows the pyramid", async ({ page }) => {
+  await page.goto("/commune/15730103");
+  const box = page.getByTestId("score-breakdown");
+  await box.getByRole("button", { name: "Voir le détail : Réseau" }).click();
+  await expect(box).toContainText("Débit de l'Internet mobile");
+  await expect(box).toContainText("Moyenne de 5 chiffres");
+  await page.goto("/methode");
+  await page.getByRole("button", { name: "Le score en 4 parties" }).click();
+  const pyramid = page.getByTestId("pyramid");
+  await expect(pyramid).toContainText("21 chiffres");
+  await expect(pyramid).toContainText("(87 + 83 + 84 + 69) / 4 = 80,5");
+});

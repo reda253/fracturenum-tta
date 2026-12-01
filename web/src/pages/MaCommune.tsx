@@ -137,7 +137,7 @@ export default function MaCommune() {
         </div>
         {c && (
           <motion.div key={c.code} variants={list} initial="hidden" animate="shown"
-                      className="pointer-events-auto flex w-[540px] shrink-0 max-md:w-full flex-col gap-4 overflow-y-auto pb-6 max-md:max-h-none max-md:overflow-visible">
+                      className="pointer-events-auto flex w-[540px] shrink-0 max-md:w-full flex-col gap-4 overflow-y-auto pb-20 max-md:max-h-none max-md:overflow-visible">
             <motion.section variants={item} className="card">
               <h2 className="mb-2 text-label font-medium">{copy.commune.why}</h2>
               <ScoreBreakdown commune={c} ranks={ranks.get(c.code)!} />

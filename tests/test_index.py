@@ -236,3 +236,21 @@ def test_calculate_pca_index_returns_valid_scores():
     assert scores.notna().all()
     assert ((scores >= 0) & (scores <= 100)).all()
     assert weights.sum() == pytest.approx(1.0)
+
+
+@pytest.mark.skipif(not config.IVNC_INDICATORS_OUT.exists(), reason="run `python -m src.index --indicators-only`")
+def test_indicator_scores_rebuild_the_axes_exactly():
+    """The per-indicator detail shown on the site adds up to the published axes."""
+    detail = pd.read_csv(config.IVNC_INDICATORS_OUT, dtype={"code_commune": str})
+    results = pd.read_csv(config.IVNC_OUT, dtype={"code_commune": str}).set_index("code_commune")
+
+    assert len(detail) == len(results) * sum(len(v) for v in config.INDEX_INDICATORS.values())
+    assert detail["score"].dropna().between(0, 1).all()
+    assert set(detail["weight"]) <= {0.0, 0.5, 1.0}
+
+    detail["weighted"] = detail["score"].fillna(0) * detail["weight"]
+    sums = detail.groupby(["code_commune", "axis"])[["weighted", "weight"]].sum()
+    rebuilt = (sums["weighted"] / sums["weight"]).unstack("axis")
+    for axis in config.INDEX_INDICATORS:
+        diff = (rebuilt[axis] - results[f"axis_{axis}"].reindex(rebuilt.index)).abs()
+        assert diff.max() < 1e-9, axis

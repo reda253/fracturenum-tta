@@ -8,6 +8,8 @@ import { Scatter } from "../components/charts";
 import { FilterBar } from "../components/FilterBar";
 import { Skeleton } from "../components/ui";
 import { fmtDec } from "../data/format";
+import { AXES } from "../data/scores";
+import type { Axis } from "../data/types";
 import { loadValidation, useLoad } from "../data/load";
 import { useMapView, type MapView } from "../map/MapProvider";
 import { item, list } from "../motion/variants";
@@ -24,6 +26,50 @@ function Pipeline() {
         </motion.li>
       ))}
     </motion.ol>
+  );
+}
+
+/** 21 indicators -> 4 sector scores -> 1 global score, with the most fragile commune as the worked example. */
+function Pyramid() {
+  const { communes } = useCore();
+  const ex = communes.find((c) => c.rank === 1) ?? communes[0];
+  const p = copy.methode.pyramid;
+  const n = (a: Axis) => ex.breakdown?.[a].length ?? 0;
+  const tier = "rounded-xl px-4 py-3 text-center";
+  return (
+    <figure className="flex flex-col items-center gap-2" aria-label={p.label} data-testid="pyramid">
+      <figcaption className="self-start text-label font-medium">{p.label}</figcaption>
+      <div className={`${tier} w-[44%] min-w-[220px] text-white`} style={{ background: "var(--vuln-5)" }}>
+        <p className="text-label font-medium">{p.level3} : <span className="num">{fmtDec(ex.ivnc, 1)}</span></p>
+        <p className="text-caption opacity-90">{p.level3Text}</p>
+      </div>
+      <span aria-hidden className="text-muted">▲</span>
+      <div className={`${tier} w-[72%] min-w-[280px]`} style={{ background: "var(--vuln-3)" }}>
+        <p className="text-label font-medium">{p.level2}</p>
+        <div className="mt-2 grid grid-cols-4 gap-2">
+          {AXES.map((a) => (
+            <div key={a} className="rounded-lg bg-surface/80 px-1 py-1.5">
+              <p className="truncate text-caption">{copy.axes[a]}</p>
+              <p className="num text-label font-medium">{fmtDec(ex.axes[a] * 100, 0)}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-caption">{p.level2Text}</p>
+      </div>
+      <span aria-hidden className="text-muted">▲</span>
+      <div className={`${tier} w-full`} style={{ background: "var(--vuln-1)" }}>
+        <p className="text-label font-medium">{p.level1}</p>
+        {ex.breakdown && (
+          <div className="mt-2 grid grid-cols-4 gap-2">
+            {AXES.map((a) => <p key={a} className="text-caption text-muted">{p.count(n(a))}</p>)}
+          </div>
+        )}
+        <p className="mt-1 text-caption">{p.level1Text}</p>
+      </div>
+      <p className="self-start text-caption text-muted">
+        {p.example(ex.name)} : ({AXES.map((a) => fmtDec(ex.axes[a] * 100, 0)).join(" + ")}) / 4 = {fmtDec(ex.ivnc, 1)}
+      </p>
+    </figure>
   );
 }
 
@@ -70,7 +116,10 @@ export default function Methode() {
               </div>
             </AccordionItem>
             <AccordionItem title={copy.methode.index}>
-              <ul className="flex flex-col gap-2 text-label">{copy.methode.indexText.map((t) => <li key={t}>{t}</li>)}</ul>
+              <div className="flex flex-col gap-4">
+                <Pyramid />
+                <ul className="flex flex-col gap-2 text-label">{copy.methode.indexText.map((t) => <li key={t}>{t}</li>)}</ul>
+              </div>
             </AccordionItem>
             <AccordionItem title={copy.methode.validation}>
               <ValidationBlock />

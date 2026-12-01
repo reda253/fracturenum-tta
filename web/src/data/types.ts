@@ -9,6 +9,11 @@ export interface Indicator {
   key: string; label_fr: string; value: number; unit: string;
   status: "observé" | "estimé" | "faible échantillon";
 }
+/** One of the 21 indicators of the score: score 0-100 (100 = most fragile), weight in its sector. */
+export interface BreakdownItem {
+  key: string; label_fr: string; value: number | null; unit: string;
+  score: number | null; weight: number; rank: number | null;
+}
 export interface Commune {
   code: string; name: string; province: string; pop: number; is_rural: boolean;
   ivnc: number; ivnc_class: number; rank: number; rank_p05: number; rank_p95: number;
@@ -16,6 +21,7 @@ export interface Commune {
   axes: Record<Axis, number>; weakest_axis: Axis;
   type: number; type_label: string; transitional: boolean; zone: Zone;
   indicators: Indicator[];
+  breakdown?: Record<Axis, BreakdownItem[]>;
   history: {
     comm_deprived_2014: number | null; comm_deprived_2024: number | null;
     poverty_2014: number | null; poverty_2024: number | null;

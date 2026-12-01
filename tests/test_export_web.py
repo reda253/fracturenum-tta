@@ -144,3 +144,21 @@ def test_committed_export_is_current_shape():
     communes = json.loads(path.read_text(encoding="utf-8"))["communes"]
     assert len(communes) == config.N_COMMUNES
     assert len(gzip.compress(path.read_bytes())) < 300_000
+
+
+@needs_inputs
+def test_every_commune_explains_its_score_with_21_indicators(exported):
+    """« Pourquoi ce score ? »: 21 indicators per commune, the weighted mean of
+    each axis gives back the published axis score."""
+    _, _, data = exported
+    if not config.IVNC_INDICATORS_OUT.exists():
+        pytest.skip("run `python -m src.index --indicators-only`")
+    for c in data["communes.json"]["communes"]:
+        b = c["breakdown"]
+        assert sum(len(v) for v in b.values()) == 21
+        for axis, items in b.items():
+            scored = [i for i in items if i["score"] is not None and i["weight"] > 0]
+            assert scored, (c["name"], axis)
+            assert all(0 <= i["score"] <= 100 and 1 <= i["rank"] <= config.N_COMMUNES for i in scored)
+            mean = sum(i["score"] * i["weight"] for i in scored) / sum(i["weight"] for i in scored)
+            assert abs(mean - c["axes"][axis] * 100) < 1.0, (c["name"], axis)   # scores rounded to integers

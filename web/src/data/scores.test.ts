@@ -73,3 +73,24 @@ describe("why one commune is above another", () => {
     expect(scoreOf(martil, "A")).toBeCloseTo(martil.axes.A * 100, 6);
   });
 });
+
+describe("the 21 indicators behind each sector", () => {
+  it("every commune has 21 indicators whose weighted mean gives back each sector score", () => {
+    for (const c of communes) {
+      expect(c.breakdown, c.name).toBeDefined();
+      expect(AXES.reduce((n, a) => n + c.breakdown![a].length, 0)).toBe(21);
+      for (const a of AXES) {
+        const used = c.breakdown![a].filter((i) => i.score != null && i.weight > 0);
+        const mean = used.reduce((s, i) => s + i.score! * i.weight, 0) / used.reduce((s, i) => s + i.weight, 0);
+        expect(Math.abs(mean - c.axes[a] * 100), `${c.name} ${a}`).toBeLessThan(1);
+      }
+    }
+  });
+
+  it("urban communes have no rural-only indicator", () => {
+    const tanger = byName("Tanger");
+    const road = tanger.breakdown!.D.find((i) => i.key === "dist_paved_road_km")!;
+    expect(road.score).toBeNull();
+    expect(road.weight).toBe(0);
+  });
+});
