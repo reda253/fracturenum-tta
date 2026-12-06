@@ -196,6 +196,36 @@ seulement résistent à toutes les hypothèses (`fig_opt_no_regret.png`) : les p
 d'Ouezzane Rouida et de Teroual, tous deux en province d'Ouezzane. Les huit autres doivent
 être confirmés par une visite de terrain.
 
+### 4.3.7 Ce que coûtent les centres
+
+Le modèle compte des bâtiments ; un décideur compte des dirhams. Faute de prix officiel
+d'un centre numérique au Maroc, le coût d'ouverture est tiré de **projets publics réels**
+dont le coût a été publié (`data/centre_costs.csv`, articles vérifiés le 6 décembre 2026) :
+
+| Projet | Lieu, année | Coût (MAD) | Ce que couvre le coût |
+|---|---|---|---|
+| [Centre d'ouverture pour les enfants et les jeunes (INDH)](https://aujourdhui.ma/societe/fquih-ben-salah-une-serie-de-projets-de-developpement-et-daction-sociale-voit-le-jour) | Oulad Ayad (Fquih Ben Salah), 2025 | plus de 3 000 000 | construction et équipement |
+| [Maison des jeunes Oum Er-Rbia](https://industries.ma/khenifra-inauguration-et-lancement-de-plusieurs-projets-de-developpement/) | Khénifra, 2024 | 3 000 000 | non précisé |
+| [Maison des jeunes avec salle informatique](https://www.communesmaroc.com/en/province/tan-tan/articles/view/2024/12/tan-tan-inauguration-d-une-maison-des-jeunes-a-tan-tan-pour-pres-de-2-mdh) | Tan-Tan, 2024 | 1 955 000 | non précisé |
+| [Access Center (INDH 90 %)](https://dpress.ma/fr/2026/09/01/marrakech-access-center-un-espace-de-proximite-pour-renforcer-les-competences-des-jeunes/) | Loudaya (Marrakech), 2026 | 97 568 | équipement seul |
+
+Deux scénarios en découlent : un **nouveau bâtiment** coûte de 1,96 à 3 millions de
+dirhams, un **bâtiment existant équipé** environ 97 600 dirhams. Les sites candidats du
+modèle sont déjà des bâtiments publics (postes, écoles, maisons des jeunes) : le second
+scénario est le plus proche du projet, le premier sert de borne haute.
+
+| N = 10 (T = 15 min, pondération IVNC) | Nouveau bâtiment | Bâtiment existant |
+|---|---|---|
+| Coût d'ouverture | 19,6 à 30 M MAD | 0,98 M MAD |
+| Par habitant atteint (2 762 600) | 7,1 à 10,9 MAD | 0,35 MAD |
+
+L'optimisation se lit aussi en argent. Pour atteindre autant d'habitants que les dix
+centres optimisés, la meilleure règle naïve (« plus grandes communes ») en demande
+**seize** : six centres de plus, soit **11,7 à 18 millions de dirhams** d'économie dans le
+scénario « nouveau bâtiment » (37,5 % du budget). À N = 20, aucune règle naïve n'atteint
+la même couverture, même avec 30 centres. Le simulateur du site affiche ces chiffres pour
+tout N (`costs.json`, produit par `src/costs.py`).
+
 ## 4.4 Ce qui reste hors de portée
 
 À N = 10, **1 073 510 habitants** (28,0 % de la demande modélisée) sont à plus de
@@ -219,6 +249,10 @@ là où la couverture universelle exigerait 139 sites.
   exclues des points de demande ; **3 grappes** ne rejoignent aucun site en 90 minutes.
 - Les temps sont **routiers, en voiture** ; la marche n'est traitée qu'en variante.
 - Le modèle est **statique** : ni capacité des centres, ni évolution de la demande.
+- **Le coût est un ordre de grandeur** (§4.3.7) : quatre projets connus par la presse,
+  hors de la région, et seulement le coût d'ouverture. Le fonctionnement annuel
+  (animateur, connexion, entretien) n'est pas compté, et un chantier en montagne peut
+  coûter plus cher.
 
 ## 4.6 Recommandation
 

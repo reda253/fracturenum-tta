@@ -38,6 +38,17 @@ for (const [path, title] of ROUTES) {
   });
 }
 
+test("the cost card shows the price of 10 centres and the saving, and switches building type", async ({ page }) => {
+  await page.goto("/simulateur");
+  const card = page.getByRole("region", { name: "Combien ça coûte ?" });
+  await expect(card.getByText(/^19,6 à 30$/)).toBeVisible({ timeout: 10_000 });
+  await expect(card.getByText("millions de dirhams pour ouvrir 10 centres")).toBeVisible();
+  await expect(card.getByText(/besoin de 16 centres .* 6 de plus/)).toBeVisible();
+  await card.getByRole("radio", { name: "Bâtiment existant" }).click();
+  await expect(page).toHaveURL(/c=existing/);
+  await expect(card.getByText(/^975\s700$/)).toBeVisible();
+});
+
 test("moving the N slider changes the big number", async ({ page }) => {
   await page.goto("/simulateur");
   const big = page.getByText(/habitants à moins de 15 min/).locator("xpath=preceding-sibling::*[1]");

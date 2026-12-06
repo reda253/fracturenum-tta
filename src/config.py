@@ -295,3 +295,5 @@ LISA_ALPHA = 0.05
 WEB_DATA = ROOT / "web" / "public" / "data"
 WEB_SIMPLIFY_M = 100              # boundary simplification tolerance, metres
 WEB_BUDGET_GZIP_BYTES = 3_000_000  # all exported files together, gzipped
+# Opening cost of a centre: real Moroccan projects, one row each (src/costs.py)
+CENTRE_COSTS = DATA / "centre_costs.csv"

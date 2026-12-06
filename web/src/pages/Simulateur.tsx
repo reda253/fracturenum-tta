@@ -15,9 +15,10 @@ import { PillTabs } from "../components/PillTabs";
 import { Slider } from "../components/Slider";
 import { useToast } from "../components/Toast";
 import { Skeleton } from "../components/ui";
-import { downloadText, fmtInt, fmtPop, fmtPopSigned, toCsv } from "../data/format";
-import { loadPmedian, loadSimMap, loadSimNumbers, useLoad, type SimNumbers } from "../data/load";
-import { elbow, lookup, reached } from "../data/simulator";
+import { downloadText, fmtInt, fmtMadParts, fmtMadRange, fmtPop, fmtPopSigned, toCsv } from "../data/format";
+import { loadCosts, loadPmedian, loadSimMap, loadSimNumbers, useLoad, type SimNumbers } from "../data/load";
+import { costFor, elbow, lookup, reached } from "../data/simulator";
+import type { CostScenario } from "../data/types";
 import { useMapView, type MapView } from "../map/MapProvider";
 import { C } from "../map/style";
 import { item, list } from "../motion/variants";
@@ -31,6 +32,7 @@ function useSimParams(sim: SimNumbers | null) {
   const T = Number(params.get("t") ?? d?.T ?? 15);
   const w = params.get("p") === "population" ? "population" : "ivnc";
   const o = params.get("o") === "pmedian" ? "pmedian" : "mclp";
+  const c: CostScenario = params.get("c") === "existing" ? "existing" : "new";
   const set = (k: string, v: string | number) => {
     const next = new URLSearchParams(params);
     next.set(k, String(v));
@@ -42,7 +44,7 @@ function useSimParams(sim: SimNumbers | null) {
     if (v === "pmedian") next.set("n", String(N >= 15 ? 20 : 10));
     setParams(next, { replace: true });
   };
-  return { N, T, w, o, set, setObjective };
+  return { N, T, w, o, c, set, setObjective };
 }
 
 export default function Simulateur() {
@@ -50,7 +52,8 @@ export default function Simulateur() {
   const pm = useLoad(loadPmedian);
   const geo = useLoad(loadSimMap);
   const { byCode } = useCore();
-  const { N, T, w, o, set, setObjective } = useSimParams(sim);
+  const costs = useLoad(loadCosts);
+  const { N, T, w, o, c, set, setObjective } = useSimParams(sim);
   const [how, setHow] = useState(false);
   const toast = useToast();
 
@@ -62,6 +65,10 @@ export default function Simulateur() {
   const reach = useMemo(
     () => (geo && siteIds.length ? reached(geo.reach, siteIds, mapT) : new Set<number>()),
     [geo, siteIds, mapT],
+  );
+  const cost = useMemo(
+    () => (sim && costs ? costFor(sim.simulator, costs, c, { T, weighting: w, N }) : null),
+    [sim, costs, c, T, w, N],
   );
   const elbowN = useMemo(() => (result ? elbow(result.curve) : 10), [result]);
   const siteRows = useMemo(() => {
@@ -189,6 +196,30 @@ export default function Simulateur() {
                   <motion.section variants={item} className="card">
                     <h2 className="text-label font-medium">{copy.simulateur.curve}</h2>
                     <MarginalCurve curve={result.curve} N={N} elbowN={elbowN} />
+                  </motion.section>
+                  <motion.section variants={item} className="card" aria-label={copy.simulateur.costTitle}>
+                    <h2 className="mb-3 text-label font-medium">{copy.simulateur.costTitle}</h2>
+                    <PillTabs label={copy.simulateur.costScenario} value={c} onChange={(v) => set("c", v)}
+                              options={[{ value: "new", label: copy.simulateur.costNew },
+                                        { value: "existing", label: copy.simulateur.costExisting }]} />
+                    {!cost || !costs ? <Skeleton style={{ height: 96 }} className="mt-3" /> : (
+                      <>
+                        <p className="mt-3 text-display font-light tracking-tight">{fmtMadParts(cost.total.low, cost.total.high).num}</p>
+                        <p className="text-body">{copy.simulateur.costTotal(fmtMadParts(cost.total.low, cost.total.high).unit, result.N)}</p>
+                        <p className="mt-2 text-label text-muted">
+                          {copy.simulateur.costPerPerson(fmtMadRange(cost.perPerson.low, cost.perPerson.high))}
+                        </p>
+                        {(cost.saving || !cost.naiveMatches) && (
+                          <p className="mt-3 rounded-xl bg-accent-soft px-3 py-2 text-label text-accent">
+                            {cost.saving
+                              ? copy.simulateur.costSaving(names[cost.saving.strategy], cost.saving.naiveN, cost.saving.extra,
+                                  fmtMadRange(cost.saving.low, cost.saving.high))
+                              : copy.simulateur.costNoMatch(sim!.simulator.n_max)}
+                          </p>
+                        )}
+                        <p className="mt-2 text-caption text-muted">{copy.simulateur.costNote(costs.scenarios[c].n_sources)}</p>
+                      </>
+                    )}
                   </motion.section>
                 </>
               )}

@@ -53,6 +53,16 @@ export interface Reach extends Stamp {
   T_values: number[];
   sites: Record<string, { d: number[]; t: number[] }>;
 }
+export type CostScenario = "new" | "existing";
+export interface CostSource {
+  project: string; place: string; province: string; year: number;
+  cost_mad: number; covers: string; scenario: CostScenario; url: string;
+}
+export interface Costs {
+  currency: "MAD";
+  scenarios: Record<CostScenario, { low: number; high: number; n_sources: number }>;
+  sources: CostSource[];
+}
 export interface Lscp {
   candidates: string; T: number; weighting: string;
   n_sites_100pct: number; n_sites_99pct: number; coverable_pct_pop: number;

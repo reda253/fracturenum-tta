@@ -1,7 +1,7 @@
 // Typed loaders. Each file is fetched once and cached for the session.
 import { useEffect, useState } from "react";
 import type {
-  Commune, CommuneGeo, CoreData, DemandGeo, Kpis, Pmedian, Reach, SimData, Simulator,
+  Commune, CommuneGeo, CoreData, Costs, DemandGeo, Kpis, Pmedian, Reach, SimData, Simulator,
   SitesGeo, TypeProfile, Validation,
 } from "./types";
 
@@ -56,6 +56,15 @@ export function loadSimNumbers(): Promise<SimNumbers> {
     return { simulator };
   });
   return numbersPromise;
+}
+
+let costsPromise: Promise<Costs> | null = null;
+export function loadCosts(): Promise<Costs> {
+  costsPromise ??= fetchJson<Costs>("costs.json").then((costs) => {
+    assertShape("costs.json", !!costs.scenarios?.new && !!costs.scenarios?.existing);
+    return costs;
+  });
+  return costsPromise;
 }
 
 let mapPromise: Promise<SimMap> | null = null;

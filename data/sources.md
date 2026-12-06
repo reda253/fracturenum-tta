@@ -59,3 +59,14 @@ Reçues par e-mail, **non téléchargeables** : à placer dans `data/raw/datatho
 | Meta HRSL | s3://dataforgood-fb-data/hrsl-cogs/ | Public (COG mondial) | Pas de jeu Maroc sur HDX |
 | Kontur Population | https://geodata-eu-central-1-kontur-public.s3.amazonaws.com/kontur_datasets/kontur_population_MA_20220630.gpkg.gz | Téléchargement direct | Alternative hexagonale 400 m |
 | Google Open Buildings | https://sites.research.google/gr/open-buildings/ | — | **Ne couvre pas TTA** (0 tuile) |
+
+## Coût des centres (simulateur, `src/costs.py`)
+
+Pas de prix officiel d'un centre numérique : coûts publiés de projets publics réels, articles ouverts et vérifiés le 06/12/2026. Valeurs dans `data/centre_costs.csv`.
+
+| Source | URL | Coût | Remarque |
+|---|---|---|---|
+| Oulad Ayad, Fquih Ben Salah (aujourdhui.ma, 2025) | https://aujourdhui.ma/societe/fquih-ben-salah-une-serie-de-projets-de-developpement-et-daction-sociale-voit-le-jour | plus de 3 MDH | Construction et équipement d'un centre pour enfants et jeunes, 100 % INDH |
+| Khénifra (industries.ma, 2024) | https://industries.ma/khenifra-inauguration-et-lancement-de-plusieurs-projets-de-developpement/ | 3 MDH | Maison des jeunes, partenariat Culture et commune ; contenu du coût non précisé |
+| Tan-Tan (communesmaroc.com, 2024) | https://www.communesmaroc.com/en/province/tan-tan/articles/view/2024/12/tan-tan-inauguration-d-une-maison-des-jeunes-a-tan-tan-pour-pres-de-2-mdh | 1,955 MDH (estimé) | Maison des jeunes avec salle informatique ; contenu du coût non précisé |
+| Loudaya, Marrakech (dpress.ma, 2026) | https://dpress.ma/fr/2026/09/01/marrakech-access-center-un-espace-de-proximite-pour-renforcer-les-competences-des-jeunes/ | 97 568 DH | Équipement seul, INDH 90 % |

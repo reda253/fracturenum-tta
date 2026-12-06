@@ -25,7 +25,7 @@ import pandas as pd
 import shapely
 from shapely.ops import linemerge, polygonize, unary_union
 
-from src import config
+from src import config, costs
 
 OUT = config.WEB_DATA
 # Written by src.validate_ivnc (PR #16); optional until that PR is merged.
@@ -617,6 +617,7 @@ def main(out: Path = OUT) -> dict[str, int]:
         "lscp.json": {"lscp": lscp_payload()} | meta,
         "kpis.json": kpis_payload(frame, features) | meta,
         "validation.json": validation_payload(frame) | meta,
+        "costs.json": costs.costs_payload() | meta,
     }
     if pmedian:
         files["pmedian.json"] = pmedian | meta

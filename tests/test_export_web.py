@@ -13,7 +13,7 @@ from src import config, export_web
 FILES = (
     "communes.geojson", "communes.json", "types.json", "simulator.json",
     "sites.geojson", "reach.json", "demand.geojson", "lscp.json", "kpis.json",
-    "validation.json", "pmedian.json",
+    "validation.json", "pmedian.json", "costs.json",
 )
 INPUTS = (config.IVNC_OUT, config.TYPOLOGY_OUT, config.HOTSPOTS_OUT, config.FEATURES_GPKG,
           config.OPT_RESULTS, config.TRAVEL_MATRIX, config.DEMAND_POINTS, config.CANDIDATE_SITES)
