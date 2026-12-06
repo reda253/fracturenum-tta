@@ -7,10 +7,10 @@ import { AccordionItem } from "../components/Accordion";
 import { Scatter } from "../components/charts";
 import { FilterBar } from "../components/FilterBar";
 import { Skeleton } from "../components/ui";
-import { fmtDec } from "../data/format";
+import { fmtDec, fmtMad } from "../data/format";
 import { AXES } from "../data/scores";
 import type { Axis } from "../data/types";
-import { loadValidation, useLoad } from "../data/load";
+import { loadCosts, loadValidation, useLoad } from "../data/load";
 import { useMapView, type MapView } from "../map/MapProvider";
 import { item, list } from "../motion/variants";
 
@@ -115,6 +115,9 @@ export default function Methode() {
                 </ul>
               </div>
             </AccordionItem>
+            <AccordionItem title={copy.methode.costSources}>
+              <CostSources />
+            </AccordionItem>
             <AccordionItem title={copy.methode.index}>
               <div className="flex flex-col gap-4">
                 <Pyramid />
@@ -150,5 +153,23 @@ export default function Methode() {
         </div>
       </div>
     </>
+  );
+}
+
+function CostSources() {
+  const costs = useLoad(loadCosts);
+  if (!costs) return <Skeleton style={{ height: 96 }} />;
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-label text-muted">{copy.methode.costSourcesLead}</p>
+      <ul className="flex flex-col gap-2">
+        {costs.sources.map((s) => (
+          <li key={s.url} className="text-label">
+            <a href={s.url} target="_blank" rel="noreferrer" className="learn-more font-medium">{s.project}</a>
+            {" "}({s.place}, {s.year}) : <span className="num">{fmtMad(s.cost_mad)}</span>, {s.covers}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

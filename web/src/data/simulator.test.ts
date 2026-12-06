@@ -1,10 +1,10 @@
 // plan_website.md §8: the lookup must return the report's numbers.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fold, search, top20Sentence, toCsv } from "./format";
+import { fmtMad, fmtMadParts, fmtMadRange, fold, search, top20Sentence, toCsv } from "./format";
 import { buildCore } from "./load";
-import { elbow, lookup, reached } from "./simulator";
-import type { Commune, CommuneGeo, Kpis, Reach, Simulator, TypeProfile } from "./types";
+import { costFor, elbow, lookup, matchN, reached } from "./simulator";
+import type { Commune, CommuneGeo, Costs, Kpis, Reach, Simulator, TypeProfile } from "./types";
 
 const read = <T,>(name: string): T =>
   JSON.parse(readFileSync(new URL(`../../public/data/${name}`, import.meta.url), "utf-8")) as T;
@@ -91,5 +91,38 @@ describe("loaders and formatting", () => {
   it("writes a semicolon CSV with quoting", () => {
     const csv = toCsv([{ a: "x;y", b: 2 }]);
     expect(csv.split("\n")[1]).toBe('"x;y";2');
+  });
+});
+
+describe("centre costs", () => {
+  const costs = read<Costs>("costs.json");
+  const q = { T: 15, weighting: "ivnc", N: 10 };
+
+  it("a simple rule needs 16 centres to match our 10, none can match our 20", () => {
+    expect(matchN(sim, q)).toEqual({ strategy: "largest_towns", N: 16 });
+    expect(matchN(sim, { ...q, N: 20 })).toBeNull();
+  });
+
+  it("10 new buildings cost 19.55 to 30 M MAD; the 6 extra centres 11.73 to 18 M MAD", () => {
+    const c = costFor(sim, costs, "new", q);
+    expect(c.total).toEqual({ low: 19_550_000, high: 30_000_000 });
+    expect(c.saving).toMatchObject({ naiveN: 16, extra: 6, low: 11_730_000, high: 18_000_000 });
+    expect(c.perPerson.high).toBeCloseTo(30_000_000 / 2_762_600, 6);
+  });
+
+  it("no saving line when no rule matches", () => {
+    const c = costFor(sim, costs, "existing", { ...q, N: 20 });
+    expect(c.naiveMatches).toBe(false);
+    expect(c.saving).toBeNull();
+  });
+
+  it("formats dirhams in plain French", () => {
+    const sp = (s: string) => s.replace(/[\u202f\u00a0]/g, " ");
+    expect(fmtMadRange(19_550_000, 30_000_000)).toBe("19,6 à 30 millions de dirhams");
+    expect(sp(fmtMad(975_680))).toBe("975 700 dirhams");
+    expect(sp(fmtMad(97_568))).toBe("97 600 dirhams");
+    expect(fmtMadRange(7.08, 10.86)).toBe("7,1 à 10,9 dirhams");
+    expect(fmtMad(0.35)).toBe("0,35 dirham");
+    expect(fmtMadParts(19_550_000, 30_000_000)).toEqual({ num: "19,6 à 30", unit: "millions de dirhams" });
   });
 });
