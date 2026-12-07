@@ -1,6 +1,6 @@
 """Shared cartography standard: one helper for every map of the project.
 
-The interface is frozen in ``docs/plan_cartography.md`` §5 so that index,
+The interface is frozen in ``docs/05_analyse_spatiale.md`` §5 so that index,
 typology, hotspots, optimisation, the report and the dashboard all draw the
 same map without depending on each other:
 

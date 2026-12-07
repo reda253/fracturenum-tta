@@ -1,4 +1,4 @@
-"""Checks for the hotspot layer (docs/plan_cartography.md §8)."""
+"""Checks for the hotspot layer (docs/05_analyse_spatiale.md)."""
 import geopandas as gpd
 import numpy as np
 import pandas as pd

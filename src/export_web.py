@@ -1,4 +1,4 @@
-"""Export the committed analysis outputs to the static website (docs/plan_website.md §3).
+"""Export the committed analysis outputs to the static website (docs/07_site_tizi.md).
 
 Reads only files in ``data/processed/`` through ``src/config.py`` paths and
 writes small JSON / GeoJSON files to ``web/public/data/``. The site computes

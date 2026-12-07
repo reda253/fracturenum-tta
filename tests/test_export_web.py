@@ -1,4 +1,4 @@
-"""Checks for the website export (docs/plan_website.md §8)."""
+"""Checks for the website export (docs/07_site_tizi.md)."""
 import gzip
 import inspect
 import json

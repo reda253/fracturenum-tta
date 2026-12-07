@@ -14,7 +14,7 @@ Outputs
     data/processed/typology_profiles.csv   one row per type, with its policy
     data/processed/fig_typology_*.png      four figures for the report
 
-Method (docs/plan_typology.md): standardise the four axes, scan k = 3..7,
+Method (docs/04_typologie.md): standardise the four axes, scan k = 3..7,
 Ward then K-means from the Ward centroids, renumber the types by mean IVNC,
 bootstrap 500 times for stability, and name the types from their profile.
 """

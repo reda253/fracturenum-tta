@@ -16,7 +16,7 @@ Outputs
     data/processed/hotspots_global.csv     Moran's I and cluster counts
     data/processed/fig_lisa_*.png          five figures for the report
 
-Method (docs/plan_cartography.md): Queen contiguity, row-standardised;
+Method (docs/05_analyse_spatiale.md): Queen contiguity, row-standardised;
 global Moran's I; local Moran (LISA) with Benjamini-Hochberg FDR; Getis-Ord
 Gi* as a control; a KNN-6 robustness check; a bivariate LISA of the IVNC
 against the estimated internet use.

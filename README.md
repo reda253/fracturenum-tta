@@ -2,19 +2,227 @@
 
 *Tizi* veut dire « col » en amazigh : le passage entre deux montagnes.
 
-Projet FractureNum TTA, pour le Datathon Data-Territoires 2026 (HCP, Direction régionale Tanger-Tétouan-Al Hoceïma). Pour les 146 communes de la région, le projet :
-- calcule un **score de fragilité numérique** (IVNC, de 0 à 100) ;
-- classe les communes en **4 types** ;
-- repère les **blocs de communes fragiles** voisines ;
-- propose **où ouvrir des centres de proximité numériques** pour toucher le plus d'habitants.
+**Projet FractureNum TTA** — Datathon Data-Territoires 2026, Haut-Commissariat au Plan, Direction régionale Tanger-Tétouan-Al Hoceïma.
 
-Les résultats sont présentés sur un **site web** (carte 3D, simulateur de centres) et dans le rapport.
+> **La question :** dans les 146 communes de Tanger-Tétouan-Al Hoceïma, où la fracture numérique est-elle la plus forte, et où faut-il ouvrir en priorité des centres de proximité numériques ?
+
+| | |
+|---|---|
+| 🌐 **Site en ligne** | https://digitalscore.lsi2.workers.dev |
+| 📄 **Rapport complet (PDF, 47 pages)** | [report/rapport_fracturenum_tta_v1.pdf](report/rapport_fracturenum_tta_v1.pdf) |
+| 📚 **Documentation détaillée** | [docs/](docs/) |
+| 💻 **Code source** | ce dépôt (`src/`, `web/`, `notebooks/`) |
 
 ---
 
-## Voir le site en 2 minutes (Docker)
+## Sommaire
 
-Il faut seulement [Docker Desktop](https://www.docker.com/products/docker-desktop/), Git et un accès au dépôt (il est privé). Ni Python ni Node ne sont nécessaires.
+1. [Équipe](#équipe)
+2. [Livrables](#livrables)
+3. [Résultats en bref](#résultats-en-bref)
+4. [Couche métier : ce que cela veut dire pour l'action publique](#couche-métier--ce-que-cela-veut-dire-pour-laction-publique)
+5. [Couche technique : comment c'est construit](#couche-technique--comment-cest-construit)
+6. [Sources de données](#sources-de-données)
+7. [Le site Tizi, page par page](#le-site-tizi-page-par-page)
+8. [Lancer le projet](#lancer-le-projet)
+9. [Organisation du dépôt](#organisation-du-dépôt)
+10. [Limites](#limites)
+11. [Données confidentielles](#données-confidentielles)
+
+---
+
+## Équipe
+
+| Membre | Rôle | Périmètre |
+|---|---|---|
+| **Mohamed Reda EL ARROUD** | Données et export | référentiel, couches, harmonisation, contrat de données du site |
+| **Alae BENMAOU** | Indice | IVNC, Monte Carlo, PCA, validation externe |
+| **Oubay EL ARABI SERGHINI** | Typologie et espace | Ward / K-means, LISA, cartographie |
+| **Omar AOUICHI** | Optimisation | MCLP, LSCP, p-median, scénarios, sites |
+
+**Encadrant :** Pr. M'hamed AIT KBIR
+
+---
+
+## Livrables
+
+Ce que les organisateurs demandent, et où le trouver :
+
+| Demandé | Où |
+|---|---|
+| Code source | ce dépôt : pipeline Python (`src/`), site web (`web/`), notebooks (`notebooks/`), tests (`tests/`, `web/e2e/`) |
+| Méthodologie adoptée | [Couche technique](#couche-technique--comment-cest-construit) ci-dessous, détails dans [docs/](docs/) |
+| Sources de données exploitées | [Sources de données](#sources-de-données), détails dans [data/sources.md](data/sources.md) et [docs/02_donnees.md](docs/02_donnees.md) |
+| Résultats obtenus | [Résultats en bref](#résultats-en-bref), [docs/08_recommandations.md](docs/08_recommandations.md) |
+| Rapport | [report/rapport_fracturenum_tta_v1.pdf](report/rapport_fracturenum_tta_v1.pdf) |
+| Prototype / tableau de bord / démonstration | le site Tizi : [en ligne](https://digitalscore.lsi2.workers.dev) ou en local avec Docker ([Lancer le projet](#lancer-le-projet)) |
+
+---
+
+## Résultats en bref
+
+| Chiffre | Ce qu'il veut dire |
+|---|---|
+| **146** communes, **4,03 M** habitants, **8** provinces | le territoire étudié |
+| **21** indicateurs, **4** axes | ce qui compose le score de fragilité (IVNC) |
+| **54,97** | score moyen sur 100 (de 14,24 à Martil à 80,51 à Chakrane) |
+| **29 communes, 274 213 habitants** | les communes les plus fragiles (dernier quintile), toutes rurales |
+| **4 types** de communes | du littoral connecté au Rif enclavé |
+| **0,509** (p = 0,0001) | indice de Moran : la fragilité se concentre en blocs |
+| **11 communes, 142 381 habitants** | le bloc fragile du Rif |
+| **72,0 %** de la population | à moins de 15 min d'un des 10 centres proposés |
+| **+278 600 habitants** (+7,3 pts) | gagnés par rapport à la meilleure règle simple |
+| **−0,952** | corrélation entre le score et l'usage d'Internet observé par le HCP (8 provinces) |
+
+---
+
+## Couche métier : ce que cela veut dire pour l'action publique
+
+**Le problème.** La région a deux visages : deux métropoles littorales (Tanger, Tétouan) et un arrière-pays rifain très enclavé. 129 communes sur 146 sont rurales. L'usage d'Internet dépasse 68 % à Tanger-Assilah et tombe sous 40 % dans le Rif.
+
+**La difficulté.** Aucune source publique ne mesure l'usage d'Internet par commune. Nous avons donc construit un score à partir de conditions d'accès (réseau, compétences, conditions de vie, enclavement) et nous l'avons vérifié avec les seules mesures disponibles.
+
+**La réponse, en trois temps :**
+
+1. **Mesurer** — Le score de fragilité (IVNC, 0 à 100) montre que la fracture n'est pas partout : elle se concentre sur 29 communes rurales et sur un bloc de 11 communes du Rif.
+2. **Caractériser** — Les communes fragiles ne souffrent pas de la même chose : 53 manquent surtout de **compétences** (il faut de la formation), 34 sont d'abord **enclavées** (il faut des unités mobiles et des centres). Un mât 4G ne remplace pas un médiateur numérique.
+3. **Localiser** — 10 bâtiments publics qui existent déjà (écoles, postes…), choisis par optimisation parmi 1 229, mettent 72 % de la population à moins de 15 minutes d'un centre.
+
+**Six recommandations :**
+
+1. Traiter le **bloc rifain** (11 communes) comme un seul programme, pas 11 projets séparés.
+2. Ouvrir **10 centres** en première phase, dans les 8 provinces ; au-delà, chaque centre apporte peu.
+3. Engager **tout de suite les 2 sites robustes** (postes d'Ouezzane Rouida et de Teroual) ; vérifier les 8 autres sur le terrain.
+4. Couvrir le reste (1,07 M d'habitants à plus de 15 min) par des **unités mobiles**.
+5. Dans les 53 communes de type 3, miser sur la **médiation et la formation**, pas sur le réseau.
+6. Publier le score **avec son incertitude** ; ne pas s'en servir comme classement au rang près.
+
+Feuille de route : **0–3 mois** confirmer les sites ; **3–12 mois** ouvrir les 10 centres et 2 unités mobiles ; **12–24 mois** passer à 20 centres et suivre l'indice chaque année.
+
+👉 Détails, limites et feuille de route complète : [docs/08_recommandations.md](docs/08_recommandations.md)
+
+---
+
+## Couche technique : comment c'est construit
+
+Une chaîne de modules Python indépendants, de la donnée brute au site web. Chaque module lit des fichiers et en écrit ; aucun n'appelle un autre.
+
+```
+6 sources ──► table 146 × 150 ──► IVNC 0–100 ──► 4 types + blocs ──► 10 centres ──► site Tizi
+              (harmonize)          (index)        (clustering,       (optimize)      (export_web
+                                                   spatial)                           + React)
+```
+
+| Étape | En résumé | Détails |
+|---|---|---|
+| **Architecture** | modules `python -m src.<module>`, Docker, versions figées, graine 42, 253 tests Python + 15 tests site | [docs/01_architecture.md](docs/01_architecture.md) |
+| **Données** | 6 familles de sources réunies dans une table de 146 communes × 150 colonnes, 52 drapeaux de qualité, 7 contrôles bloquants ; **un vide n'est jamais remplacé par zéro** ; usage d'Internet estimé par petite aire (pour vérifier seulement) | [docs/02_donnees.md](docs/02_donnees.md) |
+| **Indice IVNC** | 21 indicateurs, 4 axes à poids égal ; orientation, log, winsorisation, min-max ; 10 000 simulations Monte Carlo ; variante PCA ; validation externe (−0,952 au niveau provincial) | [docs/03_indice_ivnc.md](docs/03_indice_ivnc.md) |
+| **Typologie** | Ward + K-means sur les 4 axes standardisés ; k = 4 choisi pour la stabilité (bootstrap, 500 tirages) ; 26 communes « transitoires » signalées | [docs/04_typologie.md](docs/04_typologie.md) |
+| **Analyse spatiale** | Moran global, LISA corrigé par Benjamini–Hochberg, contrôles Getis–Ord Gi* et KNN-6 ; un bloc HH de 11 communes | [docs/05_analyse_spatiale.md](docs/05_analyse_spatiale.md) |
+| **Centres de proximité** | MCLP pondéré par la vulnérabilité, LSCP, p-median ; 3 434 grappes d'habitat, 1 229 bâtiments candidats ; résolution exacte (PuLP + CBC) ; comparaison à 3 règles simples et 1 000 tirages ; 16 scénarios de robustesse | [docs/06_centres_proximite.md](docs/06_centres_proximite.md) |
+| **Site web** | site statique React + MapLibre qui ne calcule rien : il lit 10 fichiers JSON (≈ 228 Ko) exportés par le pipeline | [docs/07_site_tizi.md](docs/07_site_tizi.md) |
+
+**Outils :** Python 3.11 (geopandas, rapidfuzz, scikit-learn, libpysal, esda, PuLP + CBC), Docker, JupyterLab ; Vite, React 19, TypeScript, MapLibre GL, ECharts, Tailwind CSS 4 ; pytest, Vitest, Playwright ; Cloudflare Workers.
+
+---
+
+## Sources de données
+
+| Source | Ce qu'elle apporte |
+|---|---|
+| **HCP, RGPH 2024** | population, éducation, logement, emploi, par commune ; usage d'Internet par province |
+| **Fichiers du Datathon** (HCP) | pauvreté et privation de communication 2014 / 2024 (pour vérifier le score) ; douars (confidentiel, agrégats seulement) |
+| **Ookla Open Data** | débits mobile et fixe mesurés, 7 trimestres |
+| **OpenStreetMap** (Geofabrik) | limites communales, routes, services publics, bâtiments candidats |
+| **WorldPop** | où vivent les habitants, carrés de 100 m |
+| **Copernicus DEM 30 m**, **GHS-SMOD** | relief, pente, degré d'urbanisation |
+
+Adresses, accès et contenu de chaque source : [data/sources.md](data/sources.md). Sens de chaque colonne : [data/dictionary.csv](data/dictionary.csv).
+
+---
+
+## Le site Tizi, page par page
+
+Le site traduit les résultats pour un élu ou un chef de service, sans jargon. Chaque page répond à **une seule question**. Couleur partout : plus l'orange est foncé, plus la commune est fragile.
+
+### 1. Accueil — « Où en est la région ? »
+
+![Accueil](docs/images/01_accueil.png)
+
+- **La carte** des 146 communes sur le relief, colorée par score de fragilité (5 niveaux, de « faible » à « très élevée »). On voit tout de suite que le Rif est plus foncé que le littoral.
+- **Les onglets en haut** (Global, Réseau, Compétences, Conditions de vie, Isolement) changent le score affiché : on peut voir chaque axe seul. Le menu « Province » zoome sur une province.
+- **Les chiffres clés** : 29 communes très fragiles (274 200 habitants), 39 points d'écart entre Chefchaouen et Tanger-Assilah, 5,6 points d'écart entre femmes et hommes sur Internet.
+- **Les 10 communes les plus fragiles** (Chakrane, Taghzout, Tamsaout…) et **les 4 types de communes** avec leur nombre d'habitants.
+
+### 2. Ma commune — « Où en est ma commune ? »
+
+![Ma commune](docs/images/02_ma_commune.png)
+
+On cherche une commune par son nom (ou on clique sur la carte). Exemple : **Tamorot** (Chefchaouen).
+
+- **Le score** (69/100) et le **rang** (20e la plus fragile sur 146), avec des étiquettes : niveau « Très élevée », type « Enclavé et sous-équipé », membre du « Bloc de communes fragiles », point faible « Isolement ».
+- **L'incertitude dite en mots** : « Parmi les 20 plus vulnérables dans 6 simulations sur 10 ».
+- **Ce qu'il faudrait** : ici, des unités mobiles et des centres de proximité.
+- **Pourquoi ce score ?** Les 4 scores (Réseau 72, Compétences 53, Conditions de vie 68, Isolement 85) et leur moyenne. Chaque ligne s'ouvre sur ses indicateurs, avec leur fiabilité (observé, estimé, faible échantillon).
+- **Le radar** compare la commune à une commune typique, et on peut **comparer avec une autre commune**. Plus bas : l'évolution 2014 → 2024.
+
+### 3. Types de communes — « Fragile comment ? »
+
+![Types de communes](docs/images/03_types.png)
+
+Les 4 types, chacun avec ses 4 scores et la politique qui lui convient :
+
+| Type | Communes | Ce qu'il faudrait |
+|---|---|---|
+| Urbain connecté | 20 (2,6 M hab.) | maintenir l'infrastructure, développer les e-services |
+| Rural moyennement équipé | 39 | renforcer la couverture et l'accompagnement |
+| Rural sous-équipé, compétences fragiles | 53 | médiation numérique et formation |
+| Enclavé et sous-équipé | 34 | unités mobiles et centres de proximité |
+
+La carte colore chaque commune selon son type : le type 4 (le plus foncé) dessine le cœur du Rif.
+
+### 4. Zones prioritaires — « Où la fragilité se concentre-t-elle ? »
+
+![Zones prioritaires](docs/images/04_zones.png)
+
+- **En rouge** : le bloc de **11 communes voisines du Rif** (142 400 habitants), toutes fragiles et entourées de communes fragiles. Un seul programme pour tout le bloc coûte moins cher que 11 actions séparées.
+- **En bleu** : les 8 communes bien loties du littoral (Tanger, M'diq, Martil…), qui peuvent servir de relais.
+- À droite, la liste des communes du bloc.
+
+### 5. Centres de proximité — « Où ouvrir les centres ? »
+
+![Centres de proximité](docs/images/05_simulateur.png)
+
+Le simulateur. On règle :
+- **l'objectif** : couvrir le plus de monde à 15 min, ou réduire la distance moyenne ;
+- **le nombre de centres** (1 à 30) ;
+- **le trajet maximum** en voiture (15 ou 30 min) ;
+- **la priorité** : les communes fragiles ou tout le monde.
+
+On lit :
+- **le nombre d'habitants atteints** (2 762 600 avec 10 centres), dont ceux des communes fragiles, et le gain sur la règle « Grandes villes » (+278 600) ;
+- **notre choix face aux règles simples** (grandes villes, chefs-lieux, au hasard) ;
+- **la courbe** habitants atteints / nombre de centres : après une dizaine de centres, chaque centre apporte peu ;
+- **combien ça coûte** : coût d'ouverture (nouveau bâtiment ou bâtiment existant), tiré de projets publics réels au Maroc.
+
+Sur la carte : les centres proposés (points verts), les habitants atteints (orange) et ceux pas encore atteints (gris).
+
+### 6. Méthode et données — « Peut-on vous croire ? »
+
+![Méthode et données](docs/images/06_methode.png)
+
+En sections dépliables : les 6 sources, le coût des centres et ses sources, le score en 4 parties, la fiabilité du score (validation), les limites, les téléchargements (CSV) et les 5 notebooks en HTML.
+
+👉 Fonctionnement interne du site (contrat de données, choix techniques, tests, déploiement) : [docs/07_site_tizi.md](docs/07_site_tizi.md)
+
+---
+
+## Lancer le projet
+
+### Option 1 — Voir le site (2 minutes, Docker seulement)
+
+Il faut [Docker Desktop](https://www.docker.com/products/docker-desktop/) et Git. Ni Python ni Node ne sont nécessaires.
 
 ```bash
 git clone https://github.com/reda253/fracturenum-tta.git
@@ -24,60 +232,34 @@ docker compose up -d --build web
 
 Ouvrir **http://localhost:8080**. Pour arrêter : `docker compose stop web`.
 
-L'image `tizi-web` contient :
-- le site, compilé ;
-- les données qu'il affiche (`web/public/data/`, déjà dans le dépôt) ;
-- les 5 notebooks, convertis en pages HTML pendant la construction (page « Méthode et données »).
+L'image contient le site compilé, ses données (`web/public/data/`) et les 5 notebooks en HTML. Le site marche aussi sans Internet (une image de relief prend le relais).
 
-**Sous Windows,** si `docker compose build` échoue avec `additional privileges requested: ... fs.read`, construire l'image à la main puis la lancer :
+> **Windows :** si la construction échoue avec `additional privileges requested: ... fs.read` :
+> ```bash
+> docker build -f web/Dockerfile -t tizi-web:latest .
+> docker compose up -d --no-build web
+> ```
+> **Carte vide** après une mise à jour : recharger sans cache (Ctrl + F5).
 
-```bash
-docker build -f web/Dockerfile -t tizi-web:latest .
-docker compose up -d --no-build web
-```
-
-**Si la carte reste vide** après une mise à jour, recharger la page sans le cache (Ctrl + F5).
-
-### Les pages du site
-
-| Page | Adresse | Ce qu'elle montre |
-|---|---|---|
-| Accueil | `/` | La carte des 146 communes, les chiffres clés, les 10 communes les plus fragiles |
-| Ma commune | `/commune` | La fiche d'une commune : score, points faibles, évolution 2014 → 2024 |
-| Types de communes | `/profils` | Les 4 types de communes et ce qu'il faudrait pour chacun |
-| Zones prioritaires | `/zones` | Le bloc de 11 communes fragiles du Rif |
-| Centres de proximité | `/simulateur` | Combien d'habitants on atteint avec N centres, comparé à des règles simples |
-| Méthode et données | `/methode` | Sources, calcul du score, vérifications, limites, notebooks |
-
-Le site marche aussi sans Internet : si le relief 3D ne charge pas, une image de relief incluse prend le relais.
-
----
-
-## Refaire les analyses (pipeline Python)
-
-Tout tourne dans l'image `fracturenum-tta` (Python 3.11, environnement conda figé dans `environment.yml`).
+### Option 2 — Refaire les analyses (pipeline Python)
 
 ```bash
-docker compose build jupyter                         # image fracturenum-tta (partagée par pipeline et jupyter)
-docker compose run --rm pipeline                     # tout : make data features analysis
-docker compose run --rm pipeline make features       # une seule étape
-docker compose run --rm pipeline pytest              # les tests Python
+docker compose build jupyter                      # image fracturenum-tta (Python 3.11, conda figé)
+docker compose run --rm pipeline                  # tout : make data features analysis
+docker compose run --rm pipeline make web-data    # exporter les données du site
+docker compose run --rm pipeline pytest           # tests Python
+docker compose up -d --build web                  # reconstruire le site avec les nouvelles données
 ```
-
-Les étapes, dans l'ordre :
 
 | Étape | Commande | Modules |
 |---|---|---|
 | Collecte | `make data` | `collect` |
 | Indicateurs par commune | `make features` | `referential`, `population`, `census`, `connectivity`, `accessibility`, `supplements`, `harmonize` |
-| Analyses | `make analysis` | `index` (score), `clustering` (types), `spatial` (blocs), `optimize` (centres) |
-| Données du site | `make web-data` | `export_web` : `data/processed/` → `web/public/data/*.json` |
-| Notebooks en HTML | `make web-notebooks` | `jupyter nbconvert` → `web/public/notebooks/` |
-| Relief hors ligne | `python -m src.export_web --hillshade` | image `web/public/hillshade_tta.png` (il faut les tuiles DEM de `make data`) |
+| Analyses | `make analysis` | `index`, `validate_ivnc`, `clustering`, `spatial`, `optimize`, `optimize_figures` |
+| Données du site | `make web-data` | `export_web` |
+| Notebooks en HTML | `make web-notebooks` | `jupyter nbconvert` |
 
-Après une analyse modifiée, lancer `make web-data`, puis reconstruire le site : `docker compose up -d --build web`.
-
-JupyterLab, pour explorer : `docker compose up jupyter`, puis http://localhost:8888.
+JupyterLab pour explorer : `docker compose up jupyter`, puis http://localhost:8888.
 
 Sans Docker (conda) :
 
@@ -86,43 +268,61 @@ conda env create -n fracturenum-tta -f environment.yml && conda activate fractur
 make data && make features && make analysis && make web-data
 ```
 
----
+La chaîne complète tourne en moins de 20 minutes.
 
-## Développer le site (Node 20+)
+### Option 3 — Développer le site (Node 20+)
 
 ```bash
 cd web
 npm ci
-npm run dev          # http://localhost:5173, rechargement à chaque modification
-npm test             # tests unitaires (Vitest)
-npm run e2e          # tests dans le navigateur (Playwright, utilise Chrome installé)
-E2E_URL=http://localhost:8080 npm run e2e   # les mêmes tests sur l'image Docker
-npm run build && npm run preview            # version finale, sur http://localhost:4173
+npm run dev      # http://localhost:5173
+npm test         # Vitest
+npm run e2e      # Playwright
 ```
 
-- **Sous Windows,** lancer `npm test` depuis un chemin qui commence par `C:\` (C majuscule). Avec `c:\`, Vitest se charge deux fois et tous les tests échouent avec une erreur sur `config`.
-- **Textes du site :** tout le texte affiché est dans `web/src/copy.fr.ts`, en français simple.
-- **Documents de conception :**
-  - Design, couleurs et animations : [docs/DESIGN.md](docs/DESIGN.md)
-  - Plan de construction et suivi : [docs/plan_website.md](docs/plan_website.md)
+Plus de détails : [docs/01_architecture.md](docs/01_architecture.md) et [docs/07_site_tizi.md](docs/07_site_tizi.md).
 
 ---
 
 ## Organisation du dépôt
 
 ```
-src/            modules Python du pipeline (un module = une étape, lancé avec python -m src.<module>)
-tests/          tests Python (pytest)
-notebooks/      exploration, une étape par notebook (01 à 05)
-data/raw/       sources téléchargées (non versionnées)
-data/interim/   extraits intermédiaires
-data/processed/ tables finales des 146 communes, résultats des analyses
+src/             modules Python du pipeline (python -m src.<module>)
+tests/           tests Python (pytest)
+notebooks/       exploration, une étape par notebook (01 à 05)
+data/raw/        sources téléchargées (non versionnées)
+data/interim/    extraits intermédiaires
+data/processed/  tables finales des 146 communes, résultats, figures
 data/crosswalks/ correspondances de noms faites à la main
-web/            le site Tizi (React, MapLibre) et son Dockerfile
-docs/           plans de travail et design
+web/             le site Tizi (React, MapLibre) et son Dockerfile
+docs/            documentation détaillée (une page par partie) et captures du site
+report/          rapport global (PDF) et notes de travail
 ```
 
-`data/sources.md` décrit chaque source : adresse, accès et contenu.
+| Documentation détaillée | |
+|---|---|
+| [01 — Architecture et reproductibilité](docs/01_architecture.md) | pipeline, Docker, tests, confidentialité |
+| [02 — Données](docs/02_donnees.md) | sources, harmonisation, valeurs manquantes, contrôles |
+| [03 — Indice IVNC](docs/03_indice_ivnc.md) | 21 indicateurs, calcul, Monte Carlo, validation |
+| [04 — Typologie](docs/04_typologie.md) | 4 types, choix de k, stabilité |
+| [05 — Analyse spatiale](docs/05_analyse_spatiale.md) | Moran, LISA, bloc du Rif |
+| [06 — Centres de proximité](docs/06_centres_proximite.md) | MCLP, LSCP, p-median, 10 sites, coûts |
+| [07 — Site Tizi](docs/07_site_tizi.md) | pages, contrat de données, choix techniques, déploiement |
+| [08 — Recommandations](docs/08_recommandations.md) | discussion, limites, recommandations, feuille de route |
+
+---
+
+## Limites
+
+- **Pas de mesure communale de l'usage d'Internet** : le score décrit les conditions d'accès ; il est vérifié au niveau provincial (8 points).
+- **Le rang exact est incertain** (± 36 places au milieu du classement) : raisonner en classes, types et blocs, pas en palmarès.
+- **OpenStreetMap est incomplet dans le Rif rural** : 11 communes n'ont aucun bâtiment candidat.
+- **Les 10 sites sont un ordre de priorité**, à confirmer sur le terrain (seuls 2 résistent à tous les scénarios).
+- **Temps de trajet en voiture**, modèle statique (ni capacité des centres, ni évolution de la demande).
+
+Toutes les limites, chiffrées : [docs/08_recommandations.md](docs/08_recommandations.md#84-les-sept-limites-qui-comptent).
+
+---
 
 ## Données confidentielles
 
@@ -133,12 +333,3 @@ Les coordonnées des douars (`XY_Douars_*`) sont **strictement confidentielles**
 - ne jamais partager `data/interim/xy_*`.
 
 Le site n'utilise aucune de ces données, et un test le vérifie (`tests/test_export_web.py`).
-
-## Équipe
-
-| Membre | Rôle |
-|---|---|
-| Reda | Données, export du site |
-| Alae | Score de fragilité |
-| Oubay | Types de communes, blocs, cartes |
-| Omar | Placement des centres |
