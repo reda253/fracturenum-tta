@@ -28,3 +28,6 @@ data/interim/connectivity_ookla_quarterly.csv
 
 # Confidential douar coordinates: per-douar XY validation outputs never leave the machine
 data/interim/xy_*
+
+# Local assistant notes
+CLAUDE.md
