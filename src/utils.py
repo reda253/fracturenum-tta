@@ -156,7 +156,7 @@ def save_processed(df, name: str, allowed_missing=()):
 
 # --- temporary axis scores --------------------------------------------------
 # Used by clustering and spatial until src.index writes ivnc_results.csv.
-# Same selection as docs/plan_index.md §4, simplified: orient, log1p where the
+# Same selection as docs/03_indice_ivnc.md, simplified: orient, log1p where the
 # plan asks for it, winsorise P1-P99, min-max, then the mean per axis.
 # Delete once the index is merged: both modules switch to ivnc_results.csv.
 TEMP_AXIS_INDICATORS = {

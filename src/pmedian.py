@@ -1,6 +1,6 @@
 """p-median comparison: minimise average travel time, not threshold coverage.
 
-Decisions are locked in ``docs/plan_optimisation.md`` §12 (30 Nov 2026):
+Decisions are locked in ``docs/06_centres_proximite.md`` (30 Nov 2026):
 
 * the same **231 restricted** candidate sites as the MCLP main run;
 * the 3 434 settlement clusters, weight ``pop × IVNC / 100``;

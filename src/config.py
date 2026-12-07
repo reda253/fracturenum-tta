@@ -167,7 +167,7 @@ RANDOM_BASELINE_DRAWS = 1000
 
 # --- p-median comparison (optimisation robustness) --------------------------
 # Second objective: minimise average travel time. Additive, never touches the
-# MCLP grid. Decisions locked in docs/plan_optimisation.md §12.
+# MCLP grid. Decisions locked in docs/06_centres_proximite.md.
 PMEDIAN_OUT = PROCESSED / "pmedian_results.csv"
 PMEDIAN_UNREACHABLE_MIN = 120.0  # demand with no candidate within 90 min, stated
 PMEDIAN_TIME_LIMIT = 300         # seconds per solve (HiGHS)
@@ -251,7 +251,7 @@ INDEX_LOW_SAMPLE_FLAGS = {
 
 # --- cartography: the shared map standard (src/maps.py) ---------------------
 # Every module draws its maps through src/maps.py so the report, the notebook
-# and the dashboard look the same. Interface frozen in docs/plan_cartography.md.
+# and the dashboard look the same. Interface frozen in docs/05_analyse_spatiale.md.
 MAP_DPI = 200
 MAP_CLASSES = 5
 MAP_SCALE_KM = 20
@@ -291,7 +291,7 @@ SPATIAL_SEED = 42
 SPATIAL_PERMUTATIONS = 9_999
 LISA_ALPHA = 0.05
 
-# --- website export (src/export_web.py, docs/plan_website.md §3) ------------
+# --- website export (src/export_web.py, docs/07_site_tizi.md) ------------
 WEB_DATA = ROOT / "web" / "public" / "data"
 WEB_SIMPLIFY_M = 100              # boundary simplification tolerance, metres
 WEB_BUDGET_GZIP_BYTES = 3_000_000  # all exported files together, gzipped

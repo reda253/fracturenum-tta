@@ -40,7 +40,7 @@ analysis:
 	python -m src.optimize
 	python -m src.optimize_figures
 
-# Site web (docs/plan_website.md). web-data tourne dans Docker ; web et web-build
+# Site web (docs/07_site_tizi.md). web-data tourne dans Docker ; web et web-build
 # tournent sur l'hôte (Node 20+), Node n'est pas dans l'image.
 web-data:
 	python -m src.export_web

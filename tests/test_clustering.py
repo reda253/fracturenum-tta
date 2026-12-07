@@ -1,4 +1,4 @@
-"""Checks for the commune typology (docs/plan_typology.md §7)."""
+"""Checks for the commune typology (docs/04_typologie.md)."""
 import numpy as np
 import pandas as pd
 import pytest
