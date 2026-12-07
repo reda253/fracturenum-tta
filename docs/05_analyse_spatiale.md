@@ -1,81 +1,91 @@
-# 5. Analyse spatiale : où la fragilité se concentre
+# 5. Où la fragilité se concentre sur la carte
 
 [← Retour au README](../README.md)
 
-Code : `src/spatial.py`, `src/maps.py`. Sorties : `data/processed/hotspots.csv`, `hotspots_global.csv`, figures `fig_lisa_*.png`, `fig_moran_scatter.png`.
+Programmes : `src/spatial.py` et `src/maps.py`. Résultats : `data/processed/hotspots.csv`.
 
-## 5.1 La vulnérabilité est-elle concentrée ?
+## 5.1 La question
 
-Poids spatiaux : contiguïté **Queen**, standardisés en ligne (2 à 9 voisins, 5,1 en moyenne).
+Les communes fragiles sont-elles éparpillées un peu partout, ou bien collées les unes aux autres ? La réponse change tout. Si elles sont regroupées, on peut faire un seul grand programme pour tout le groupe, au lieu de 10 petits projets séparés.
 
-> **Moran global sur l'IVNC : I = 0,509, p = 0,0001 (9 999 permutations), z = 9,86.**
-> Une commune ressemble à ses voisines bien plus que le hasard ne le voudrait.
+## 5.2 Les communes fragiles sont-elles groupées ?
 
-Par variable :
+Pour le savoir, on utilise un test qui s'appelle l'indice de Moran. L'idée est simple : on regarde si une commune a un score proche de celui de ses voisines.
+- Si le résultat est proche de 0, les scores sont répartis au hasard sur la carte.
+- Plus il est proche de 1, plus les communes voisines se ressemblent.
 
-| Variable | I de Moran | Seuil FDR | Signif. | HH | LL | HL / LH |
-|---|---|---|---|---|---|---|
-| IVNC | 0,509 | 0,0065 | 19 | 11 | 8 | 0 / 0 |
-| Axe A – infrastructure | 0,460 | 0,0045 | 13 | 4 | 8 | 1 / 0 |
-| Axe B – compétences | 0,418 | 0,0068 | 20 | 11 | 9 | 0 / 0 |
-| Axe C – socio-économique | 0,331 | 0,0003 | 0 | 0 | 0 | 0 / 0 |
-| Axe D – enclavement | 0,670 | 0,0099 | 29 | 17 | 12 | 0 / 0 |
-| Usage d'Internet estimé | 0,640 | 0,0123 | 36 | 17 | 18 | 1 / 0 |
-| Écart de genre (analphabétisme) | 0,624 | 0,0134 | 39 | 22 | 16 | 0 / 1 |
+Deux communes sont « voisines » si elles se touchent, même par un coin. En moyenne, une commune a 5 voisines.
 
-Lecture :
-- **L'enclavement (D) est le plus concentré** : c'est le fait géographique dominant.
-- **Les conditions de vie (C) ne forment aucune grappe** : la pauvreté est partout, elle ne se lit pas au niveau communal → politique sociale, pas territoriale.
-- **Les compétences (B)** se concentrent ailleurs (Larache, Al Hoceïma) → traiter réseau et médiation séparément.
+Résultat : 0,51. C'est élevé. Une commune fragile a presque toujours des voisines fragiles. Pour être sûrs que ce n'est pas un hasard, on a mélangé les scores au hasard 9 999 fois : jamais on n'a obtenu un résultat aussi fort (p = 0,0001).
 
-## 5.2 LISA avec correction des faux positifs
+On a fait le même test sur chaque partie du score :
 
-Moran local (LISA) sur l'IVNC, corrigé par **Benjamini–Hochberg** à 5 % (seuil 0,0065). Sans correction, environ 7 communes sur 146 seraient « significatives » par hasard. Après correction : **19 communes**.
+| Partie du score | Moran | Est-ce groupé ? |
+|---|---|---|
+| Score global | 0,51 | oui, nettement |
+| Réseau | 0,46 | oui |
+| Compétences | 0,42 | oui |
+| Conditions de vie | 0,33 | le moins groupé : aucun bloc ne ressort |
+| Isolement | 0,67 | le plus groupé |
+| Usage d'Internet estimé | 0,64 | oui |
+| Écart femmes / hommes (lecture) | 0,62 | oui |
 
-| Classe | Sens | Communes | Action |
-|---|---|---|---|
-| HH | vulnérable entourée de vulnérables | 11 | programme provincial ou intercommunal |
-| LL | favorisée entourée de favorisées | 8 | pôles d'appui, relais |
-| HL | poche vulnérable en zone favorisée | 0 | — |
-| LH | pôle favorisé en zone vulnérable | 0 | — |
+Ce qu'on en tire :
+- L'isolement est le plus regroupé. Ça se comprend : les montagnes du Rif forment un seul grand bloc.
+- Les conditions de vie (pauvreté) ne forment aucun bloc. La pauvreté est présente un peu partout, dans chaque commune. Ça relève plutôt d'une aide sociale aux familles que d'un programme ciblé sur certaines communes.
+- Les compétences se regroupent ailleurs que le réseau, surtout à Larache et Al Hoceïma. Il faut donc traiter ces deux problèmes séparément.
 
-## 5.3 Le bloc des onze communes fragiles du Rif
+## 5.3 Trouver les blocs de communes
 
-**11 communes HH, 142 381 habitants (3,5 %), IVNC moyen 69,25.**
-- 10 communes contiguës : Abdelghaya Souahel, Bni Ahmed Imoukzan, Bni Bouchibet, Bni Bounsar, Bni Rzine, Issaguen, Ketama, Ouaouzgane, Taghzout, Tamorot ;
-- plus Sidi Bouzineb, isolée ;
-- 8 à Al Hoceïma, 3 à Chefchaouen ; 10 de type 4, 1 de type 3.
+Le test de Moran dit si les communes sont groupées en général. Pour savoir où sont les groupes, on utilise un deuxième test, appelé LISA. Il classe chaque commune dans une de ces cases :
 
-Les 8 communes **LL** forment deux grappes littorales : Tanger, Gueznaia, Laaouama, Al Bahraoyine, Ksar Sghir ; et M'diq, Martil, Mallalienne.
+| Case | Ce que ça veut dire | Communes trouvées |
+|---|---|---|
+| HH (haut-haut) | commune fragile entourée de communes fragiles | 11 |
+| LL (bas-bas) | commune favorisée entourée de communes favorisées | 8 |
+| HL | commune fragile au milieu de communes favorisées | 0 |
+| LH | commune favorisée au milieu de communes fragiles | 0 |
+
+Un détail important : quand on fait 146 tests à la fois, quelques communes vont sortir « par hasard ». Environ 7 sur 146, rien que par chance. Pour éviter ça, on a utilisé une correction (Benjamini–Hochberg) qui rend le test plus sévère. Après correction, il reste 19 communes vraiment significatives.
+
+## 5.4 Le bloc des 11 communes du Rif
+
+Les 11 communes HH ont 142 381 habitants (3,5 % de la région) et un score moyen de 69. Dix d'entre elles se touchent et forment un seul bloc :
+
+Abdelghaya Souahel, Bni Ahmed Imoukzan, Bni Bouchibet, Bni Bounsar, Bni Rzine, Issaguen, Ketama, Ouaouzgane, Taghzout, Tamorot.
+
+La onzième, Sidi Bouzineb, est un peu à l'écart. Huit sont dans la province d'Al Hoceïma, trois dans celle de Chefchaouen. Presque toutes (10 sur 11) sont aussi du type 4, « enclavé ». Deux méthodes différentes montrent donc le même endroit.
+
+Les 8 communes LL forment deux petits groupes sur la côte : Tanger, Gueznaia, Laaouama, Al Bahraoyine et Ksar Sghir d'un côté ; M'diq, Martil et Mallalienne de l'autre.
 
 ![Page Zones prioritaires](images/04_zones.png)
 
-Deux contrôles :
-- **Getis–Ord Gi\*** : les 11 HH sont aussi des points chauds significatifs.
-- **KNN-6** (au lieu de Queen) : 18 communes changent de classe, aucune ne passe de HH à LL. Localisation robuste, périmètre exact à lire comme une tendance.
+On a vérifié le résultat de deux façons :
+- Avec un autre test (Getis–Ord), les 11 communes ressortent aussi toutes comme des « points chauds ».
+- En changeant la définition de « voisin » (les 6 communes les plus proches au lieu de celles qui se touchent), 18 communes changent de case, mais aucune ne passe de « fragile » à « favorisée ». L'endroit du bloc est donc solide ; ses bords exacts peuvent bouger un peu.
 
-**Résultat négatif assumé** : aucune commune LH ni HL. L'idée d'un « pôle favorisé entouré de communes vulnérables » comme site naturel pour un centre n'est pas soutenue par les données. **Les sites des centres viennent donc de l'optimisation** ([06_centres_proximite.md](06_centres_proximite.md)), pas de la carte LISA.
+Une déception, qu'on a gardée dans le rapport : on espérait trouver des communes LH, c'est-à-dire des communes favorisées au milieu de communes fragiles. Elles auraient été parfaites pour y installer un centre qui serve tout le voisinage. Il n'y en a aucune. C'est pour ça que l'emplacement des centres a été calculé autrement, par optimisation (voir [06_centres_proximite.md](06_centres_proximite.md)).
 
-## 5.4 Croisement avec l'usage d'Internet (LISA bivarié)
+## 5.5 Croiser avec l'usage d'Internet
 
-IVNC × usage d'Internet estimé : 2 HH, 15 LH, 3 LL, 16 HL.
-- Les **16 HL** (Ouezzane 14, Larache 2) : commune vulnérable dans un voisinage peu connecté = **double peine**, cible prioritaire de la médiation.
-- Les **15 LH** : le littoral déjà connecté (Tanger, Assilah, Martil, M'diq).
+On a aussi regardé ensemble le score d'une commune et l'usage d'Internet de ses voisines :
+- 16 communes sont fragiles et entourées de voisines qui utilisent peu Internet (14 à Ouezzane, 2 à Larache). Elles cumulent les deux problèmes : c'est par elles qu'il faudrait commencer l'accompagnement.
+- 15 communes, au contraire, sont sur la côte déjà connectée (Tanger, Assilah, Martil, M'diq).
 
-Résultat indicatif : l'usage communal est estimé, pas observé.
+Ce résultat est à prendre avec prudence, parce que l'usage d'Internet par commune est estimé, pas mesuré.
 
-## 5.5 Un standard cartographique unique
+## 5.6 Les cartes
 
-Toutes les cartes sortent du même module `src/maps.py` :
-- palette orange en 5 quintiles : `#FDF1DE → #F6C89A → #E8935C → #C25A2C → #7E2A10` ;
-- couleurs LISA : HH `#d7191c`, LL `#2c7bb6`, HL `#fdae61`, LH `#abd9e9`, non significatif `#eeeeee` ;
-- contours de provinces, flèche du nord, échelle 20 km, ligne de source, export 200 dpi.
+Toutes les cartes du projet sont faites par le même programme (`src/maps.py`), pour qu'elles se ressemblent et qu'on puisse les comparer :
+- une palette orange en 5 niveaux, du plus clair (peu fragile) au plus foncé (très fragile) ;
+- rouge pour les blocs fragiles, bleu pour les blocs favorisés, gris pour le reste ;
+- les frontières des provinces, une flèche du nord, une échelle et la source.
 
-La même palette est utilisée sur le site : une commune a la même couleur partout.
+Le site utilise les mêmes couleurs : une commune a la même couleur partout.
 
-## 5.6 Limites
+## 5.7 Limites
 
-- **MAUP** : une commune de montagne immense pèse autant qu'un quartier urbain.
-- **Plancher de permutation** : avec 999 permutations, aucune commune ne pourrait passer le seuil FDR. Le module tourne à 9 999 et refuse un seuil impossible.
-- **Contiguïté Queen** : ignore les barrières physiques (contrôle KNN-6).
-- Le niveau communal masque l'intra-communal : c'est pourquoi l'optimisation travaille sur 3 434 grappes d'habitat.
+- Une immense commune de montagne compte autant qu'un petit quartier de ville. Les résultats dépendent du découpage des communes.
+- Avec seulement 999 mélanges au hasard, aucune commune n'aurait pu passer le test corrigé. On a donc fait 9 999 mélanges.
+- Notre définition de « voisin » (se toucher) ignore les montagnes et les rivières, qui peuvent séparer deux communes voisines.
+- Le niveau de la commune cache ce qui se passe à l'intérieur : deux douars d'une même commune peuvent être à des heures l'un de l'autre. C'est pour ça que le choix des centres travaille sur 3 434 groupes d'habitations, pas sur les 146 communes.

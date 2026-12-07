@@ -1,67 +1,65 @@
-# 1. Architecture technique et reproductibilité
+# 1. Comment le projet est organisé
 
 [← Retour au README](../README.md)
 
-## 1.1 Une chaîne de modules indépendants
+## 1.1 L'idée générale
 
-Le pipeline est une suite de modules Python. Chacun se lance avec `python -m src.<module>` et le `Makefile` les enchaîne.
+Le projet, c'est une suite d'étapes. Chaque étape est un petit programme Python (on dit un « module ») qui prend des fichiers en entrée et produit d'autres fichiers en sortie.
 
-Règle de base : **un module lit des fichiers, écrit des fichiers, et n'appelle jamais un autre module.** Cela donne trois garanties :
+Une règle simple : un module ne fait jamais appel à un autre module. Il lit les fichiers que l'étape d'avant a laissés, et c'est tout.
 
-- un module peut être relancé seul ;
-- une sortie peut être vérifiée avant de passer à l'étape suivante ;
-- une erreur se trouve dans un fichier précis.
+Pourquoi on a fait ça ? Parce que si une étape plante, on sait tout de suite où chercher. Et on peut relancer une seule étape sans tout refaire. Par exemple, si on change le calcul du score, on relance juste le score, pas toute la collecte des données.
 
 ```
-Mesurer                    Caractériser             Localiser            Restituer
-table communale  ──►  IVNC 0–100  ──►  4 types + grappes LISA  ──►  MCLP / LSCP  ──►  site Tizi
-(146 × 150)                                                         10 centres          6 pages
+Données brutes  ──►  Tableau des 146 communes  ──►  Score  ──►  Types et blocs  ──►  Centres  ──►  Site web
 ```
 
-| Étape | Commande | Modules | Sorties principales |
-|---|---|---|---|
-| Collecte | `make data` | `collect` | `data/raw/` |
-| Indicateurs | `make features` | `referential`, `population`, `census`, `connectivity`, `accessibility`, `supplements` | six tables communales |
-| Harmonisation | (dans `make features`) | `harmonize` | `communes_features.csv` / `.gpkg` |
-| Analyse | `make analysis` | `index`, `validate_ivnc`, `clustering`, `spatial`, `optimize`, `optimize_figures` | `ivnc_results.csv`, `typology.csv`, `hotspots.csv`, `lscp_results.csv`… |
-| Figures | (dans les modules) | `maps`, `optimize_figures`, `pmedian` | 22 figures PNG, 200 dpi |
-| Export du site | `make web-data` | `export_web` | `web/public/data/*.json` |
+Voici les étapes et la commande qui lance chacune :
 
-Taille du code : 21 modules, environ 8 400 lignes de Python, 17 fichiers de tests, 5 notebooks.
-
-Les **notebooks** (`notebooks/01` à `05`) suivent les mêmes étapes, mais ils servent seulement à explorer et à vérifier. Les chiffres du rapport viennent des fichiers produits par les modules, jamais d'une cellule lancée à la main.
-
-## 1.2 Cinq règles de méthode
-
-1. **Une colonne, une source.** Une colonne de la table finale vient d'une seule couche. Si deux couches donnent le même nom de colonne, le calcul s'arrête.
-2. **Un vide reste un vide.** Une valeur manquante n'est jamais remplacée par zéro (voir [02_donnees.md](02_donnees.md#24-les-valeurs-manquantes--trois-cas-jamais-zéro)).
-3. **Rien n'est saisi à la main.** Tous les chiffres du site, des figures et du rapport viennent de fichiers exportés.
-4. **Tout est reproductible.** Versions figées dans `environment.yml`, Docker comme seul environnement, graines aléatoires fixées à 42.
-5. **Toute affirmation a un test.** 253 tests Python passés (4 ignorés) et 15 tests côté site.
-
-## 1.3 Environnement
-
-L'image Docker est construite depuis `environment.yml` (conda-forge, Python 3.11 : geopandas, libpysal, esda, scikit-learn, PuLP + CBC…). Trois services utilisent le dépôt monté dans `/app` :
-
-| Service | Rôle | Adresse |
+| Étape | Ce qu'elle fait | Commande |
 |---|---|---|
-| `pipeline` | lancer les calculs | — |
-| `jupyter` | explorer avec JupyterLab | http://localhost:8888 |
-| `web` | servir le site (nginx) | http://localhost:8080 |
+| Collecte | télécharge les données (recensement, OpenStreetMap, Ookla…) | `make data` |
+| Indicateurs | calcule, pour chaque commune, les chiffres dont on a besoin, puis les rassemble dans un seul tableau | `make features` |
+| Analyses | calcule le score, les types de communes, les blocs, et choisit les centres | `make analysis` |
+| Site | transforme les résultats en petits fichiers que le site peut lire | `make web-data` |
 
-Commandes de référence :
+Au total : 21 modules Python, 17 fichiers de tests, et 5 notebooks.
+
+Les notebooks (`notebooks/01` à `05`) nous ont servi à explorer et à vérifier les données. Mais les chiffres du rapport viennent toujours des modules, jamais d'un calcul fait à la main dans un notebook.
+
+## 1.2 Les règles qu'on s'est fixées
+
+1. Une colonne vient d'une seule source. Si deux sources donnent une colonne avec le même nom, le programme s'arrête au lieu d'en choisir une au hasard.
+2. Une case vide reste vide. On ne met jamais un zéro à la place, parce que « pas de donnée » et « zéro » ne veulent pas dire la même chose (voir la page [Données](02_donnees.md)).
+3. Personne ne tape de chiffre à la main. Tout ce qu'on voit sur le site et dans le rapport sort d'un fichier calculé.
+4. Tout le monde doit pouvoir refaire les calculs et obtenir les mêmes résultats. Pour ça, les versions des logiciels sont figées, et les calculs qui utilisent du hasard partent toujours du même point de départ (la « graine » 42).
+5. Ce qu'on affirme, on le vérifie avec un test automatique. Il y a 253 tests côté Python et 15 côté site.
+
+## 1.3 L'environnement : Docker
+
+Pour éviter le classique « ça marche sur mon PC mais pas sur le tien », tout tourne dans Docker. Docker crée une sorte de petit ordinateur virtuel où tous les logiciels sont déjà installés, avec exactement les bonnes versions (la liste est dans `environment.yml`).
+
+Il y a trois services :
+
+| Service | À quoi il sert | Adresse |
+|---|---|---|
+| `pipeline` | lancer les calculs | (pas d'adresse) |
+| `jupyter` | ouvrir les notebooks | http://localhost:8888 |
+| `web` | voir le site | http://localhost:8080 |
+
+Les commandes utiles :
 
 ```bash
-docker compose build                              # une fois, ou après un changement de environment.yml
-docker compose run --rm pipeline                  # tout : make data features analysis
-docker compose run --rm pipeline make features    # une seule étape
-docker compose run --rm pipeline python -m src.index      # un seul module
-docker compose run --rm pipeline make web-data    # exporter les données du site
-docker compose run --rm pipeline pytest           # tous les tests Python
-docker compose up -d --build web                  # le site sur 127.0.0.1:8080
+docker compose build                              # une fois au début, ou si environment.yml change
+docker compose run --rm pipeline                  # tout recalculer
+docker compose run --rm pipeline make features    # refaire une seule étape
+docker compose run --rm pipeline python -m src.index      # relancer un seul module
+docker compose run --rm pipeline make web-data    # mettre à jour les données du site
+docker compose run --rm pipeline pytest           # lancer tous les tests Python
+docker compose up -d --build web                  # lancer le site sur http://localhost:8080
 ```
 
-Sans Docker (conda) :
+Si vous préférez ne pas utiliser Docker, conda marche aussi :
 
 ```bash
 conda env create -n fracturenum-tta -f environment.yml
@@ -69,32 +67,34 @@ conda activate fracturenum-tta
 make data && make features && make analysis && make web-data
 ```
 
-La chaîne complète tourne en moins de vingt minutes sur une machine de référence.
+Tout recalculer prend moins de 20 minutes.
 
-**À savoir :**
-- `pulp` de conda-forge a un chemin CBC relatif. Le `Dockerfile` le corrige avec un `sed` vers `/opt/conda/bin/cbc` : garder cette ligne si l'image de base change.
-- L'image fixe `MPLBACKEND=Agg` : les figures matplotlib se font sans écran.
-- `make features-cached` saute les couches dont la table existe déjà dans `data/processed/`.
+Quelques pièges qu'on a rencontrés :
+- Le solveur d'optimisation (CBC) n'était pas trouvé dans Docker. Une ligne du `Dockerfile` corrige son chemin : il ne faut pas la supprimer.
+- Les graphiques sont dessinés sans écran (`MPLBACKEND=Agg`), parce que Docker n'a pas d'affichage.
+- `make features-cached` saute les étapes dont le résultat existe déjà, ce qui fait gagner du temps.
 
 ## 1.4 Les tests
 
-| Niveau | Nombre | Ce qui est vérifié |
+Un test, c'est un petit programme qui vérifie automatiquement qu'une chose est vraie. Par exemple : « le tableau final a bien 146 lignes ».
+
+| Type de test | Combien | Ce qu'ils vérifient (exemples) |
 |---|---|---|
-| Unitaires | 200 | règles de fusion, normalisation, indicateurs, géométries |
-| Intégration | 30 | cohérence de la table, typologie, spatial, optimisation |
-| Export | 11 | fichiers JSON, arrondis, budget de taille, confidentialité |
-| Site (Vitest) | 10 | simulateur, recherche, formats, cas limites |
-| Parcours (Playwright) | 5 | six pages, curseur, recherche, liste des 146 communes |
+| Petits tests | 200 | une règle de calcul, une normalisation, une forme géographique |
+| Tests d'ensemble | 30 | que le tableau, les types, les blocs et les centres sont cohérents |
+| Tests de l'export | 11 | les fichiers du site, les arrondis, la confidentialité |
+| Tests du site (Vitest) | 10 | le simulateur, la recherche d'une commune |
+| Tests dans le navigateur (Playwright) | 5 | que les 6 pages s'ouvrent et réagissent |
 
-Deux tests protègent des erreurs invisibles :
-- aucune colonne ne contient un zéro à la place d'un vide urbain ;
-- l'export du site ne lit jamais les fichiers bruts du datathon ni les coordonnées de douars (`tests/test_export_web.py`).
+Deux tests nous tiennent particulièrement à cœur, parce qu'ils attrapent des erreurs qu'on ne verrait pas à l'œil :
+- un test vérifie qu'aucune ville n'a un zéro là où il devrait y avoir une case vide ;
+- un autre (`tests/test_export_web.py`) vérifie que le site n'utilise jamais les données confidentielles des douars.
 
-## 1.5 Données sensibles
+## 1.5 Les données confidentielles
 
-Les organisateurs ont transmis des coordonnées de douars (`XY_Douars_*`). Elles sont **strictement confidentielles** :
-- elles ne sont ni versionnées, ni publiées, ni cartographiées point par point ;
-- seuls des agrégats par commune (distances moyennes, parts de population) sortent de `src/validate_xy.py` ;
-- ne jamais partager `data/raw/datathon-data/` ni `data/interim/xy_*`.
+Les organisateurs nous ont donné les coordonnées GPS des douars (`XY_Douars_*`). Ces données sont strictement confidentielles. Concrètement :
+- elles ne sont pas sur GitHub, ni sur le site, ni sur aucune carte ;
+- on les utilise seulement pour calculer des moyennes par commune (par exemple la distance moyenne à la route), et seules ces moyennes sortent du programme `src/validate_xy.py` ;
+- il ne faut jamais partager le dossier `data/raw/datathon-data/` ni les fichiers `data/interim/xy_*`.
 
-Sans ces fichiers privés, `make features` garde la table déjà calculée `supplements_communes.csv`.
+Si vous n'avez pas ces fichiers, ce n'est pas grave : `make features` réutilise le tableau déjà calculé `supplements_communes.csv`.

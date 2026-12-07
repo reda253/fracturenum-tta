@@ -4,124 +4,133 @@
 
 *Tizi* veut dire « col » en amazigh : le passage entre deux montagnes.
 
-- En ligne : **https://digitalscore.lsi2.workers.dev**
-- En local : `docker compose up -d --build web` puis http://localhost:8080
+- En ligne : https://digitalscore.lsi2.workers.dev
+- Sur votre ordinateur : `docker compose up -d --build web`, puis ouvrir http://localhost:8080
 
-## 7.1 Pourquoi un site, et pas un tableau de bord
+## 7.1 Pourquoi un site
 
-Le public visé (un élu, un chef de service) ne lit pas un CSV. Il doit trouver sa commune, comprendre pourquoi elle est fragile et voir où agir, sans formation.
+Nos résultats sont des tableaux et des cartes. Mais un élu ou un chef de service ne va pas ouvrir un fichier Excel de 150 colonnes. Il veut trouver sa commune, comprendre pourquoi elle est fragile et savoir où agir. Le site est fait pour ça, et il s'utilise sans formation.
 
-Un tableau de bord Streamlit était prévu au départ. Il a été abandonné : Streamlit recharge toute la page à chaque clic, ce qui empêche les transitions, le curseur fluide et le relief 3D.
+Au départ, on avait prévu un tableau de bord avec Streamlit. On a changé d'avis : Streamlit recharge toute la page à chaque clic, ce qui empêche d'avoir une carte en relief fluide et un curseur qui réagit tout de suite.
 
-## 7.2 Cinq principes
+## 7.2 Comment on l'a pensé
 
-1. **Une question par page**, une carte principale par page.
-2. **Un français simple** : pas de ρ, FDR, LISA ou MCLP à l'écran. Le score devient « score de fragilité sur 100 », une grappe HH devient « un bloc de communes fragiles ». Le détail est dans « Comment c'est calculé ? » et sur la page Méthode.
-3. **La carte d'abord** : sur le relief, l'orange foncé se pose sur le Rif.
-4. **Des chiffres honnêtes** : populations arrondies à la centaine, incertitude dite en mots, aucun chiffre écrit à la main.
-5. **Calme par défaut** : le mouvement explique un changement, il ne décore pas.
+Chaque page répond à une seule question et a une carte principale.
+
+Le texte est en français simple. On n'affiche pas de mots techniques comme « LISA » ou « MCLP ». Par exemple, on dit « score de fragilité sur 100 » au lieu de « IVNC », et « bloc de communes fragiles » au lieu de « grappe HH ». Ceux qui veulent les détails les trouvent dans « Comment c'est calculé ? » ou sur la page Méthode.
+
+La carte passe en premier : avec le relief, on voit l'orange foncé sur les montagnes du Rif avant même de lire un chiffre.
+
+On a voulu des chiffres honnêtes. Les populations sont arrondies à la centaine (afficher 2 762 636 au lieu de 2 762 600 ne rend pas le chiffre plus vrai). Le doute est dit en mots, par exemple « parmi les 20 plus fragiles dans 6 simulations sur 10 ». Et aucun chiffre n'est tapé à la main dans le code du site.
+
+Les animations sont là pour montrer qu'une chose change, pas pour décorer.
 
 ## 7.3 Les six pages
 
-| Page | Adresse | Question |
+| Page | Adresse | La question |
 |---|---|---|
 | Accueil | `/` | Où en est la région ? |
 | Ma commune | `/commune` | Où en est ma commune ? |
-| Types de communes | `/profils` | Fragile comment ? |
+| Types de communes | `/profils` | Fragile de quelle façon ? |
 | Zones prioritaires | `/zones` | Où la fragilité se concentre-t-elle ? |
 | Centres de proximité | `/simulateur` | Où ouvrir les centres ? |
 | Méthode et données | `/methode` | Peut-on vous croire ? |
 
-Les explications de chaque page, avec captures, sont dans le [README](../README.md#le-site-tizi-page-par-page).
+Chaque page est expliquée, avec une capture d'écran, dans le [README](../README.md#le-site-tizi-page-par-page).
 
 ## 7.4 Le site ne calcule rien
 
+Tous les calculs sont faits avant, par les programmes Python. Le site lit seulement les résultats.
+
 ```
-Pipeline Python  ──►  src/export_web.py  ──►  npm run build  ──►  site statique (nginx / Cloudflare)
-data/processed/       web/public/data/*.json
+Calculs Python  ──►  export en petits fichiers  ──►  construction du site  ──►  site en ligne
 ```
 
-- Pas de serveur applicatif, pas de base de données, pas d'API : le site ne peut pas tomber en démo.
-- **Le simulateur lit, il ne calcule pas** : les 1 920 solutions (scénarios × N de 1 à 30 × stratégies) sont précalculées. Bouger le curseur lit la bonne ligne. `reach.json` donne, pour chaque site et chaque seuil, les grappes atteintes ; le navigateur en fait l'union.
-- Les notebooks ne sont pas relancés : la page Méthode montre leur export HTML.
+Ça a plusieurs avantages :
+- Il n'y a pas de serveur ni de base de données. Rien ne peut tomber en panne pendant une présentation.
+- Le simulateur est très rapide, parce qu'il ne calcule rien. Toutes les réponses possibles (1 920) sont préparées à l'avance. Quand on bouge le curseur, le site va juste lire la bonne réponse.
+- Les notebooks ne sont pas relancés : la page Méthode affiche une copie de leurs résultats.
 
-## 7.5 Le contrat de données
+## 7.5 Les fichiers que le site lit
 
-`src/export_web.py` lit seulement `data/processed/` et écrit dans `web/public/data/` :
+Le programme `src/export_web.py` prend les résultats dans `data/processed/` et écrit de petits fichiers dans `web/public/data/` :
 
-| Fichier | Contenu | Taille |
+| Fichier | Ce qu'il contient | Taille |
 |---|---|---|
-| `communes.geojson` | contours des 146 communes et des provinces, simplifiés une fois à 100 m | 58 Ko |
-| `communes.json` | une fiche par commune : score, rang, axes, type, zone, indicateurs, historique | 13 Ko |
-| `types.json` | les 4 types et leur politique | 1 Ko |
-| `simulator.json` | les 1 920 solutions d'optimisation | 15 Ko |
-| `sites.geojson` | les bâtiments présents dans au moins une solution | 9 Ko |
-| `reach.json` | grappes atteintes par site et par seuil | 88 Ko |
-| `demand.geojson` | les 3 434 grappes d'habitat, population arrondie | 41 Ko |
-| `lscp.json`, `kpis.json`, `validation.json` | recouvrement, chiffres clés, validation | 4 Ko |
+| `communes.geojson` | les frontières des 146 communes et des provinces | 58 Ko |
+| `communes.json` | une fiche par commune : score, rang, notes, type, bloc, indicateurs, évolution | 13 Ko |
+| `types.json` | les 4 types et ce qu'il faudrait faire pour chacun | 1 Ko |
+| `simulator.json` | les 1 920 réponses du simulateur | 15 Ko |
+| `sites.geojson` | les bâtiments qui peuvent être choisis | 9 Ko |
+| `reach.json` | pour chaque bâtiment, les habitations qu'il peut atteindre | 88 Ko |
+| `demand.geojson` | les 3 434 groupes d'habitations | 41 Ko |
+| `lscp.json`, `kpis.json`, `validation.json` | les chiffres clés et les vérifications | 4 Ko |
+| `costs.json` | le prix d'ouverture d'un centre et ses sources (ajouté après le rapport, voir [09_cout_des_centres.md](09_cout_des_centres.md)) | 1 Ko |
 
-Environ 228 Ko compressés, pour un budget de 3 Mo vérifié à chaque export.
+En tout, environ 228 Ko : le site se charge vite, même avec une connexion lente.
 
-Règles :
-- **Traçabilité** : chaque fichier porte sa date de génération et le commit Git.
-- **Arrondis** : populations à la centaine, pourcentages à une décimale.
-- **Géométrie** : simplification une seule fois, à 100 m, pour que deux communes voisines restent collées.
+Quelques précautions :
+- Chaque fichier garde sa date de création, pour qu'on voie tout de suite s'il est ancien.
+- Les populations sont arrondies à la centaine et les pourcentages à un chiffre après la virgule.
+- Les frontières sont simplifiées une seule fois pour toute la carte. Si on simplifiait chaque commune séparément, des petits trous apparaîtraient entre deux communes voisines quand on zoome.
 
-## 7.6 Choix techniques
+## 7.6 Les outils utilisés
 
-| Rôle | Choix | Raison |
+| Pour | On a utilisé | Pourquoi |
 |---|---|---|
-| Construction | Vite, React 19, TypeScript | site statique rapide, typé |
-| Carte | MapLibre GL | libre, sans clé d'API, relief 3D |
-| Relief | tuiles d'élévation ouvertes + image de relief | le vrai relief du Rif ; l'image prend le relais sans Internet |
-| Mouvement | Motion | transitions de page, chiffres qui défilent |
-| Style | Tailwind CSS 4 | couleurs et tailles dans un seul fichier |
-| Graphiques | ECharts | radar, barres, courbe, nuage |
-| Polices | IBM Plex | intégrées, identiques hors ligne |
-| Textes | `web/src/copy.fr.ts` | tout le texte au même endroit |
+| Construire le site | Vite, React 19, TypeScript | rapide, et les erreurs sont repérées avant la mise en ligne |
+| La carte | MapLibre GL | gratuit, sans clé, avec relief en 3D |
+| Le relief | données d'altitude ouvertes + une image de secours | si Internet coupe, l'image prend le relais |
+| Les animations | Motion | transitions entre pages, chiffres qui défilent |
+| Les couleurs et tailles | Tailwind CSS 4 | tout est défini au même endroit |
+| Les graphiques | ECharts | radar, barres, courbe |
+| La police | IBM Plex | incluse dans le site, donc identique sans Internet |
+| Les textes | `web/src/copy.fr.ts` | tous les textes du site dans un seul fichier, facile à relire |
 
-## 7.7 Développer le site (Node 20+)
+## 7.7 Travailler sur le site
+
+Il faut Node 20 ou plus récent.
 
 ```bash
 cd web
 npm ci
-npm run dev          # http://localhost:5173
-npm test             # tests unitaires (Vitest)
-npm run e2e          # tests navigateur (Playwright, utilise Chrome)
-E2E_URL=http://localhost:8080 npm run e2e   # mêmes tests sur l'image Docker
-npm run build && npm run preview            # version finale, http://localhost:4173
+npm run dev          # le site s'ouvre sur http://localhost:5173 et se met à jour à chaque changement
+npm test             # tests rapides (Vitest)
+npm run e2e          # tests dans un vrai navigateur (Playwright)
+E2E_URL=http://localhost:8080 npm run e2e   # les mêmes tests sur la version Docker
+npm run build && npm run preview            # la version finale, sur http://localhost:4173
 ```
 
-Après une analyse modifiée : `make web-data`, puis reconstruire le site (`docker compose up -d --build web`).
-Pour les notebooks HTML : `make web-notebooks`. Pour l'image de relief hors ligne : `python -m src.export_web --hillshade` (nécessite les tuiles DEM de `make data`).
+Si vous changez un calcul : relancer `make web-data`, puis reconstruire le site (`docker compose up -d --build web`).
+Pour mettre à jour les notebooks affichés sur le site : `make web-notebooks`.
 
-**Pièges connus :**
-- **Windows** : lancer `npm test` depuis un chemin qui commence par `C:\` (C majuscule). Avec `c:\`, Vitest se charge deux fois et tous les tests échouent.
-- **Windows** : si `docker compose build` échoue avec `additional privileges requested: ... fs.read`, construire l'image à la main :
+Problèmes qu'on a rencontrés :
+- Sous Windows, il faut lancer `npm test` depuis un chemin qui commence par `C:\` avec un C majuscule. Avec `c:\` en minuscule, tous les tests échouent.
+- Sous Windows, si `docker compose build` affiche `additional privileges requested: ... fs.read`, construire l'image à la main :
   ```bash
   docker build -f web/Dockerfile -t tizi-web:latest .
   docker compose up -d --no-build web
   ```
-- **Carte vide** après une mise à jour : recharger sans le cache (Ctrl + F5).
+- Si la carte reste vide après une mise à jour, recharger la page avec Ctrl + F5.
 
 ## 7.8 Confidentialité et tests
 
-L'export ne lit jamais les fichiers bruts du datathon ni les douars. `tests/test_export_web.py` échoue si le code cite ces chemins ou si un fichier publié contient un identifiant de douar ou les champs `X_WGS84` / `Y_WGS84`.
+Le site n'utilise jamais les données confidentielles des douars. Un test (`tests/test_export_web.py`) le vérifie : il échoue si le code de l'export essaie de lire ces fichiers, ou si un fichier du site contient un identifiant ou des coordonnées de douar.
 
-| Niveau | Outil | Ce qui est vérifié |
+| Ce qu'on teste | Outil | Exemples de vérifications |
 |---|---|---|
-| Export | pytest, 11 tests | fichiers écrits et datés ; 146 communes ; arrondis ; voisins collés ; budget ; confidentialité ; chiffre de référence du simulateur |
-| Logique | Vitest, 10 tests | couverture croissante avec N et T ; sites présents dans `reach.json` ; fichiers mal formés rejetés ; recherche sans accents |
-| Parcours | Playwright, 5 tests | les six pages s'affichent ; le curseur change le chiffre ; « Tamorot » ouvre sa fiche ; la liste des 146 communes s'affiche |
+| Les fichiers exportés | pytest, 11 tests | il y a bien 146 communes ; les chiffres sont arrondis ; la taille reste petite ; rien de confidentiel |
+| La logique du site | Vitest, 10 tests | plus de centres = plus d'habitants atteints ; la recherche marche sans accents |
+| Le site dans un navigateur | Playwright, 5 tests | les 6 pages s'ouvrent ; le curseur change le chiffre ; taper « Tamorot » ouvre sa fiche |
 
-## 7.9 Déploiement
+## 7.9 Mise en ligne
 
-- **Local** : `docker compose up -d --build web` construit le site, convertit les notebooks en HTML et sert tout avec nginx sur le port 8080.
-- **En ligne** : Cloudflare Workers. Chaque fusion dans `main` reconstruit et republie le site ; une construction qui échoue ne remplace pas la version en ligne.
-- **Hors ligne** : le relief bascule sur l'image intégrée ; le reste ne dépend d'aucun service.
+- Sur votre ordinateur, `docker compose up -d --build web` construit le site et le sert sur le port 8080.
+- En ligne, le site est hébergé sur Cloudflare. À chaque mise à jour de la branche `main` sur GitHub, il se reconstruit tout seul. Si la construction échoue, l'ancienne version reste en ligne.
+- Sans Internet, le site marche aussi : le relief passe sur l'image de secours.
 
 ## 7.10 Limites
 
-- **Un instantané** : après une analyse modifiée, relancer `make web-data`.
-- **Un site ne remplace pas une enquête** : il rend l'indice lisible, il ne le valide pas.
-- **Accessibilité partielle** : contraste et clavier vérifiés, pas d'audit RGAA formel.
+- Le site montre les résultats au moment où ils ont été exportés. Si on change un calcul, il faut refaire l'export.
+- Le site rend le score facile à lire, mais il ne le rend pas plus juste : les limites des autres pages restent valables.
+- On a vérifié le contraste des couleurs et la navigation au clavier, mais on n'a pas fait d'audit d'accessibilité officiel.

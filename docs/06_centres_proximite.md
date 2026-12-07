@@ -1,130 +1,137 @@
-# 6. Implantation des centres de proximité numériques
+# 6. Où ouvrir les centres de proximité
 
 [← Retour au README](../README.md)
 
-Code : `src/optimize.py`, `src/optimize_figures.py`, `src/pmedian.py`. Sorties : `data/processed/optimization_results.parquet`, `lscp_results.csv`, `pmedian_results.csv`, `centres_selected.csv`, figures `fig_opt_*.png`.
+Programmes : `src/optimize.py`, `src/optimize_figures.py` et `src/pmedian.py`. Résultats : `data/processed/centres_selected.csv` et les autres fichiers `opt_*` et `*_results.csv`.
 
-## 6.1 Choisir des bâtiments, pas classer des communes
+## 6.1 Le principe
 
-Un **centre de proximité numérique** = un bâtiment public **qui existe déjà** (école, collège, poste, maison des jeunes…) équipé d'une connexion, d'ordinateurs et d'un médiateur.
+Un centre de proximité numérique, dans ce projet, c'est un bâtiment public qui existe déjà (une école, une poste, une maison des jeunes…), dans lequel on installe une connexion, des ordinateurs et une personne pour aider les habitants.
 
-Ce n'est pas un classement de communes : une commune très vulnérable peut être à 5 minutes d'un bon bâtiment dans la commune voisine. C'est un problème de **réseau et de temps de trajet**.
+On ne choisit pas des communes, on choisit des bâtiments. Pourquoi ? Parce qu'une commune très fragile peut très bien être à 5 minutes d'une bonne école située dans la commune voisine. Ce qui compte pour un habitant, c'est le temps qu'il met pour arriver au centre, pas la commune où le centre se trouve.
 
-## 6.2 Demande et candidats
+## 6.2 Les données utilisées
 
-| Objet | Volume | Définition |
+| Quoi | Combien | Explication |
 |---|---|---|
-| Grappes de demande | 3 434 | grappes d'habitat de la grille de population, ≥ 50 habitants |
-| Population modélisée | 3 836 146 | 95,2 % de la population légale |
-| Population exclue | 194 076 | 4,8 %, grappes de moins de 50 habitants |
-| Candidats | 1 229 | équipements publics OSM, dans 135 communes |
-| Candidats restreints | 231 | 103 bâtiments non scolaires + une école par commune |
-| Couples accessibles | 991 800 | grappe ↔ candidat à moins de 90 min |
+| Groupes d'habitations | 3 434 | on a regroupé les habitants en petits groupes d'au moins 50 personnes, à partir de la carte de population |
+| Habitants pris en compte | 3 836 146 | 95 % de la population |
+| Habitants laissés de côté | 194 076 | 5 %, qui vivent dans des groupes de moins de 50 personnes |
+| Bâtiments possibles | 1 229 | les bâtiments publics présents dans OpenStreetMap, dans 135 communes |
+| Bâtiments gardés pour le calcul principal | 231 | 103 bâtiments qui ne sont pas des écoles, plus la meilleure école de chaque commune |
 
-Temps de trajet routiers, en voiture (matrice `travel_matrix.parquet`). 11 communes n'ont aucun candidat.
+Pour chaque groupe d'habitations, on connaît le temps de trajet en voiture vers chaque bâtiment (jusqu'à 90 minutes). 11 communes n'ont aucun bâtiment public dans OpenStreetMap.
 
-## 6.3 Les modèles
+## 6.3 Comment l'ordinateur choisit
 
-- **MCLP** (couverture maximale, modèle principal) : choisir N sites pour couvrir le plus de poids possible à moins de T minutes. Le poids d'une grappe = `population × IVNC / 100` : on compte des **personnes vulnérables**. La variante poids = population est gardée pour comparer.
-- **LSCP** (recouvrement) : combien de sites faut-il pour couvrir tout le monde ? Donne le coût de l'universalité (variante à 99 %).
-- **p-median** : minimiser le temps moyen de trajet (modèle de comparaison).
+Imaginons qu'on ait le budget pour 10 centres. Il y a 1 229 bâtiments possibles. Le nombre de façons d'en choisir 10 est énorme, on ne peut pas toutes les essayer à la main. On demande donc à un programme de trouver la meilleure combinaison. C'est ce qu'on appelle une « optimisation ».
 
-Résolution **exacte** avec PuLP + CBC : sur les 480 résolutions de la grille, l'écart de dualité est nul partout.
+On a utilisé trois façons de poser la question :
+- La principale (MCLP) : « Quels N bâtiments choisir pour que le plus de gens possible soient à moins de 15 minutes d'un centre ? » On compte en priorité les personnes des communes fragiles : une personne compte plus si sa commune a un score élevé.
+- La deuxième (LSCP) : « Combien de centres faut-il pour que tout le monde soit à moins de 15 minutes ? » Ça donne le prix de « couvrir tout le monde ».
+- La troisième (p-median), pour comparer : « Quels bâtiments choisir pour que le temps de trajet moyen soit le plus court ? »
 
-Le jeu restreint (231 sites) donne **exactement** la même couverture que le jeu complet (1 229) jusqu'à N = 17, et moins de 0,15 point d'écart au pire (N = 30).
+Le programme (PuLP avec le solveur CBC) trouve la vraie meilleure réponse, pas une approximation.
 
-**Comparaison à l'intuition** : 3 règles naïves au même N — un site dans la commune la plus peuplée de chaque province ; les N communes les plus peuplées ; 1 000 tirages au hasard. On compare à la meilleure des trois.
+On a fait le calcul principal avec 231 bâtiments, pour aller plus vite. On a vérifié avec les 1 229 : jusqu'à 17 centres, le résultat est exactement le même. Au-delà, la différence est minuscule (moins de 0,15 point).
 
-## 6.4 Couverture et gain (T = 15 min, poids vulnérabilité)
+Pour savoir si l'optimisation sert vraiment à quelque chose, on l'a comparée à des règles simples qu'un humain pourrait suivre :
+- mettre un centre dans les plus grandes villes ;
+- mettre un centre dans la commune la plus peuplée de chaque province ;
+- choisir au hasard (on l'a fait 1 000 fois).
 
-| N | MCLP | Meilleure règle naïve | Gain |
+## 6.4 Résultats
+
+Avec un trajet de 15 minutes maximum :
+
+| Nombre de centres | Notre choix | Meilleure règle simple | Gain |
 |---|---|---|---|
-| **10** | **72,0 %** (2 762 636 hab.) | 64,8 % (plus grandes communes) | **+7,3 pts, 278 600 hab.** |
-| 20 | 77,0 % (2 954 378 hab.) | 73,3 % (plus peuplée de chaque province) | +3,7 pts, 143 500 hab. |
+| 10 | 72,0 % des habitants (2 762 636) | 64,8 % (grandes villes) | +7,3 points, soit 278 600 personnes de plus |
+| 20 | 77,0 % (2 954 378) | 73,3 % (plus peuplée de chaque province) | +3,7 points, soit 143 500 personnes de plus |
 
-- Au hasard, 10 centres n'atteignent que 44,0 %.
-- Plafond géographique à 15 min : 86,8 % de la population.
-- Les **3 premiers centres** apportent 61,8 % ; ensuite environ +1,5 point par centre, et seulement +0,5 entre 10 et 20.
-- Le gain de l'optimisation est **plus grand quand le budget est petit**.
+Quelques repères :
+- En choisissant 10 bâtiments au hasard, on n'atteint que 44 % des habitants.
+- Même avec une infinité de centres, on ne peut pas dépasser 86,8 % à 15 minutes : certains habitants sont trop loin de tout bâtiment public.
+- Les 3 premiers centres font déjà la plus grosse partie du travail (61,8 %). Ensuite, chaque centre en plus ajoute environ 1,5 point, puis seulement 0,5 point entre 10 et 20.
+- L'optimisation fait la plus grande différence quand on a peu de centres. Quand le budget est petit, chaque bâtiment compte.
 
-## 6.5 Le prix de l'équité
+## 6.5 Donner la priorité aux communes fragiles, ça coûte combien ?
 
-| À N = 10 | Population atteinte | Sites communs |
+| Avec 10 centres | Habitants atteints | Bâtiments en commun |
 |---|---|---|
-| Poids population | 72,4 % (2 778 172 hab.) | — |
-| Poids vulnérabilité | 72,0 % (2 762 636 hab.) | 6 sur 10 |
+| Si on compte tout le monde pareil | 72,4 % (2 778 172) | |
+| Si on donne la priorité aux communes fragiles | 72,0 % (2 762 636) | 6 sur 10 |
 
-Viser les personnes vulnérables coûte **0,6 %** de couverture (15 500 personnes) et change 4 bâtiments sur 10. Coût négligeable.
+Donner la priorité aux communes fragiles fait perdre seulement 0,6 % de couverture (15 500 personnes) et change 4 bâtiments sur 10. Pour nous, ça vaut clairement le coup.
 
-## 6.6 Le résultat le plus fort : l'inégalité d'accès
+## 6.6 Le résultat qui nous a le plus marqués
 
-| Poids | Part atteignable à 15 min | Sites pour 99 % de l'atteignable | Sites pour 100 % |
+| | Part qu'on peut atteindre à 15 min | Centres pour atteindre presque tout le monde (99 %) | Centres pour atteindre tout le monde |
 |---|---|---|---|
-| Population | 86,8 % | 86 | 139 |
-| Vulnérabilité | 74,7 % | 96 | 139 |
+| Toute la population | 86,8 % | 86 | 139 |
+| Personnes des communes fragiles | 74,7 % | 96 | 139 |
 
-Les personnes vulnérables sont **12 points moins accessibles** que la population générale. La fracture n'est pas seulement dans l'usage d'Internet : elle est aussi dans la géographie des services.
+Les personnes des communes fragiles sont 12 points moins faciles à atteindre que le reste de la population. Elles vivent plus loin des bâtiments publics. Autrement dit, elles ont un double problème : moins de connexion, et plus loin des services.
 
-## 6.7 Robustesse
+## 6.7 Est-ce que le choix des bâtiments est solide ?
 
-16 scénarios (2 jeux de candidats × 4 seuils × 2 poids). Les 8 provinces sont présentes dès N = 10, sans quota. Mais l'identité exacte des bâtiments dépend des hypothèses : à N = 10, seuls **2 sites** sont retenus dans au moins la moitié des scénarios — les postes d'**Ouezzane Rouida** et de **Teroual** (province d'Ouezzane).
+On a refait le calcul avec 16 hypothèses différentes (temps de trajet de 15, 30, 45 ou 60 minutes, avec 231 ou 1 229 bâtiments, avec ou sans priorité aux communes fragiles).
 
-→ La province à servir est sûre ; le bâtiment doit être confirmé sur le terrain.
+Bonne nouvelle : les 8 provinces ont toujours au moins un centre dès qu'on en ouvre 10, sans qu'on l'ait imposé.
 
-## 6.8 Deux objectifs, deux réseaux : MCLP contre p-median
+Mais le choix exact des bâtiments change selon les hypothèses. Avec 10 centres, seuls 2 bâtiments sont choisis dans au moins la moitié des cas : les postes d'Ouezzane Rouida et de Teroual, tous les deux dans la province d'Ouezzane. On peut donc être sûr de la zone à servir, mais le bâtiment précis doit être vérifié sur place.
 
-| N = 10, poids vulnérabilité | MCLP | p-median |
+## 6.8 Deux façons de voir : couvrir ou rapprocher
+
+| Avec 10 centres | Couvrir le plus de monde (MCLP) | Réduire le trajet moyen (p-median) |
 |---|---|---|
-| Population à moins de 15 min | **72,0 %** | 64,0 % |
-| Temps moyen (demande complète) | 36,7 min | 24,4 min |
-| Temps moyen sur la population commune (94,3 %) | 25,1 min | 19,9 min |
-| Sites communs | — | 2 sur 10 |
+| Habitants à moins de 15 minutes | 72,0 % | 64,0 % |
+| Trajet moyen | 36,7 min | 24,4 min |
+| Bâtiments en commun | | 2 sur 10 |
 
-Le p-median gagne du temps moyen mais perd 8 points de couverture à 15 min : il sert les vallées et abandonne la montagne. Le choix du critère est une **décision politique** ; le modèle chiffre son prix.
+Les deux méthodes donnent des réseaux très différents. Réduire le trajet moyen favorise les vallées, où il y a beaucoup de monde, et laisse tomber la montagne. Couvrir le plus de monde à 15 minutes est plus juste pour les zones isolées. Choisir entre les deux, c'est une décision politique ; notre travail montre ce que chaque option coûte.
 
-## 6.9 Les dix sites retenus
+## 6.9 Les dix bâtiments choisis
 
-Scénario principal : T = 15 min, jeu restreint, poids vulnérabilité. « Robustesse » = part des 16 scénarios où le site est retenu.
+Calcul principal : 15 minutes, 231 bâtiments, priorité aux communes fragiles. La dernière colonne dit dans combien des 16 hypothèses le bâtiment est choisi.
 
-| Site | Bâtiment | Commune | Province | Robustesse |
-|---|---|---|---|---|
-| S00003 | Municipal Ajdir | Ajdir | Al Hoceïma | 25 % |
-| S00050 | Poste Ouezzane Rouida | Ouezzane | Ouezzane | 100 % |
-| S00140 | École – Assilah | Assilah | Tanger-Assilah | 25 % |
-| S00251 | École Houman El Fetouaki | Zouada | Larache | 37,5 % |
-| S00344 | Collège Assayida Al Horra | Saddina | Tétouan | 6 % |
-| S00585 | Lycée Oued El Makhazine | Ksar El Kebir | Larache | 25 % |
-| S00608 | École Dar Akoubaa | Bab Taza | Chefchaouen | 25 % |
-| S00651 | École Ibn Arroumi | Bni Said | Tétouan | 25 % |
-| S00933 | École Bni Ouassine | Al Bahraoyine | Fahs-Anjra | 25 % |
-| S01042 | École Keddana | Allyene | M'diq-Fnideq | 12,5 % |
+| Bâtiment | Commune | Province | Choisi dans |
+|---|---|---|---|
+| Municipal Ajdir | Ajdir | Al Hoceïma | 25 % des cas |
+| Poste Ouezzane Rouida | Ouezzane | Ouezzane | 100 % des cas |
+| École, Assilah | Assilah | Tanger-Assilah | 25 % |
+| École Houman El Fetouaki | Zouada | Larache | 37,5 % |
+| Collège Assayida Al Horra | Saddina | Tétouan | 6 % |
+| Lycée Oued El Makhazine | Ksar El Kebir | Larache | 25 % |
+| École Dar Akoubaa | Bab Taza | Chefchaouen | 25 % |
+| École Ibn Arroumi | Bni Said | Tétouan | 25 % |
+| École Bni Ouassine | Al Bahraoyine | Fahs-Anjra | 25 % |
+| École Keddana | Allyene | M'diq-Fnideq | 12,5 % |
 
-Liste complète : `data/processed/centres_selected.csv`.
+La liste complète est dans `data/processed/centres_selected.csv`.
 
-## 6.10 Ce qui reste hors de portée
+## 6.10 Les habitants qui restent loin
 
-À N = 10, **1 073 510 habitants (28 % de la demande modélisée)** sont à plus de 15 minutes d'un centre : l'intérieur du Rif et les 11 communes sans candidat. Couvrir tout le monde demanderait 139 sites → il faut des **unités mobiles**.
+Avec 10 centres, 1 073 510 habitants (28 %) restent à plus de 15 minutes d'un centre. Ce sont surtout les habitants de l'intérieur du Rif et des 11 communes sans bâtiment public connu. Pour les atteindre tous avec des centres fixes, il faudrait 139 centres, ce qui n'est pas réaliste. Pour eux, la bonne solution est plutôt une unité mobile (un véhicule équipé qui passe dans les villages).
 
-## 6.11 Coût d'ouverture (simulateur)
+## 6.11 Combien ça coûte
 
-Le simulateur du site estime le coût d'ouverture des N centres, à partir de projets publics réels au Maroc publiés dans la presse (`data/centre_costs.csv`) :
-- **nouveau bâtiment** : 2 à 3 millions de dirhams (Tan-Tan 2024, Khénifra 2024, Oulad Ayad 2025) ;
-- **bâtiment existant à équiper** : environ 100 000 dirhams (Access Center de Loudaya, Marrakech, 2026).
+Le simulateur du site estime aussi le prix d'ouverture des centres. On s'est basé sur quatre vrais projets publics au Maroc dont le prix a été publié dans la presse. Un nouveau bâtiment coûte entre 1,96 et 3 millions de dirhams ; équiper un bâtiment qui existe déjà coûte environ 97 600 dirhams.
 
-Seul le coût d'ouverture est compté (pas le personnel ni la connexion annuelle). Ces prix ne servent pas au score, seulement au simulateur.
+Pour les 10 centres : entre 19,6 et 30 millions de dirhams si on construit, ou environ 1 million si on équipe des bâtiments existants. Ça fait 35 centimes par habitant atteint. La meilleure règle simple aurait besoin de 16 centres pour toucher autant de monde : notre choix évite 6 centres, soit 11,7 à 18 millions de dirhams en bâtiments neufs.
+
+Le détail (sources, calcul, autres nombres de centres) est dans [09_cout_des_centres.md](09_cout_des_centres.md).
 
 ## 6.12 Limites
 
-- **Couverture ≠ fréquentation** : être à moins de 15 min ne garantit pas l'usage.
-- **Tanger = un seul point de demande** (1,38 M hab.) : la couverture urbaine est surestimée.
-- **Lacunes OSM** : le modèle ne peut pas proposer un bâtiment non cartographié.
-- 194 076 habitants dans des grappes < 50 habitants sont exclus.
-- Temps routiers en voiture ; la marche n'est qu'une variante.
-- Modèle statique : ni capacité des centres, ni évolution de la demande.
+- Habiter à moins de 15 minutes d'un centre ne veut pas dire qu'on ira. Ce chiffre est un maximum, pas une prévision du nombre de visiteurs.
+- Tanger compte comme un seul point (1,38 million d'habitants), ce qui rend la couverture des villes un peu trop belle.
+- Le programme ne peut pas choisir un bâtiment qui n'est pas dans OpenStreetMap.
+- 194 076 habitants, qui vivent dans des groupes de moins de 50 personnes, ne sont pas comptés.
+- Les temps de trajet sont calculés en voiture. À pied ou en transport en commun, ce serait plus long.
+- Le modèle ne tient pas compte du nombre de places dans chaque centre, ni de l'évolution de la population.
+- Le prix des centres est un ordre de grandeur : il vient de quatre projets connus par la presse, hors de la région, et ne compte que l'ouverture.
 
-## 6.13 Recommandation
+## 6.13 Ce qu'on recommande
 
-- **10 centres en première phase**, 20 en seconde (décision d'équité, pas d'efficacité : +5 points seulement).
-- Engager **tout de suite** les 2 sites robustes (Ouezzane Rouida, Teroual).
-- Confirmer les 8 autres **par une visite de terrain**.
-- Traiter la population hors de portée par des **unités mobiles**.
+Ouvrir 10 centres d'abord, puis 20 dans un second temps. Passer de 10 à 20 n'ajoute que 5 points de couverture : c'est surtout un choix pour être plus juste entre les territoires. Les 2 bâtiments solides (Ouezzane Rouida, Teroual) peuvent être lancés tout de suite ; les 8 autres doivent d'abord être visités. Et pour les habitants trop loin, il faut prévoir des unités mobiles.
