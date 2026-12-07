@@ -317,12 +317,3 @@ Toutes les limites, avec leurs chiffres : [docs/08_recommandations.md](docs/08_r
 
 ---
 
-## Données confidentielles
-
-Les fichiers envoyés par les organisateurs (`data/raw/datathon-data/`) sont privés et ne sont pas dans le dépôt. Sans eux, `make features` garde la table déjà calculée `supplements_communes.csv`.
-
-Les coordonnées des douars (`XY_Douars_*`) sont strictement confidentielles :
-- ne jamais les partager, les publier ni les afficher sur une carte ;
-- ne jamais partager `data/interim/xy_*`.
-
-Le site n'utilise aucune de ces données, et un test le vérifie (`tests/test_export_web.py`).
